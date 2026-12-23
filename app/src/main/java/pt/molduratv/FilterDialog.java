@@ -7,12 +7,15 @@ import java.util.*;
 /** D-pad accessible, independent rules for photographs and videos. Changes commit only with Guardar. */
 final class FilterDialog {
     private final Context context; private final AppSettings settings;
-    FilterDialog(Context context,AppSettings settings) { this.context=context; this.settings=settings; }
+    private final Runnable preview;
+    FilterDialog(Context context,AppSettings settings) { this(context,settings,null); }
+    FilterDialog(Context context,AppSettings settings,Runnable preview) { this.context=context; this.settings=settings; this.preview=preview; }
     void show() {
         new AlertDialog.Builder(context).setTitle("Filtros de reprodução")
-            .setItems(new String[]{"Fotografias","Vídeos","Ver seleção atual","Repor todos os conteúdos"},(d,which)-> {
+            .setItems(preview==null?new String[]{"Fotografias","Vídeos","Ver seleção atual","Repor todos os conteúdos"}:new String[]{"Fotografias","Vídeos","Ver seleção atual","Repor todos os conteúdos","Prévia dos conteúdos selecionados"},(d,which)-> {
                 if(which<2) edit(which==0);
                 else if(which==2) details();
+                else if(which==4) preview.run();
                 else new AlertDialog.Builder(context).setMessage("Reproduzir todos os tipos, orientações, proporções e formatos?")
                     .setPositiveButton("Repor",(dialog,button)-> { settings.filter=PlaybackFilter.all(); settings.save(); show(); }).setNegativeButton("Cancelar",null).show();
             }).setNegativeButton("Fechar",null).show();
@@ -35,7 +38,9 @@ final class FilterDialog {
             .setMultiChoiceItems(labels,checks,(d,which,checked)-> { if(checked) selected.add(keys[which]); else selected.remove(keys[which]); })
             .setPositiveButton("Guardar",(d,w)-> {
                 settings.filter=settings.filter.with(photo,new PlaybackFilter.Rule(rule.enabled,dimension==1?selected:rule.orientations,dimension==2?selected:rule.ratios,dimension==3?selected:rule.formats,photo));
-                settings.save(); edit(photo);
+                settings.save();
+                if(PlaybackFilter.contradictory(photo?settings.filter.photos:settings.filter.videos)) new AlertDialog.Builder(context).setMessage("Estas orientações e proporções não permitem conteúdos em comum. Revê a seleção ou usa a prévia dos filtros.").setPositiveButton("Rever",(notice,w2)->edit(photo)).show();
+                else edit(photo);
             }).setNegativeButton("Cancelar",(d,w)->edit(photo)).setNeutralButton("Todos / Nenhum",null).create();
         dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v-> {
             boolean all=selected.size()!=keys.length;

@@ -16,7 +16,7 @@ public final class UpdatePackageVerifier {
     }
     public static void verify(Context context, File file, String expectedVersion) throws Exception {
         PackageManager manager = context.getPackageManager();
-        PackageInfo archive = manager.getPackageArchiveInfo(file.getAbsolutePath(), signatureFlags());
+        PackageInfo archive = manager.getPackageArchiveInfo(file.getAbsolutePath(), archiveFlags());
         PackageInfo current = manager.getPackageInfo(context.getPackageName(), signatureFlags());
         if (archive == null || archive.applicationInfo == null)
             throw new IOException("O ficheiro não pertence à MolduraTV e foi recusado.");
@@ -30,6 +30,8 @@ public final class UpdatePackageVerifier {
     private static int signatureFlags() {
         return Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
     }
+    @SuppressWarnings("deprecation") // Android 9 only collects an archive's certificates when GET_SIGNATURES is also requested.
+    private static int archiveFlags() { return signatureFlags() | PackageManager.GET_SIGNATURES; }
     private static Set<String> signers(PackageInfo info) throws Exception {
         Signature[] signatures;
         if (Build.VERSION.SDK_INT >= 28) signatures = info.signingInfo == null ? null : info.signingInfo.getApkContentsSigners();

@@ -29,6 +29,14 @@ public final class FailureLog {
         entries.add(0,new Entry(file,category,detail,time,count));
         while (entries.size() > LIMIT) entries.remove(entries.size()-1);
     }
+    /** Class and first own frame only: messages can contain private paths. */
+    public static String crash(Throwable error) {
+        Throwable cause = error;
+        for (int depth = 0; depth < 8 && cause.getCause() != null; depth++) cause = cause.getCause();
+        for (StackTraceElement frame : cause.getStackTrace()) if (frame.getClassName().startsWith("pt.molduratv."))
+            return cause.getClass().getSimpleName() + " em " + frame.getClassName().substring(13) + "." + frame.getMethodName() + ":" + frame.getLineNumber();
+        return cause.getClass().getSimpleName();
+    }
     private static String bounded(String text) { return text == null ? "" : text.substring(0,Math.min(300,text.length())).replace('\n',' '); }
     public String encode() throws JSONException {
         JSONArray data = new JSONArray();

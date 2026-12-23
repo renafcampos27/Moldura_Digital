@@ -64,9 +64,7 @@ public class PhotoSlidesTest {
             for (double right : new double[]{9d/16, 9d/20, 9d/21, 3d/4}) {
                 assertTrue(PhotoSlides.comfortable(left,right,16d/9));
                 int[] fit = PhotoSlides.fit(1919,1079,left,right);
-                assertTrue(fit[0] >= 0); assertTrue(fit[1] >= 0);
-                assertTrue(fit[0]+fit[2]+fit[3] <= 1919); assertTrue(fit[1]+fit[4] <= 1079);
-                assertEquals(left,(double)fit[2]/fit[4],.003); assertEquals(right,(double)fit[3]/fit[4],.003);
+                assertCentredHalves(fit,1919,1079,left,right);
             }
         }
         assertEquals(.75,PhotoSlides.displayedRatio(540,720,1),0);
@@ -108,20 +106,28 @@ public class PhotoSlidesTest {
         assertEquals(3, slides.size()); assertSame(a, slides.get(0).first); assertFalse(slides.get(0).paired());
         assertSame(c, slides.get(1).first); assertSame(d, slides.get(1).second); assertSame(b, slides.get(2).first);
     }
-    @Test public void portraitPairTouchesAndKeepsBothWhole() {
-        int[] fit = PhotoSlides.fit(1920, 1080, 9d / 16, 9d / 16);
-        assertEquals(1080, fit[4]); assertEquals(608, fit[2]); assertTrue(Math.abs(fit[2] - fit[3]) <= 1);
-        assertEquals(352, fit[0]); assertEquals(0, fit[1]);
+    @Test public void portraitsAreCentredInTheirOwnHalvesWithSpaceInBetween() {
+        int[] fit=PhotoSlides.fit(1920,1080,9d/16,9d/16);
+        assertCentredHalves(fit,1920,1080,9d/16,9d/16);
+        assertEquals(1080,fit[3]); assertEquals(1080,fit[7]);
+        assertTrue(fit[0]+fit[2]<960); assertTrue(fit[4]>960);
     }
-    @Test public void landscapeAndMixedPairsFitInsideScreenAtCommonHeight() {
-        for (double left : new double[]{.5625, .75, 1, 4d / 3}) {
-            for (double right : new double[]{.5625, .75, 1, 4d / 3}) {
-                int[] fit = PhotoSlides.fit(1920, 1080, left, right);
-                assertTrue(fit[0] >= 0); assertTrue(fit[1] >= 0);
-                assertTrue(fit[0] + fit[2] + fit[3] <= 1920); assertTrue(fit[1] + fit[4] <= 1080);
-                assertEquals(left, (double) fit[2] / fit[4], .002);
-                assertEquals(right, (double) fit[3] / fit[4], .002);
-            }
+    @Test public void mixedRatiosHaveIndependentHeightsAndNeverCrossTheMiddle() {
+        for(int width:new int[]{1920,1919,1280}) for(double left:new double[]{9d/21,9d/16,.75,1,4d/3})
+            for(double right:new double[]{9d/21,9d/16,.75,1,4d/3})
+                assertCentredHalves(PhotoSlides.fit(width,1080,left,right),width,1080,left,right);
+        int[] mixed=PhotoSlides.fit(1920,1080,9d/16,4d/3);
+        assertEquals(1080,mixed[3]); assertEquals(720,mixed[7]);
+    }
+    private void assertCentredHalves(int[] fit,int width,int height,double left,double right) {
+        int split=width/2;
+        for(int i:new int[]{0,4}) {
+            int start=i==0?0:split,end=i==0?split:width;
+            assertTrue(fit[i]>=start); assertTrue(fit[i]+fit[i+2]<=end);
+            assertTrue(fit[i+1]>=0); assertTrue(fit[i+1]+fit[i+3]<=height);
+            assertEquals(start+(end-start)/2d,fit[i]+fit[i+2]/2d,1);
+            assertEquals(height/2d,fit[i+1]+fit[i+3]/2d,1);
+            assertEquals(i==0?left:right,(double)fit[i+2]/fit[i+3],.003);
         }
     }
 }

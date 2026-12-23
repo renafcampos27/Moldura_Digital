@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.CaptureDatesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-16T19:01:38.700Z" hostname="RENATO" time="0.029">
+  <properties/>
+  <testcase name="invalidAndImpossibleExifDatesDoNotBecomeCaptureDates" classname="pt.molduratv.CaptureDatesTest" time="0.017"/>
+  <testcase name="rejectsUnknownVideoDatesAndFallbackIsExplicit" classname="pt.molduratv.CaptureDatesTest" time="0.001"/>
+  <testcase name="missingOffsetUsesLocalZoneAndMissingFractionUsesZero" classname="pt.molduratv.CaptureDatesTest" time="0.007"/>
+  <testcase name="readsIsoAndAndroidVideoDateFormats" classname="pt.molduratv.CaptureDatesTest" time="0.001"/>
+  <testcase name="readsExifOffsetAndSubsecond" classname="pt.molduratv.CaptureDatesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

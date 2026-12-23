@@ -1,25 +1,25 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'pt.molduratv'
-    compileSdk 37
+    namespace = 'pt.molduratv'
+    compileSdk = 37
     defaultConfig {
-        applicationId 'pt.molduratv'
-        minSdk 26
-        targetSdk 36
-        versionCode 12
-        versionName '0.11.0'
-        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        applicationId = 'pt.molduratv'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 18
+        versionName = '1.0.0'
+        testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.debug
-            debuggable false
-            minifyEnabled true
-            shrinkResources true
+            signingConfig = signingConfigs.debug
+            debuggable = false
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

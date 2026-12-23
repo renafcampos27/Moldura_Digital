@@ -94,10 +94,12 @@ public final class BackupController {
         executor.execute(() -> {
             String result;
             try {
+                // Validate the complete payload before a provider can truncate an existing document.
+                byte[] payload = SettingsBackup.encode(snapshot).getBytes(StandardCharsets.UTF_8);
                 if ("file".equals(uri.getScheme())) SettingsBackup.writeNew(FolderSource.localFile(uri.toString()), snapshot);
                 else try (OutputStream output = resolver.openOutputStream(uri, "wt")) {
                     if (output == null) throw new IOException("Destino indisponível.");
-                    output.write(SettingsBackup.encode(snapshot).getBytes(StandardCharsets.UTF_8)); output.flush();
+                    output.write(payload); output.flush();
                 }
                 result = "Backup guardado com a seleção de pastas e as opções da apresentação.";
             } catch (Exception error) { result = "Não foi possível guardar o backup. Verifica o destino e o espaço disponível; um ficheiro incompleto pode ter ficado no destino."; }
@@ -132,11 +134,13 @@ public final class BackupController {
                 + "\nMotion Photos: " + MotionPhotos.modeName(data.motionMode)
                 + "\nLive Photos: " + LivePhotos.modeName(data.liveMode)
                 + "\nFiltros: " + data.filter.summary()
+                + "\nContinuar onde parou: " + (data.resume ? "Sim" : "Não")
+                + "\nInformação no ecrã: " + OverlayText.LABELS[data.screenInfo]
                 + "\nSom: " + (data.muted ? "Desligado" : "Ligado") + "\nRepetir: " + (data.loop ? "Sim" : "Não")
                 + "\n\nA seleção de pastas e as opções atuais serão substituídas. Poderá ser necessário voltar a autorizar as pastas.")
             .setPositiveButton("Restaurar", (dialog, which) -> {
                 if (!host.canEdit()) { message("Aguarda que a operação atual termine e tenta novamente."); return; }
-                settings.restore(data); host.changed();
+                settings.restore(data); reconcileGrants(); host.changed();
                 message("Backup restaurado. Se alguma pasta estiver sem acesso, abre Backups → Rever acesso às pastas para a voltar a autorizar.");
             }).setNegativeButton("Cancelar", null).show();
     }
@@ -182,7 +186,20 @@ public final class BackupController {
             int index = settings.roots.indexOf(original);
             if (!settings.roots.contains(uri.toString())) settings.roots.set(index, uri.toString());
             else if (!original.equals(uri.toString())) settings.roots.remove(index);
-            settings.save(); host.changed();
+            settings.save(); reconcileGrants(); host.changed();
         } catch (RuntimeException error) { message("Não foi possível autorizar a pasta. A seleção anterior foi preservada."); }
+    }
+    private void reconcileGrants() {
+        ContentResolver resolver = activity.getContentResolver();
+        final java.util.List<UriPermission> grants;
+        try { grants = resolver.getPersistedUriPermissions(); }
+        catch (SecurityException ignored) { return; }
+        for (UriPermission grant : grants) {
+            if (GrantRetention.needed(grant.getUri().toString(), settings.roots)) continue;
+            int flags = (grant.isReadPermission() ? Intent.FLAG_GRANT_READ_URI_PERMISSION : 0)
+                | (grant.isWritePermission() ? Intent.FLAG_GRANT_WRITE_URI_PERMISSION : 0);
+            if (flags != 0) try { resolver.releasePersistableUriPermission(grant.getUri(), flags); }
+            catch (SecurityException ignored) { /* Another operation/provider may already have revoked it. */ }
+        }
     }
 }

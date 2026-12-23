@@ -1,0 +1,18 @@
+MolduraTV 0.12.2 — 16/11/2026 — versionCode 15
+
+Controlos, legenda e botão Informação ocultos ao iniciar a apresentação e
+no regresso à app. OK/cima/baixo/clique mostra os controlos. Ocultação após
+4 segundos sem utilização, com foco devolvido à reprodução. Teclas multimédia
+permanecem disponíveis. Voltar fecha controlos antes de sair da apresentação.
+
+BUILD SUCCESSFUL in 39s.
+117 testes JVM em 23 suites, zero falhas, erros ou ignorados.
+App e classes dos testes Android compiladas.
+Lint debug: 0 erros e 8 avisos existentes.
+Teste Android existente reforçado para estado inicial oculto, abertura por OK
+e fecho por Voltar; compilado mas não executado em equipamento.
+Tarefas: :app:compileDebugJavaWithJavac :app:testDebugUnitTest
+:app:compileDebugAndroidTestJavaWithJavac :app:lintDebug.
+Nenhum APK gerado, copiado, assinado ou instalado.
+Não foi repetida validação R8/release nesta alteração de interface; última
+evidência release preservada em docs/evidence/0.12.1/.

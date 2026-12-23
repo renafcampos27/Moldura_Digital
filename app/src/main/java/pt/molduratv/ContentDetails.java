@@ -17,8 +17,12 @@ final class ContentDetails {
         if(video!=null) {
             text.append("Vídeo: ").append(video.sampleMimeType==null?"desconhecido":video.sampleMimeType);
             if(video.codecs!=null) text.append(" · ").append(video.codecs);
+            if("video/dolby-vision".equals(video.sampleMimeType) || video.codecs!=null &&
+                    (video.codecs.startsWith("dvhe") || video.codecs.startsWith("dvh1") || video.codecs.startsWith("dvav") || video.codecs.startsWith("dva1")))
+                text.append("\nFormato Dolby Vision identificado (não confirma a saída do ecrã)");
             if(video.width>0 && video.height>0) text.append("\nResolução do vídeo: ").append(video.width).append('×').append(video.height);
             if(video.frameRate>0) text.append(String.format(Locale.ROOT," · %.2f fps",video.frameRate));
+            text.append("\nRotação indicada pelo vídeo: ").append(video.rotationDegrees).append("°");
             if(video.colorInfo!=null) {
                 int transfer=video.colorInfo.colorTransfer;
                 text.append("\nSinal: ").append(transfer==C.COLOR_TRANSFER_ST2084?"HDR (PQ)":transfer==C.COLOR_TRANSFER_HLG?"HDR (HLG)":transfer==C.COLOR_TRANSFER_SDR?"SDR":"transferência de cor não identificada");

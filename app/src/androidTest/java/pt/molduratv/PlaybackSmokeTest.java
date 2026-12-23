@@ -16,6 +16,42 @@ import static org.junit.Assert.*;
 @RunWith(AndroidJUnit4.class)
 @androidx.media3.common.util.UnstableApi
 public final class PlaybackSmokeTest {
+    @Test public void navigationKeepsControlsHiddenAndExplicitClickShowsCentredPanel() throws Exception {
+        seed("root");
+        context.getSharedPreferences("collection",0).edit().putInt("seconds",60).commit();
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)) {
+            start(scenario); await(scenario,a->{ ExoPlayer p=(ExoPlayer)field(a,"player"); return p!=null && p.isPlaying(); },15000);
+            scenario.onActivity(a->((View)field(a,"playback")).performClick());
+            await(scenario,a->{ View c=(View)field(a,"controls"); return c.getWidth()>0 && ((androidx.media3.ui.PlayerControlView)c).isFullyVisible(); },5000);
+            scenario.onActivity(a->{
+                View c=(View)field(a,"controls"),screen=(View)field(a,"playback");
+                assertEquals(screen.getWidth()/2d,(c.getLeft()+c.getRight())/2d,1);
+                assertEquals(screen.getHeight()/2d,(c.getTop()+c.getBottom())/2d,1);
+                assertTrue(c.getWidth()<=screen.getWidth());
+                assertFalse(((ExoPlayer)field(a,"player")).getPauseAtEndOfMediaItems());
+                screen.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_MEDIA_NEXT));
+                assertFalse(((androidx.media3.ui.PlayerControlView)c).isFullyVisible());
+            });
+            await(scenario,a->((ExoPlayer)field(a,"player")).getCurrentMediaItemIndex()==1,15000);
+            scenario.onActivity(a->{
+                View screen=(View)field(a,"playback"); screen.performClick();
+                assertTrue(((androidx.media3.ui.PlayerControlView)field(a,"controls")).isFullyVisible());
+                screen.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_MEDIA_PREVIOUS));
+                assertFalse(((androidx.media3.ui.PlayerControlView)field(a,"controls")).isFullyVisible());
+            });
+        }
+    }
+
+    @Test public void videoCompatibilityRemainsAccessibleAndKeepsSurfaceViewOutput() throws Exception {
+        seed("root");
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)) {
+            start(scenario); await(scenario,a->field(a,"playerView")!=null,15000);
+            scenario.onActivity(a->{
+                assertTrue(VideoSupport.describe(a).contains("Não é bloqueada por o ecrã ser SDR"));
+                assertTrue(((androidx.media3.ui.PlayerView)field(a,"playerView")).getVideoSurfaceView() instanceof SurfaceView);
+            });
+        }
+    }
     private static Object dreamField(DreamPlayback dream,String name) {
         try { Field field=DreamPlayback.class.getDeclaredField(name); field.setAccessible(true); return field.get(dream); }
         catch(ReflectiveOperationException error) { throw new AssertionError(error); }
@@ -30,6 +66,40 @@ public final class PlaybackSmokeTest {
             assertTrue(done.await(10,java.util.concurrent.TimeUnit.SECONDS));
             androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText("Informação do conteúdo"))
                 .check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
+            scenario.onActivity(a->{ assertFalse((boolean)field(a,"playIntent")); assertFalse(((ExoPlayer)field(a,"player")).getPlayWhenReady()); });
+            androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText("Fechar")).perform(androidx.test.espresso.action.ViewActions.click());
+            await(scenario,a->(boolean)field(a,"playIntent"),5000);
+        }
+    }
+    @Test public void backFirstClosesControlsThenEndsPresentation() throws Exception {
+        seed("root");
+        context.getSharedPreferences("collection",0).edit().putInt("seconds",60).commit();
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)) {
+            start(scenario); await(scenario,a->field(a,"player")!=null,15000);
+            scenario.onActivity(a->{
+                assertFalse(((androidx.media3.ui.PlayerControlView)field(a,"controls")).isFullyVisible());
+                assertEquals(View.GONE,((View)field(a,"caption")).getVisibility());
+                assertEquals(View.GONE,((View)field(a,"infoButton")).getVisibility());
+                ((View)field(a,"playback")).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_CENTER));
+                assertTrue(((androidx.media3.ui.PlayerControlView)field(a,"controls")).isFullyVisible());
+                a.getOnBackPressedDispatcher().onBackPressed(); assertTrue((boolean)field(a,"presenting"));
+                assertFalse(((androidx.media3.ui.PlayerControlView)field(a,"controls")).isFullyVisible());
+                a.getOnBackPressedDispatcher().onBackPressed(); assertFalse((boolean)field(a,"presenting"));
+            });
+        }
+    }
+    @Test public void emptyFilterFinishesPreparationWithReadyState() throws Exception {
+        seed("root");
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)) {
+            await(scenario,a->((Button)field(a,"playButton")).isEnabled(),15000);
+            scenario.onActivity(a->{
+                AppSettings settings=(AppSettings)field(a,"settings");
+                PlaybackFilter.Rule photos=new PlaybackFilter.Rule(false,java.util.Arrays.asList(PlaybackFilter.ORIENTATIONS),java.util.Arrays.asList(PlaybackFilter.RATIOS),java.util.Arrays.asList(PlaybackFilter.PHOTO_FORMATS),true);
+                PlaybackFilter.Rule videos=new PlaybackFilter.Rule(false,java.util.Arrays.asList(PlaybackFilter.ORIENTATIONS),java.util.Arrays.asList(PlaybackFilter.RATIOS),java.util.Arrays.asList(PlaybackFilter.VIDEO_FORMATS),false);
+                settings.filter=new PlaybackFilter(photos,videos); settings.save(); ((Button)field(a,"playButton")).performClick();
+            });
+            await(scenario,a->!(boolean)field(a,"presenting"),15000);
+            scenario.onActivity(a->assertEquals(a.getString(R.string.ready),((TextView)field(a,"status")).getText().toString()));
         }
     }
     @Test public void nativeDreamPlaybackRestartsRightWithSoundAndReleasesBothPlayers() throws Exception {
@@ -57,7 +127,7 @@ public final class PlaybackSmokeTest {
     @Before public void setup() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         originalSettings = new java.util.HashMap<>(context.getSharedPreferences("collection", 0).getAll());
-        context.getSharedPreferences("collection", 0).edit().clear().commit();
+        context.getSharedPreferences("collection", 0).edit().clear().putBoolean("resume",false).commit();
     }
     @After public void cleanup() {
         android.content.SharedPreferences.Editor editor = context.getSharedPreferences("collection", 0).edit().clear();
@@ -194,6 +264,10 @@ public final class PlaybackSmokeTest {
             await(scenario, activity -> (boolean)field(activity,"geometryLocked"),15000);
             scenario.onActivity(activity -> {
                 View left = (View)field(activity,"playerView"), right = (View)field(activity,"companionView");
+                View screen=(View)field(activity,"playback"); int split=screen.getWidth()/2;
+                assertTrue(left.getRight()<=split); assertTrue(right.getLeft()>=split);
+                assertEquals(split/2d,(left.getLeft()+left.getRight())/2d,1);
+                assertEquals(split+(screen.getWidth()-split)/2d,(right.getLeft()+right.getRight())/2d,1);
                 geometry.set(new int[]{left.getLeft(),left.getTop(),left.getWidth(),left.getHeight(),right.getLeft(),right.getWidth()});
             });
             await(scenario, activity -> {
@@ -206,6 +280,8 @@ public final class PlaybackSmokeTest {
                 ExoPlayer main = (ExoPlayer) field(activity,"player"), peer = (ExoPlayer) field(activity,"companion");
                 assertEquals(0, main.getCurrentMediaItemIndex()); assertEquals(2, main.getMediaItemCount());
                 assertTrue(main.isPlaying()); assertEquals(0f, main.getVolume(), 0); assertEquals(1f, peer.getVolume(), 0);
+                assertEquals(androidx.media3.common.Player.REPEAT_MODE_ONE,main.getRepeatMode());
+                assertFalse(main.getPauseAtEndOfMediaItems());
                 assertTrue(peer.getCurrentPosition() < 1500);
                 View left = (View)field(activity,"playerView"), right = (View)field(activity,"companionView");
                 assertArrayEquals(geometry.get(),new int[]{left.getLeft(),left.getTop(),left.getWidth(),left.getHeight(),right.getLeft(),right.getWidth()});

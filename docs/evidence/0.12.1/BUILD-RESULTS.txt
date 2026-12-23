@@ -1,0 +1,27 @@
+MolduraTV 0.12.1 — validação de 15/11/2026
+VersionCode 14. Backups esquema 8, índice privado v3.
+
+ALTERAÇÕES
+Cada foto/vídeo de um par é centrado e ajustado na sua própria metade.
+Alturas independentes, imagem inteira, sem atravessar o centro do ecrã.
+Mesma geometria na atividade e no protetor. Limiar automático adaptado.
+Normalização dos ângulos negativos/equivalentes no cálculo da proporção.
+INFO inclui a rotação indicada pelo vídeo.
+
+VALIDAÇÃO
+BUILD SUCCESSFUL in 31s.
+117 testes JVM, 23 suites: zero falhas, erros ou ignorados.
+Compilação da app e das classes dos testes Android aprovada.
+Lint debug/release: 0 erros e 8 avisos existentes por variante.
+R8 e otimização/redução dos recursos release aprovados.
+Teste Android dos pares reforçado com centros de cada metade; não executado.
+Nenhum APK gerado, assinado, copiado ou instalado.
+
+LIMITES
+Centragem validada por testes de geometria; comportamento físico pendente.
+Vídeos que aparecem deitados: diagnóstico ainda exige original afetado e box.
+A normalização dos ângulos no cálculo não confirma rotação correta dos píxeis.
+Não foi introduzida rotação forçada para todos os vídeos nem alteração dos originais.
+Gradle emitiu aviso de funcionalidades obsoletas para Gradle 10.
+Evidência em docs/evidence/0.12.1; instruções em README.md e docs/VALIDATION.md.
+Os hashes são de intermediários; guardar o mapping da geração real do APK publicado.

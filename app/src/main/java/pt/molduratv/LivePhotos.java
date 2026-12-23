@@ -31,6 +31,22 @@ public final class LivePhotos {
         }
         return result;
     }
+    /** Logical blocks keep a name-associated pair together for capture ordering. */
+    public static List<List<MediaEntry>> groups(List<MediaEntry> ordered,int mode) {
+        List<MediaEntry> expanded=expand(ordered,mode);
+        Map<String,Integer> counts=new HashMap<>();
+        for(MediaEntry entry:ordered) if(entry.mime.equals("image/jpeg") || entry.mime.equals("image/heic") || entry.mime.equals("image/heif") || entry.mime.equals("video/quicktime")) {
+            String key=key(entry); if(key!=null) counts.put(key,counts.getOrDefault(key,0)+1);
+        }
+        List<List<MediaEntry>> result=new ArrayList<>();
+        for(int i=0;i<expanded.size();i++) {
+            MediaEntry first=expanded.get(i); String key=key(first);
+            if(mode==BOTH && first.isPhoto() && i+1<expanded.size() && key!=null && counts.getOrDefault(key,0)==2
+                    && expanded.get(i+1).mime.equals("video/quicktime") && key.equals(key(expanded.get(i+1)))) result.add(Arrays.asList(first,expanded.get(++i)));
+            else result.add(Collections.singletonList(first));
+        }
+        return result;
+    }
     private static String key(MediaEntry entry) {
         try {
             URI uri=URI.create(entry.uri); String path=uri.getPath(); int dot=entry.name.lastIndexOf('.');

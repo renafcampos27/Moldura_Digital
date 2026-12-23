@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.LocalFoldersTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-17T21:31:21.025Z" hostname="RENATO" time="0.043">
+  <properties/>
+  <testcase name="missingFolderProducesAnErrorAndDoesNotInventEntries" classname="pt.molduratv.LocalFoldersTest" time="0.004"/>
+  <testcase name="localFolderUrisPreserveSpacesAccentsAndCanonicalPaths" classname="pt.molduratv.LocalFoldersTest" time="0.012"/>
+  <testcase name="listsFoldersFirstAndOnlyJsonFilesInBackupMode" classname="pt.molduratv.LocalFoldersTest" time="0.007"/>
+  <testcase name="scansSubfoldersAndAvoidsDuplicateOverlappingRoots" classname="pt.molduratv.LocalFoldersTest" time="0.016"/>
+  <testcase name="interruptedScanStopsWithoutReadingTheWholeTree" classname="pt.molduratv.LocalFoldersTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -27,12 +27,15 @@ public final class PhotoSlides {
     public static List<Slide> arrange(List<MediaEntry> entries, int mode, double screenRatio,
                                       boolean matchSimilar, ToDoubleFunction<MediaEntry> ratio) {
         if (mode < AUTOMATIC || mode > PAIRS) throw new IllegalArgumentException("Invalid presentation mode");
+        // Looking ahead for similar shapes revisits candidates: read each file's dimensions once.
+        Map<MediaEntry, Double> known = new IdentityHashMap<>();
+        ToDoubleFunction<MediaEntry> once = entry -> known.computeIfAbsent(entry, ratio::applyAsDouble);
         boolean[] paired = new boolean[entries.size()];
         List<Slide> slides = new ArrayList<>();
         for (int i = 0; i < entries.size(); i++) {
             if (paired[i]) continue;
             MediaEntry first = entries.get(i);
-            double a = mode != INDIVIDUAL ? ratio.applyAsDouble(first) : 0;
+            double a = mode != INDIVIDUAL ? once.applyAsDouble(first) : 0;
             int best = -1; double bestRatio = 0, score = Double.POSITIVE_INFINITY;
             if (mode != INDIVIDUAL && eligible(first, a, screenRatio)) {
                 int checked = 0, limit = matchSimilar ? 12 : 1;
@@ -41,7 +44,7 @@ public final class PhotoSlides {
                     checked++;
                     MediaEntry candidate = entries.get(j);
                     if (candidate.isPhoto() != first.isPhoto()) break;
-                    double b = ratio.applyAsDouble(candidate);
+                    double b = once.applyAsDouble(candidate);
                     if (!eligible(candidate, b, screenRatio) || (mode == AUTOMATIC && !comfortable(a, b, screenRatio))) continue;
                     double difference = Math.abs(Math.log(a / b));
                     if (difference < score) { best = j; bestRatio = b; score = difference; }
@@ -57,7 +60,7 @@ public final class PhotoSlides {
         return slides;
     }
     public static boolean comfortable(double left, double right, double screenRatio) {
-        double height = Math.min(1, screenRatio / (left + right));
+        double height = Math.min(1, screenRatio / (2 * Math.max(left, right)));
         return height >= 0.55 && height * Math.min(left, right) / screenRatio >= 0.12;
     }
     /** Dimensions reported by Media3 already include applied rotation; pixel aspect still matters. */
@@ -72,15 +75,19 @@ public final class PhotoSlides {
     private static boolean narrow(double ratio, double screenRatio) {
         return Double.isFinite(ratio) && ratio > 0 && ratio < screenRatio * 0.95;
     }
-    /** x, y, left width, right width, height. Common height leaves no internal gutter. */
+    /** Two x,y,width,height rectangles, each centred inside its own half of the screen. */
     public static int[] fit(int width, int height, double left, double right) {
         if (width < 2 || height <= 0 || !Double.isFinite(left + right) || left <= 0 || right <= 0)
             throw new IllegalArgumentException("Invalid photo geometry");
-        double h = Math.min(height, width / (left + right));
-        int total = Math.min(width, Math.max(2, (int)Math.round(h * (left + right))));
-        int a = Math.max(1, Math.min(total - 1, (int)Math.round(h * left)));
-        int b = total - a;
-        int pixels = Math.max(1, (int) Math.round(h));
-        return new int[]{(width - a - b) / 2, (height - pixels) / 2, a, b, pixels};
+        int split = width / 2;
+        int[] a = fitHalf(0, split, height, left);
+        int[] b = fitHalf(split, width - split, height, right);
+        return new int[]{a[0],a[1],a[2],a[3],b[0],b[1],b[2],b[3]};
+    }
+    private static int[] fitHalf(int start,int width,int height,double ratio) {
+        double h = Math.min(height,width / ratio);
+        int w = Math.max(1,Math.min(width,(int)Math.round(h * ratio)));
+        int pixels = Math.max(1,Math.min(height,(int)Math.round(h)));
+        return new int[]{start+(width-w)/2,(height-pixels)/2,w,pixels};
     }
 }

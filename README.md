@@ -1,6 +1,6 @@
 # MolduraTV
 
-App de álbum multimédia para Android TV, Google TV e boxes Android. Fotografias e vídeos na mesma apresentação, com navegação pelo comando. Nome provisório. Versão atual: **0.11.0** (`versionCode 12`).
+App de álbum multimédia para Android TV, Google TV e boxes Android. Fotografias e vídeos na mesma apresentação, com navegação pelo comando. Nome provisório. Versão atual: **1.0.0** (`versionCode 18`).
 
 ## Utilização
 
@@ -41,7 +41,7 @@ Elementos sem par ou sem dimensões conhecidas aparecem individualmente; vídeos
 
 Se uma das fotografias de um par falhar, a outra continua sozinha. Se falhar a reprodução de dois vídeos em simultâneo, a sessão passa a tentar os dois individualmente, preservando a sua ordem. A capacidade de reproduzir dois vídeos ao mesmo tempo, sobretudo 4K/HDR, precisa de confirmação na box. Os originais não são alterados nem convertidos numa montagem. Os testes Android preparados foram apenas compilados; não foram executados nesta versão.
 
-**Comando:** OK abre os controlos do leitor; com os controlos ocultos, esquerda/direita muda de elemento; Reproduzir/Pausa controla a reprodução; Voltar regressa à coleção. Os botões físicos de volume controlam o volume do Android/TV. O ecrã mantém-se ligado durante a apresentação. Ao sair para outra app, o leitor liberta os recursos; ao regressar, a sequência fica pausada na posição anterior. Após o processo ser encerrado pelo sistema, a app reabre na coleção.
+**Comando:** os controlos, o nome do conteúdo e o botão Informação começam ocultos, incluindo ao regressar à app. OK ou cima/baixo mostra os controlos, que voltam a ocultar-se após 4 segundos sem utilização. Com os controlos ocultos, esquerda/direita muda de elemento; Reproduzir/Pausa controla a reprodução. Voltar fecha os controlos visíveis; com estes ocultos, regressa à coleção. Os botões físicos de volume controlam o volume do Android/TV. O ecrã mantém-se ligado durante a apresentação. Ao sair para outra app, o leitor liberta os recursos; ao regressar, a sequência fica pausada na posição anterior. Após o processo ser encerrado pelo sistema, a app reabre na coleção.
 
 ## Origens e limites atuais
 
@@ -57,7 +57,7 @@ Se uma das fotografias de um par falhar, a outra continua sozinha. Se falhar a r
 - 4K/1080p/720p/480p, codecs, áudio e HDR dependem do dispositivo, versão Android, ficheiro e ecrã. Não existe conversão/transcodificação nesta versão. HEIC e HDR precisam de validação real; AVIF exige suporte do sistema.
 - Os conteúdos são processados pelo Media3; não há filtros artificiais para aumentar resolução nem promessa de HDR em equipamento SDR.
 
-## Live Photos, RAW, captura, informação e protetor — 0.11.0
+## Live Photos, RAW, captura, informação e protetor — 0.12.1
 
 - **Live Photos:** em Opções da apresentação, associar JPEG/HEIC/HEIF e MOV com o mesmo nome-base e pasta. Escolher fotografia, vídeo, ambos juntos ou ficheiros independentes. Casos ambíguos e fornecedores com IDs opacos ficam separados. A predefinição é fotografia e vídeo juntos.
 - **RAW:** tenta a pré-visualização JPEG incorporada em DNG, NEF/NRW, ARW, CR2, ORF, RW2, PEF, SRW e RAF. Não revela dados do sensor nem altera originais. Cache privada limitada; sem pré-visualização compatível, aplica o tratamento de falhas. Incluído nos filtros.
@@ -122,7 +122,7 @@ Se não houver Releases ou não existir um APK compatível, a app apresenta uma 
 
 A variante **release** tem R8 ativo: remoção de código não utilizado, otimização e ofuscação, além de redução e otimização de recursos. A depuração fica desativada. A configuração usa `proguard-android-optimize.txt` e as regras das bibliotecas; não preserva indiscriminadamente pacotes inteiros. Ver [configuração e validação da release](docs/RELEASE.md).
 
-Abrir esta pasta no Android Studio. Requisitos: JDK do Android Studio, Android SDK Platform 37 e Build Tools instalados. O projeto usa AGP 9.4.1, Gradle 9.8.0 e Media3 1.11.1, com versões fixas. `local.properties` contém apenas o caminho local do SDK e é ignorado pelo Git.
+Abrir esta pasta no Android Studio. Requisitos: JDK do Android Studio, Android SDK Platform 37 e Build Tools instalados. O projeto usa AGP 9.5.3, Gradle 9.9.4 e Media3 1.11.1, com versões fixas. `local.properties` contém apenas o caminho local do SDK e é ignorado pelo Git.
 
 **O utilizador gera sempre os APKs no Android Studio.** O agente trabalha no código, documentação e validação sem empacotamento. Os APKs já existentes em `releases/` são históricos e não são atualizados por estes scripts.
 
@@ -140,3 +140,32 @@ Consultar [plano e arquitetura](docs/PLAN.md) e [validação](docs/VALIDATION.md
 
 
 
+
+
+## Atualização 0.12.1
+
+Prévia dos filtros, qualidade das fotografias e correções de reprodução, armazenamento e metadados: [instruções e limites](docs/STABILITY-AND-QUALITY.md). Backups atuais: esquema 8; índice privado: versão 3.
+
+
+## Correção 0.12.1 — centragem dos pares
+
+Fotografias e vídeos ficam centrados separadamente nas metades esquerda e direita, também no protetor. Cada lado preserva a sua proporção e cabe integralmente na respetiva metade; o espaço preto pode existir entre os conteúdos. Ângulos negativos ou equivalentes são normalizados no cálculo da geometria. INFO inclui a rotação indicada pelo vídeo. A investigação dos vídeos que aparecem deitados continua dependente de um original afetado; esta alteração não confirma a correção desse sintoma na box.
+
+
+## Continuidade e HDR — 0.12.3
+
+Controlos centrais e ocultos nas mudanças de conteúdo, repetição nativa da prévia esquerda e avanço nativo nas coleções inteiramente individuais. Nova opção informativa **4K, HDR e Dolby Vision (automático)**, disponível também em ecrãs SDR. Não garante descodificação/composição HDR em qualquer equipamento. [Funcionamento, testes e limites](docs/CONTINUITY-HDR-CONTROLS.md).
+
+
+## Experiência de moldura — 0.13.0
+
+- **Opções da apresentação → Continuar onde parou**: retoma no último conteúdo apresentado, na app e no protetor. Ligado por predefinição; não se aplica à ordem aleatória.
+- **Opções da apresentação → Informação no ecrã**: relógio, data de captura ou ambos. Desligada por predefinição.
+- A pesquisa ignora o lixo do Android, miniaturas e pastas de sistema. As fotografias deixam de interromper a música de outras apps.
+
+[Funcionamento, correções e limites](docs/FRAME-EXPERIENCE.md). Backups atuais: esquema 9.
+
+
+## Versão 1.0.0
+
+Consolida as funcionalidades e correções da experiência de moldura na versão **1.0.0** (`versionCode 18`), mantendo backups no esquema 9 e índice privado na versão 3.

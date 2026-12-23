@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.MediaExpansionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:24:21.039Z" hostname="RENATO" time="0.096">
+  <properties/>
+  <testcase name="previousAllFormatsExpandsButExplicitSubsetStaysRestricted" classname="pt.molduratv.MediaExpansionTest" time="0.022"/>
+  <testcase name="rawCandidatesKeepSourceIdentityAndSeparatePreview" classname="pt.molduratv.MediaExpansionTest" time="0.004"/>
+  <testcase name="malformedLiveModesAndInvalidOrderAreRejected" classname="pt.molduratv.MediaExpansionTest" time="0.049"/>
+  <testcase name="newContainersAreClassifiedAndFilterable" classname="pt.molduratv.MediaExpansionTest" time="0.004"/>
+  <testcase name="captureOrderAndLiveModesRoundTripAndLegacyKeepsSeparate" classname="pt.molduratv.MediaExpansionTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

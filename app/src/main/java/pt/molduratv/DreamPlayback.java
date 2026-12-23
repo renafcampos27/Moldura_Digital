@@ -20,49 +20,75 @@ final class DreamPlayback {
     final FrameLayout root;
     private final PlayerView leftView,rightView;
     private final TextView message;
-    private List<PhotoSlides.Slide> slides=new ArrayList<>(),pending;
+    private List<PhotoSlides.Slide> slides=new ArrayList<>(),pending=new ArrayList<>();
     private ExoPlayer left,right;
     private int position,generation;
-    private boolean closed,begun,changing,focusAllowed=true;
+    private boolean closed,begun,changing,silent,positioned;
+    private final ScreenInfo info;
+    private final SessionPosition session;
     private VideoPairPlayback pair;
     private double leftRatio,rightRatio;
     private boolean leftSized,rightSized,geometryLocked;
     private long leftBufferSince,rightBufferSince;
-    DreamPlayback(Context context,SettingsBackup.Data settings) {
-        this.context=context; this.settings=settings; diagnostics=new Diagnostics(context);
+    DreamPlayback(Context context,SettingsBackup.Data settings) { this(context,settings,null,null); }
+    DreamPlayback(Context context,SettingsBackup.Data settings,ScreenInfo info,SessionPosition session) {
+        this.info=info; this.session=session; this.context=context; this.settings=settings; diagnostics=new Diagnostics(context);
         root=new FrameLayout(context); root.setBackgroundColor(Color.BLACK);
         leftView=view(); rightView=view(); root.addView(leftView,new FrameLayout.LayoutParams(-1,-1)); root.addView(rightView,new FrameLayout.LayoutParams(-1,-1));
+        if(info!=null) root.addView(info.view);
         message=new TextView(context); message.setTextColor(Color.WHITE); message.setTextSize(22); message.setGravity(Gravity.CENTER); root.addView(message,new FrameLayout.LayoutParams(-1,-1));
         message.setText(R.string.dream_preparing);
         root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->layout());
     }
-    private PlayerView view() { PlayerView view=new PlayerView(context); view.setUseController(false); view.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT); return view; }
+    private PlayerView view() { PlayerView view=new PlayerView(context); view.setUseController(false); view.setKeepContentOnPlayerReset(true); view.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT); return view; }
     void collection(List<PhotoSlides.Slide> prepared) {
         if(closed) return;
-        if(left!=null) { pending=new ArrayList<>(prepared); return; }
-        slides=new ArrayList<>(prepared); position=0; open();
+        pending=DreamProgression.queue(slides,pending,prepared);
+        // An active pair keeps its readers, positions and audible turn until its boundary.
+        if(left!=null) return;
+        if(!positioned && slides.isEmpty() && !pending.isEmpty()) { positioned=true; if(session!=null) position=session.start(pending); }
+        settle(position);
     }
     void removeVolume(String path) {
         if(closed || path==null) return;
         SessionRecovery.Result result=SessionRecovery.removeVolume(slides,position,path,settings.loop);
-        if(pending!=null) pending=SessionRecovery.removeVolume(pending,0,path,false).slides;
+        pending=SessionRecovery.removeVolume(pending,0,path,false).slides;
         if(result.slides.equals(slides)) return;
         PhotoSlides.Slide current=position<slides.size()?slides.get(position):null;
         if(result.index>=0 && result.slides.get(result.index)==current) { slides=result.slides; position=result.index; return; }
-        slides=result.slides; position=Math.max(0,result.index); open();
+        long resume=0;
+        if(current!=null && result.index>=0 && result.index<result.slides.size()) {
+            PhotoSlides.Slide survivor=result.slides.get(result.index);
+            boolean rightTurn=pair!=null && pair.phase()==VideoPairPlayback.Phase.RIGHT;
+            if(rightTurn && survivor.first==current.first && current.paired()) {
+                // Its audible turn is complete: do not turn a silent preview back into sound.
+                List<PhotoSlides.Slide> remaining=new ArrayList<>(result.slides); remaining.remove(result.index);
+                slides=remaining; settle(result.index); return;
+            }
+            if(survivor.first==current.first && left!=null) resume=left.getCurrentPosition();
+            else if(rightTurn && survivor.first==current.second && right!=null) resume=right.getCurrentPosition();
+        }
+        slides=result.slides;
+        if(result.index<0) settle(slides.size());
+        else { position=result.index; open(resume); }
     }
-    private void open() {
+    private void open() { open(0); }
+    private void open(long resume) {
         release(); if(closed) return;
-        if(slides.isEmpty() || position>=slides.size()) { message.setText(R.string.dream_empty); message.setVisibility(View.VISIBLE); return; }
-        message.setVisibility(View.GONE); focusAllowed=true; begun=false;
+        if(slides.isEmpty() || position>=slides.size()) {
+            message.setText(slides.isEmpty()?R.string.dream_empty:R.string.dream_finished); message.setVisibility(View.VISIBLE);
+            if(info!=null) info.slide(null); if(session!=null && !slides.isEmpty()) session.clear(); return;
+        }
+        message.setVisibility(View.GONE); begun=false;
         PhotoSlides.Slide slide=slides.get(position); leftRatio=slide.firstRatio; rightRatio=slide.secondRatio;
+        if(session!=null) session.save(slide); if(info!=null) info.slide(slide);
         leftSized=rightSized=geometryLocked=false;
         pair=slide.paired() && !slide.first.isPhoto()?new VideoPairPlayback():null;
         int token=generation;
-        left=MediaPlayers.create(context,settings.layoutMode); leftView.setPlayer(left); left.setAudioAttributes(MediaPlayers.audio(),true); left.setHandleAudioBecomingNoisy(true);
+        left=MediaPlayers.create(context,settings.layoutMode,settings.qualityMode); leftView.setPlayer(left); left.setAudioAttributes(MediaPlayers.audio(),PlaybackContinuity.needsAudioFocus(slide.first,quiet())); left.setHandleAudioBecomingNoisy(true);
         rightView.setVisibility(slide.paired()?View.VISIBLE:View.GONE);
-        if(slide.paired()) { right=MediaPlayers.create(context,settings.layoutMode); rightView.setPlayer(right); right.setAudioAttributes(MediaPlayers.audio(),false); right.setVolume(0); }
-        listen(left,true,token); left.setMediaItem(MediaPlayers.item(slide.first,settings.seconds));
+        if(slide.paired()) { right=MediaPlayers.create(context,settings.layoutMode,settings.qualityMode); rightView.setPlayer(right); right.setAudioAttributes(MediaPlayers.audio(),false); right.setVolume(0); }
+        listen(left,true,token); left.setMediaItem(MediaPlayers.item(slide.first,settings.seconds),Math.max(0,resume));
         if(right!=null) { listen(right,false,token); right.setMediaItem(MediaPlayers.item(slide.second,settings.seconds)); if(pair!=null) right.setRepeatMode(Player.REPEAT_MODE_ONE); right.prepare(); }
         left.prepare(); layout();
         armTimeout(left,true,token); if(right!=null) armTimeout(right,false,token);
@@ -76,10 +102,19 @@ final class DreamPlayback {
                 else { sync(); armTimeout(source,first,token); }
             }
             @Override public void onPlayerError(PlaybackException error) {
-                handler.post(()-> { if(token==generation && !closed) failed(first,error); });
+                handler.post(()-> { if(token==generation && !closed) failed(first,error,null); });
             }
             @Override public void onPlayWhenReadyChanged(boolean ready,int reason) {
-                if(token==generation && !ready && (reason==Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS || reason==Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY)) { focusAllowed=false; sync(); }
+                if(token==generation && !ready && (reason==Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS || reason==Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY)) handler.post(()-> { if(token==generation && !closed) silence(); });
+            }
+            @Override public void onTracksChanged(Tracks tracks) {
+                if(closed || token!=generation || position>=slides.size()) return;
+                MediaEntry entry=first?slides.get(position).first:slides.get(position).second;
+                if(entry==null || entry.isPhoto()) return;
+                if(MediaPlayers.undecodable(tracks,C.TRACK_TYPE_VIDEO)) {
+                    String mime=MediaPlayers.sampleMime(tracks,C.TRACK_TYPE_VIDEO);
+                    handler.post(()-> { if(token==generation && !closed) failed(first,null,"Sem descodificador para este vídeo ("+mime+")."); });
+                }
             }
             @Override public void onVideoSizeChanged(VideoSize size) {
                 if(token!=generation || geometryLocked) return;
@@ -95,13 +130,20 @@ final class DreamPlayback {
             }
         });
     }
+    private boolean quiet() { return settings.muted || silent; }
+    /** Another app owns the sound: keep the images moving instead of freezing the screensaver. */
+    private void silence() {
+        silent=true;
+        if(left!=null) left.setAudioAttributes(MediaPlayers.audio(),false); if(right!=null) right.setAudioAttributes(MediaPlayers.audio(),false);
+        sync();
+    }
     private void sync() {
         if(left==null || changing) return;
         if(!begun) begun=left.getPlaybackState()==Player.STATE_READY && (right==null || right.getPlaybackState()==Player.STATE_READY);
         boolean rightTurn=pair!=null && pair.phase()==VideoPairPlayback.Phase.RIGHT;
-        left.setVolume(settings.muted || rightTurn?0:1);
-        if(right!=null) right.setVolume(settings.muted || !rightTurn?0:1);
-        left.setPlayWhenReady(begun && focusAllowed); if(right!=null) right.setPlayWhenReady(begun && focusAllowed);
+        left.setVolume(quiet() || rightTurn?0:1);
+        if(right!=null) right.setVolume(quiet() || !rightTurn?0:1);
+        left.setPlayWhenReady(begun); if(right!=null) right.setPlayWhenReady(begun);
     }
     private void ended(boolean first,int token) {
         if(token!=generation) return;
@@ -109,7 +151,7 @@ final class DreamPlayback {
         VideoPairPlayback.Action action=pair.ended(first);
         if(action==VideoPairPlayback.Action.START_RIGHT) {
             changing=true; left.pause(); right.pause(); left.setVolume(0); right.setVolume(0);
-            left.setAudioAttributes(MediaPlayers.audio(),false); right.setAudioAttributes(MediaPlayers.audio(),true);
+            left.setAudioAttributes(MediaPlayers.audio(),false); right.setAudioAttributes(MediaPlayers.audio(),!quiet());
             left.setRepeatMode(Player.REPEAT_MODE_ONE); right.setRepeatMode(Player.REPEAT_MODE_OFF);
             left.seekTo(0); right.seekTo(0); changing=false; sync();
         } else if(action==VideoPairPlayback.Action.ADVANCE) handler.post(()-> { if(token==generation) next(); });
@@ -119,25 +161,33 @@ final class DreamPlayback {
         long start=SystemClock.elapsedRealtime();
         if(first) leftBufferSince=start; else rightBufferSince=start;
         handler.postDelayed(()-> {
-            if(!closed && token==generation && (first?leftBufferSince:rightBufferSince)==start && source.getPlaybackState()==Player.STATE_BUFFERING && SystemClock.elapsedRealtime()-start>=30000) failed(first,null);
+            if(!closed && token==generation && (first?leftBufferSince:rightBufferSince)==start && source.getPlaybackState()==Player.STATE_BUFFERING && SystemClock.elapsedRealtime()-start>=30000) failed(first,null,"Tempo limite de leitura.");
         },30000);
     }
-    private void failed(boolean first,PlaybackException error) {
+    private void failed(boolean first,PlaybackException error,String reason) {
         if(position>=slides.size()) return;
         PhotoSlides.Slide slide=slides.get(position); MediaEntry entry=first?slide.first:slide.second;
         if(error!=null) diagnostics.playback(entry==null?"Protetor":entry.name,error);
-        else diagnostics.record(entry==null?"Protetor":entry.name,"Protetor de ecrã","Tempo limite de leitura.");
-        if(slide.paired()) { singles(); return; }
-        slides.remove(position); if(position>=slides.size()) position=0; open();
+        else diagnostics.record(entry==null?"Protetor":entry.name,"Protetor de ecrã",reason);
+        if(slide.paired()) { singles(first); return; }
+        slides.remove(position); settle(position);
     }
-    private void singles() {
+    private void singles() { singles(null); }
+    private void singles(Boolean failedFirst) {
         if(position>=slides.size() || !slides.get(position).paired()) return;
-        PhotoSlides.Slide slide=slides.remove(position);
-        slides.add(position,new PhotoSlides.Slide(slide.first,slide.firstRatio)); slides.add(position+1,new PhotoSlides.Slide(slide.second,slide.secondRatio)); open();
+        PhotoSlides.Slide slide=slides.get(position);
+        VideoPairPlayback.Phase phase=pair==null?VideoPairPlayback.Phase.LEFT:pair.phase();
+        long resume=phase==VideoPairPlayback.Phase.RIGHT && right!=null?right.getCurrentPosition():left==null?0:left.getCurrentPosition();
+        // Retry the failed audible original from its beginning, once, with one decoder.
+        if(failedFirst!=null && (phase==VideoPairPlayback.Phase.RIGHT?!failedFirst:failedFirst)) resume=0;
+        slides.remove(position); slides.addAll(position,DreamProgression.singles(slide,phase)); open(resume);
     }
     private void next() {
-        if(pending!=null) { slides=pending; pending=null; position=0; }
-        else { position++; if(position>=slides.size() && settings.loop) position=0; }
+        settle(position+1);
+    }
+    private void settle(int next) {
+        DreamProgression.Result result=DreamProgression.settle(slides,pending,next,settings.loop);
+        slides=result.slides; pending=new ArrayList<>(); position=result.index<0?slides.size():result.index;
         open();
     }
     private void layout() {
@@ -147,13 +197,13 @@ final class DreamPlayback {
             leftView.setLayoutParams(new FrameLayout.LayoutParams(-1,-1)); return;
         }
         int[] fit=PhotoSlides.fit(root.getWidth(),root.getHeight(),leftRatio,rightRatio);
-        FrameLayout.LayoutParams a=new FrameLayout.LayoutParams(fit[2],fit[4]); a.leftMargin=fit[0]; a.topMargin=fit[1]; leftView.setLayoutParams(a);
-        FrameLayout.LayoutParams b=new FrameLayout.LayoutParams(fit[3],fit[4]); b.leftMargin=fit[0]+fit[2]; b.topMargin=fit[1]; rightView.setLayoutParams(b);
+        FrameLayout.LayoutParams a=new FrameLayout.LayoutParams(fit[2],fit[3],Gravity.TOP|Gravity.START); a.setMarginStart(fit[0]); a.topMargin=fit[1]; leftView.setLayoutParams(a);
+        FrameLayout.LayoutParams b=new FrameLayout.LayoutParams(fit[6],fit[7],Gravity.TOP|Gravity.START); b.setMarginStart(fit[4]); b.topMargin=fit[5]; rightView.setLayoutParams(b);
     }
     private void release() {
         generation++; handler.removeCallbacksAndMessages(null); pair=null;
         leftView.setPlayer(null); rightView.setPlayer(null);
         if(left!=null) { left.release(); left=null; } if(right!=null) { right.release(); right=null; }
     }
-    void close() { closed=true; release(); }
+    void close() { closed=true; if(info!=null) info.stop(); release(); }
 }

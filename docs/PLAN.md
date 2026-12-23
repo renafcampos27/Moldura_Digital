@@ -98,7 +98,7 @@ Referências: [pausa no fim de cada elemento no Media3](https://developer.androi
 
 ## Fotografias inteligentes — 0.5.0 (introdução)
 
-O modo vem ligado por defeito e agrupa duas fotografias consecutivas com proporção inferior a 95% da proporção do ecrã. Não atravessa vídeos nem dá a volta ao fim da sequência para formar pares. Metadados indisponíveis resultam numa fotografia individual. Imagens quase panorâmicas ficam individuais. A geometria usa altura comum e larguras proporcionais, sem divisória nem corte; o espaço exterior permanece preto.
+O modo vem ligado por defeito e agrupa duas fotografias consecutivas com proporção inferior a 95% da proporção do ecrã. Não atravessa vídeos nem dá a volta ao fim da sequência para formar pares. Metadados indisponíveis resultam numa fotografia individual. Imagens quase panorâmicas ficam individuais. Desde 0.12.1, cada conteúdo é ajustado sem cortes e centrado na sua metade do ecrã, com alturas independentes e espaço preto quando necessário.
 
 A playlist principal tem um elemento por apresentação (individual/par). O Media3 principal continua a controlar duração, vídeos e navegação; um segundo leitor, sem áudio e apenas com a fotografia direita, existe exclusivamente durante o par. O relógio principal aguarda a preparação da segunda fotografia (até 30 segundos). Os controlos ocupam a largura total do ecrã. Falhar uma fotografia mantém a outra; sair da atividade liberta ambos os leitores e o regresso fica pausado. Os originais não são recompostos nem regravados. Backups no esquema 3 incluem a opção e importam os esquemas 1/2 com o modo ligado.
 
@@ -144,3 +144,17 @@ Descodificação HEIC e variantes HDR, passagem de SDR para HDR, orientação EX
 
 
 
+
+
+## Atualização 0.12.0
+
+Prévia dos filtros, qualidade das fotografias e correções de reprodução, armazenamento e metadados: [instruções e limites](STABILITY-AND-QUALITY.md). Backups atuais: esquema 8; índice privado: versão 3.
+
+
+## Experiência de moldura — 0.13.0
+
+`ScanRules` define os nomes ignorados na pesquisa. `SessionPosition` guarda o último conteúdo (preferências `session`, fora do backup). `OverlayText` e `ScreenInfo` tratam o texto e a apresentação do relógio/data, partilhados pela atividade e pelo protetor. `MolduraApp` regista falhas inesperadas no diagnóstico privado. Ver [FRAME-EXPERIENCE.md](FRAME-EXPERIENCE.md).
+
+## Versão 1.0.0
+
+Atualização para `versionName '1.0.0'` (`versionCode 18`), mantendo backups no esquema 9 e índice SQLite na versão 3.

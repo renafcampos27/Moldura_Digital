@@ -1,0 +1,42 @@
+MolduraTV 0.12.0 — validação de 17/10/2026
+VersionCode 13. Backups esquema 8, importação dos esquemas 1–7.
+
+IMPLEMENTAÇÃO
+Prévia dos filtros e avisos de seleções contraditórias.
+Qualidade de fotografias: Automático, Económico e Nativa quando possível.
+Limites de memória conservadores em processos de 32 bits.
+Correções: prazos independentes de buffering, erros atrasados, recuperação
+de pares por fase, sequência do protetor e repetição, USB durante preparação,
+saída de seleção vazia, pausa/retoma de INFO e controlos pelo comando.
+Diagnóstico partilhado, backup validado antes de escrita, retenção conservadora
+de autorizações e cancelamento cooperativo da pesquisa.
+Filtros baratos antes de metadados, captura RAW sem geração de miniatura,
+blocos Live Photos estáveis na ordem por captura, geometria anamórfica/rotação.
+Índice SQLite v3 com fuso horário; leituras canceladas não ficam persistidas.
+
+VALIDAÇÃO FINAL
+BUILD SUCCESSFUL in 44s.
+116 testes unitários em 23 suites: 0 falhas, 0 erros, 0 ignorados.
+App e classes dos testes Android compiladas.
+Lint debug/release: 0 erros e 8 avisos existentes por variante.
+R8 e redução/otimização de recursos release: aprovados.
+Tarefas :app:compileDebugJavaWithJavac :app:testDebugUnitTest
+:app:compileDebugAndroidTestJavaWithJavac :app:lintDebug
+:app:minifyReleaseWithR8 :app:optimizeReleaseResources :app:lintRelease.
+O Gradle informa utilização de funcionalidades obsoletas para Gradle 10;
+não impediu a validação com Gradle 9.8.0.
+
+TESTES ANDROID
+12 novos preparados e compilados, não executados: diagnóstico (2), backup (1),
+cabeçalhos/geometria/captura/fuso/subintervalo (5), controlos/seleção vazia (2),
+prévia/filtros antecipados (2). INFO existente reforçado com pausa/retoma.
+
+LIMITES E EVIDÊNCIA
+Testes físicos pendentes: comando, áudio dos pares, USB/permissões, codecs,
+HDR, originais RAW/Live Photos, protetor nativo, memória 32/64 bits e sessão longa.
+Não foi gerado, assinado, instalado, entregue ou copiado nenhum APK pelo agente.
+O utilizador gera os APKs no Android Studio.
+XML, lint, manifesto, configuração e hashes em docs/evidence/0.12.0/.
+Hashes/tamanhos de intermediários não são tamanho ou validação de um APK.
+Guardar o mapping da mesma geração do APK efetivamente publicado.
+Instruções/limites em docs/STABILITY-AND-QUALITY.md.

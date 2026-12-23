@@ -48,9 +48,9 @@ Sem captura válida, usa a modificação do ficheiro; se nenhuma existir, coloca
 
 O protetor usa um snapshot das pastas/opções da app ao iniciar: filtros, captura, Live/Motion Photos, intervalo, repetição, divisão e som. Usa a mesma preparação de coleção e a mesma fábrica de leitores com limite de imagem. Tem no máximo dois leitores, FIT sem cortes, pares de fotografias e vídeos verticais elegíveis. Nos vídeos: esquerda completa com som; direita reinicia e passa completa com som; o outro lado repete sem som; depois avança. Vídeos cujas dimensões reais invalidem o par e pares com falha passam à tentativa individual. Os conteúdos indisponíveis são retirados da sessão.
 
-A remoção de um volume local pode retirar os seus conteúdos; a montagem desencadeia pesquisa. Uma coleção atualizada é aplicada num avanço normal, sem interromper a fase de som em curso. O protetor faz uma pesquisa nova ao iniciar, não usa um snapshot de coleção desatualizado como origem final. Não tem a cobertura SDR de transição da atividade. A opção Preencher com corte da atividade não é aplicada: o protetor apresenta os conteúdos inteiros. As opções alteradas durante a sua execução entram no próximo início.
+A remoção de um volume local pode retirar os seus conteúdos; a montagem desencadeia pesquisa. Uma coleção atualizada é aplicada num avanço normal, sem interromper a fase de som em curso. Desde a 0.13.0, o protetor arranca com a última coleção guardada (sem as pastas locais desligadas) e faz sempre uma pesquisa nova, que acrescenta os conteúdos em falta. Não tem a cobertura SDR de transição da atividade. A opção Preencher com corte da atividade não é aplicada: o protetor apresenta os conteúdos inteiros. As opções alteradas durante a sua execução entram no próximo início.
 
-Por ser não interativo, o primeiro evento de comando/toque termina o protetor, regressando ao sistema. Parar, desligar a janela ou destruir o serviço cancela o trabalho pendente e liberta os dois leitores; não mantém som em segundo plano. Perda de foco áudio suspende a reprodução até terminar/reabrir o protetor. Não é autoarranque após ligar a box, nem contorna permissões de armazenamento.
+Por ser não interativo, o primeiro evento de comando/toque termina o protetor, regressando ao sistema. Parar, desligar a janela ou destruir o serviço cancela o trabalho pendente e liberta os dois leitores; não mantém som em segundo plano. Desde a 0.13.0, a perda de foco áudio deixa o protetor sem som até terminar, sem parar as imagens. Não é autoarranque após ligar a box, nem contorna permissões de armazenamento.
 
 ## Validação e aceitação
 
@@ -59,3 +59,8 @@ Por ser não interativo, o primeiro evento de comando/toque termina o protetor, 
 Antes de aceitar na TV/box: usar Live Photos exportadas de um iPhone; RAW originais de câmaras diferentes (incluindo ausência de thumbnail); MPEG-PS/TS/FLV/3G2 com áudio; captura com e sem fuso; INFO/Menu por comando; ativação/inatividade/saída do DreamService real; USB durante as duas fases; HDR/SDR e sessão longa em processo de 32 bits. Os testes do leitor do protetor não substituem a ativação real do serviço pelo Android. Nenhum APK foi gerado pelo agente.
 
 Referências: [DreamService](https://developer.android.com/reference/android/service/dreams/DreamService), [AndroidX ExifInterface](https://developer.android.com/reference/androidx/exifinterface/media/ExifInterface), [formatos Media3](https://developer.android.com/media/media3/exoplayer/supported-formats).
+
+
+## Atualização 0.12.0
+
+Prévia dos filtros, qualidade das fotografias e correções de reprodução, armazenamento e metadados: [instruções e limites](STABILITY-AND-QUALITY.md). Backups atuais: esquema 8; índice privado: versão 3.

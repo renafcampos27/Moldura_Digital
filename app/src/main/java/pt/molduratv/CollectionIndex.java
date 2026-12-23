@@ -13,15 +13,17 @@ final class CollectionIndex extends SQLiteOpenHelper {
         if (instance == null) instance = new CollectionIndex(context.getApplicationContext());
         return instance;
     }
-    private CollectionIndex(Context context) { super(context,"collection-index.db",null,2); }
+    private CollectionIndex(Context context) { super(context,"collection-index.db",null,3); }
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE collection(uri TEXT PRIMARY KEY,name TEXT,mime TEXT,modified INTEGER,bytes INTEGER)");
-        db.execSQL("CREATE TABLE metadata(uri TEXT PRIMARY KEY,modified INTEGER,bytes INTEGER,ratio REAL,motion INTEGER,captured INTEGER DEFAULT 0)");
+        db.execSQL("CREATE TABLE metadata(uri TEXT PRIMARY KEY,modified INTEGER,bytes INTEGER,ratio REAL,motion INTEGER,captured INTEGER DEFAULT 0,zone TEXT)");
         db.execSQL("CREATE TABLE configuration(id INTEGER PRIMARY KEY,roots TEXT)");
     }
     @Override public void onUpgrade(SQLiteDatabase db, int old, int next) {
-        if(old==1 && next==2) { db.execSQL("ALTER TABLE metadata ADD COLUMN captured INTEGER DEFAULT 0"); db.delete("metadata",null,null); }
-        else throw new IllegalStateException("Unsupported index schema");
+        if(old<1 || next>3 || next<=old) throw new IllegalStateException("Unsupported index schema");
+        if(old<2 && next>=2) db.execSQL("ALTER TABLE metadata ADD COLUMN captured INTEGER DEFAULT 0");
+        if(old<3 && next>=3) db.execSQL("ALTER TABLE metadata ADD COLUMN zone TEXT");
+        db.delete("metadata",null,null);
     }
     synchronized List<MediaEntry> load(List<String> roots) {
         List<MediaEntry> result = new ArrayList<>();
@@ -62,8 +64,8 @@ final class CollectionIndex extends SQLiteOpenHelper {
     }
     synchronized PhotoMetadata.Info metadata(MediaEntry entry) {
         if (entry.modified <= 0 || entry.size <= 0) return null;
-        try (Cursor cursor = getReadableDatabase().rawQuery("SELECT ratio,motion,captured FROM metadata WHERE uri=? AND modified=? AND bytes=?",
-                new String[]{entry.uri,Long.toString(entry.modified),Long.toString(entry.size)})) {
+        try (Cursor cursor = getReadableDatabase().rawQuery("SELECT ratio,motion,captured FROM metadata WHERE uri=? AND modified=? AND bytes=? AND zone=?",
+                new String[]{entry.uri,Long.toString(entry.modified),Long.toString(entry.size),java.time.ZoneId.systemDefault().getId()})) {
             if (cursor.moveToFirst()) return new PhotoMetadata.Info(cursor.getDouble(0),cursor.getInt(1) != 0,cursor.getLong(2));
         } catch (RuntimeException ignored) { }
         return null;
@@ -78,6 +80,7 @@ final class CollectionIndex extends SQLiteOpenHelper {
                 ContentValues row = new ContentValues(); row.put("uri",entry.uri); row.put("modified",entry.modified);
                 row.put("bytes",entry.size); row.put("ratio",info.ratio); row.put("motion",info.motion ? 1 : 0);
                 row.put("captured",info.captured);
+                row.put("zone",info.zone);
                 if(db.insertWithOnConflict("metadata",null,row,SQLiteDatabase.CONFLICT_REPLACE)<0) throw new SQLiteException("Index metadata failed");
             }
             db.execSQL("DELETE FROM metadata WHERE rowid NOT IN (SELECT rowid FROM metadata ORDER BY rowid DESC LIMIT 50000)");

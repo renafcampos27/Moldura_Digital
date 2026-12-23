@@ -28,8 +28,9 @@ public final class StorageController {
     private final ActivityResultLauncher<Intent> specialPermission;
     private Runnable afterPermission;
     private AlertDialog visible;
+    private Future<?> reading;
     private boolean closed;
-    private int generation;
+    private volatile int generation;
 
     public StorageController(ComponentActivity activity, Runnable changed) {
         this.activity = activity; this.changed = changed;
@@ -91,14 +92,16 @@ public final class StorageController {
     }
     private <T> void load(Callable<T> work, Consumer<T> done, Runnable retry) {
         if (closed) return;
-        int token = ++generation;
+        cancelRead(); int token = generation;
         if (visible != null) visible.dismiss();
         visible = new AlertDialog.Builder(activity).setMessage("A ler as pastas…")
-            .setNegativeButton("Cancelar", (dialog, which) -> generation++).create();
-        visible.setOnCancelListener(dialog -> generation++); visible.show();
-        io.execute(() -> {
+            .setNegativeButton("Cancelar", (dialog, which) -> cancelRead()).create();
+        visible.setOnCancelListener(dialog -> cancelRead()); visible.show();
+        reading = io.submit(() -> {
             try {
+                if (token != generation || Thread.currentThread().isInterrupted()) return;
                 T value = work.call();
+                if (token != generation || Thread.currentThread().isInterrupted()) return;
                 main.post(() -> { if (!closed && token == generation && !activity.isDestroyed()) { visible.dismiss(); done.accept(value); } });
             } catch (Exception error) {
                 main.post(() -> { if (!closed && token == generation && !activity.isDestroyed()) {
@@ -110,6 +113,10 @@ public final class StorageController {
                 } });
             }
         });
+    }
+    private void cancelRead() {
+        generation++;
+        if (reading != null) { reading.cancel(true); reading=null; }
     }
     private void showLocations(Mode mode, String name, Consumer<File> selected) {
         load(() -> StorageLocations.discover(activity.getApplicationContext()), locations -> {
@@ -144,7 +151,7 @@ public final class StorageController {
         })); dialog.show();
     }
     private void showDirectory(Mode mode, String name, File boundary, File directory, Consumer<File> selected) {
-        load(() -> LocalFolders.children(directory, mode == Mode.OPEN_BACKUP), children -> {
+        load(() -> CancellableFolders.children(directory, mode == Mode.OPEN_BACKUP, () -> Thread.currentThread().isInterrupted()), children -> {
             List<String> labels = new ArrayList<>(); List<Runnable> actions = new ArrayList<>();
             if (mode != Mode.OPEN_BACKUP) {
                 labels.add(mode == Mode.FOLDER ? "✓ Usar esta pasta" : "✓ Guardar backup nesta pasta");
@@ -187,7 +194,7 @@ public final class StorageController {
         if (!closed && !activity.isDestroyed()) new AlertDialog.Builder(activity).setMessage(message).setPositiveButton("OK", null).show();
     }
     public void close() {
-        closed = true; generation++; io.shutdownNow(); main.removeCallbacksAndMessages(null);
+        closed = true; cancelRead(); io.shutdownNow(); main.removeCallbacksAndMessages(null);
         if (visible != null) visible.dismiss(); afterPermission = null;
     }
 }

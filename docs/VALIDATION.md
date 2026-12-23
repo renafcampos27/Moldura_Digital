@@ -1,15 +1,45 @@
-# Validação — 0.11.0
+# Validação — 1.0.0
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
 
+## Versão 1.0.0
+
+Atualização para `versionName '1.0.0'` (`versionCode 18`), consolidando as funcionalidades da versão 0.13.0. 130 testes JVM em 25 suites aprovados sem falhas, erros ou ignorados; app e classes dos testes Android compiladas; lint debug/release (0 erros, 12 avisos existentes) e R8/otimização de recursos release aprovados. Testes Android não executados; evidência em `docs/evidence/1.0.0/`.
+
+## Experiência de moldura — 0.13.0
+
+130 testes JVM em 25 suites, 11 dos quais novos. App e classes dos testes Android compiladas; lint debug/release e R8 aprovados. Testes Android não executados. As alterações de foco de áudio, codecs, HDMI e protetor só têm validação por compilação e regras JVM. Lista de verificação no equipamento em [FRAME-EXPERIENCE.md](FRAME-EXPERIENCE.md); evidência em `docs/evidence/0.13.0/`.
+
+## Continuidade, controlos e HDR — 0.12.3
+
+119 testes JVM em 24 suites; dois novos para fronteiras de reprodução. App e testes Android compilados; dois novos testes Android para painel central/navegação oculta e informação de compatibilidade/SurfaceView. Teste de duas fases reforçado para repetição nativa esquerda sem pausa. Testes Android não executados. R8 e recursos release verificados nesta versão. Evidência em `docs/evidence/0.12.3/`; contrato e limites em [CONTINUITY-HDR-CONTROLS.md](CONTINUITY-HDR-CONTROLS.md). A fluidez e os formatos HDR mistos ainda exigem validação física.
+
+## Controlos ocultos — 0.12.2
+
+A apresentação abre com controlos, legenda e botão Informação ocultos; ao reconstruir os leitores no regresso à app, mantém esse estado. OK/cima/baixo ou clique apresenta os controlos; desaparecem após quatro segundos sem utilização e o foco regressa à área de reprodução. As teclas multimédia continuam disponíveis com os controlos ocultos.
+
+O teste Android existente foi reforçado para verificar o estado inicial oculto, abertura por OK e fecho por Voltar antes de sair da apresentação. Compilado, não executado na box. Compilação, testes JVM e lint debug desta versão são registados em BUILD-RESULTS.txt; a evidência release abaixo pertence à 0.12.1.
+
 ## Evidência automática
 
-**Versão atual (0.11.0):** compilação Java app/testes Android, R8 na variante release, redução/otimização de recursos, lint debug/release e 90 testes unitários debug aprovados, sem geração de APKs. Os testes Android executados abaixo pertencem à versão 0.2.0 e são históricos; não foram repetidos nesta alteração.
+**Validação release anterior (0.12.1):** compilação Java app/testes Android, R8 na variante release, redução/otimização de recursos, lint debug/release e 117 testes unitários debug aprovados, sem geração de APKs. Os testes Android executados abaixo pertencem à versão 0.2.0 e são históricos; não foram repetidos nesta alteração.
 
 - Quatro testes unitários: deduplicação entre pastas, ordem por data/nome, aleatoriedade sem perder elementos e reconhecimento de formatos.
 - Três testes no emulador **Google TV / Android 16 / 1080p**: fotografia de 5 segundos → vídeo de 3 segundos → fotografia de 5 segundos e fim; imagem inválida seguida de imagem válida; libertação do leitor ao sair e regresso pausado.
 - As amostras são sintéticas: JPEG 640×360 e MP4 H.264/AAC 640×360. O fornecedor de ficheiros é um componente exclusivo do APK de testes que simula consultas de documentos. Estes testes não validam o seletor de pastas real, autorizações persistentes, USB, NAS, qualidade audível, orientação EXIF, HEIC, HDR ou 4K.
 - Os relatórios XML e a análise estática são preservados em `docs/evidence/`.
+
+## Centragem dos pares — 0.12.1
+
+Cada conteúdo é centrado e ajustado integralmente na respetiva metade do ecrã, na atividade e no protetor. Os testes JVM cobrem centros, limites, proporções diferentes, ecrãs ímpares e ângulos de rotação negativos/equivalentes. Total: 117 testes em 23 suites. O teste Android dos pares foi reforçado com asserções dos centros de cada lado, compilado e não executado.
+
+O sintoma de vídeo efetivamente deitado ainda exige um ficheiro original afetado e reprodução na box para diagnóstico; normalizar a geometria não prova que os píxeis sejam rodados corretamente pelo descodificador. INFO passa a mostrar a rotação indicada pelo vídeo. Evidência atual em `docs/evidence/0.12.1/`.
+
+## Estabilidade, prévia e qualidade — 0.12.0
+
+116 testes JVM em 23 suites, sem falhas, erros ou ignorados. Lint debug/release: 0 erros e 8 avisos existentes em cada variante. R8 e recursos otimizados aprovados. App e classes dos testes Android compiladas.
+
+Doze novos testes Android preparados e compilados, não executados. INFO existente reforçado. Protocolo, alterações e limites em [STABILITY-AND-QUALITY.md](STABILITY-AND-QUALITY.md); evidência em `docs/evidence/0.12.0/`. Resultados anteriores abaixo são históricos.
 
 ## Live Photos, RAW, captura, informação e protetor — 0.11.0
 

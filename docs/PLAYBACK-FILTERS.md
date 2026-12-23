@@ -34,3 +34,8 @@ Sete testes JVM verificam predefinições, regras independentes/combinadas, sele
 
 Os filtros incluem RAW (pré-visualização JPEG), MPEG-PS e FLV; F4V pertence ao grupo MP4, 3G2 ao grupo 3GP e M2T/TOD ao grupo TS. A associação de Live Photos é aplicada antes dos filtros de cada componente. Os backups atuais são esquema 7 e aceitam os anteriores. Seleções antigas de todos os formatos migram incluindo os novos; subconjuntos explícitos são preservados. Estas regras também são usadas pelo protetor de ecrã. Detalhes em LIVE-RAW-DREAM.md.
 
+
+
+## Atualização 0.12.0
+
+Prévia dos filtros, qualidade das fotografias e correções de reprodução, armazenamento e metadados: [instruções e limites](STABILITY-AND-QUALITY.md). Backups atuais: esquema 8; índice privado: versão 3.

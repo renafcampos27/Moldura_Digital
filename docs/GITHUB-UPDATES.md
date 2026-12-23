@@ -4,10 +4,10 @@
 
 O repositório usado pela app é **renafcampos27/Moldura_Digital**. O atualizador consulta apenas Releases públicas estáveis; não necessita de login nem inclui tokens. O agente não gera APKs. A geração e assinatura são feitas pelo utilizador no Android Studio.
 
-1. Em `app/build.gradle`, aumentar **ambos** os campos ao preparar uma versão nova. A versão atual do projeto já está definida como `versionName '0.11.0'` e `versionCode 12`.
+1. Em `app/build.gradle`, aumentar **ambos** os campos ao preparar uma versão nova. A versão atual do projeto já está definida como `versionName '1.0.0'` e `versionCode 18`.
 2. No Android Studio, gerar um APK universal assinado com **a mesma chave da versão instalada**. Manter também `applicationId 'pt.molduratv'`. A app não instala AAB nem conjuntos de APKs divididos por arquitetura.
-3. No GitHub, abrir [Releases](https://github.com/renafcampos27/Moldura_Digital/releases) e criar uma publicação com a tag **`v0.11.0`**. A tag deve corresponder ao `versionName` do APK, com prefixo `v` opcional e formato numérico `MAJOR.MINOR.PATCH`.
-4. Anexar **um único APK elegível**, preferencialmente chamado **`MolduraTV-0.11.0.apk`**. Também são aceites `MolduraTV-v0.11.0.apk` ou `app-release.apk`. Se houver vários ficheiros elegíveis, a app pede para corrigir a publicação em vez de escolher um arbitrariamente.
+3. No GitHub, abrir [Releases](https://github.com/renafcampos27/Moldura_Digital/releases) e criar uma publicação com a tag **`v1.0.0`**. A tag deve corresponder ao `versionName` do APK, com prefixo `v` opcional e formato numérico `MAJOR.MINOR.PATCH`.
+4. Anexar **um único APK elegível**, preferencialmente chamado **`MolduraTV-1.0.0.apk`**. Também são aceites `MolduraTV-v1.0.0.apk` ou `app-release.apk`. Se houver vários ficheiros elegíveis, a app pede para corrigir a publicação em vez de escolher um arbitrariamente.
 5. Publicar como Release estável, sem marcar como draft/prerelease, e selecioná-la como a versão mais recente. O GitHub deve disponibilizar o campo `digest` SHA-256 do anexo. Se estiver ausente, remover e voltar a anexar o ficheiro através da interface do GitHub.
 6. Na versão anterior instalada na box, abrir **Atualizações**, confirmar o descarregamento e seguir a confirmação do Android.
 
@@ -16,7 +16,7 @@ Uma instalação debug e uma release assinadas com chaves diferentes não são a
 ## Comportamento da aplicação
 
 - Mostra a versão instalada; pesquisa apenas quando o utilizador abre Atualizações.
-- Compara versões numericamente: `0.11.0` é superior a `0.10.0`.
+- Compara versões numericamente: `1.0.0` é superior a `0.13.0`.
 - Sem Release, sem rede, acesso limitado pelo GitHub ou publicação incompleta: mostra uma mensagem e preserva a configuração.
 - Descarrega por HTTPS para a cache privada. Aceita o endereço exato do anexo no repositório e redirecionamentos apenas para domínios GitHub explicitamente permitidos.
 - Limita a resposta de metadados a 1 MiB e o APK a 256 MiB. Verifica espaço disponível, tamanho final e SHA-256. Cancela transferências incompletas ou alteradas e remove o ficheiro parcial.

@@ -25,20 +25,45 @@ public final class LocalFolders {
         Files.walkFileTree(canonical, new SimpleFileVisitor<Path>() {
             @Override public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) throws IOException {
                 if (Thread.currentThread().isInterrupted()) return FileVisitResult.TERMINATE;
-                return visited.add(directory.toRealPath().toString()) ? FileVisitResult.CONTINUE : FileVisitResult.SKIP_SUBTREE;
+                if (!directory.equals(canonical) && ScanRules.skipFolder(String.valueOf(directory.getFileName()))) return FileVisitResult.SKIP_SUBTREE;
+                try { return visited.add(directory.toRealPath().toString()) ? FileVisitResult.CONTINUE : FileVisitResult.SKIP_SUBTREE; }
+                catch (IOException unreadable) { warn(directory); return FileVisitResult.SKIP_SUBTREE; }
             }
             @Override public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
                 if (Thread.currentThread().isInterrupted()) return FileVisitResult.TERMINATE;
-                if (attributes.isRegularFile()) {
+                if (attributes.isRegularFile() && !ScanRules.hidden(file.getFileName().toString())) {
                     String mime = MediaEntry.supportedMime(file.getFileName().toString(), null);
-                    if (mime != null) entries.add(new MediaEntry(FolderSource.fromFile(file.toFile()), file.getFileName().toString(), mime, attributes.lastModifiedTime().toMillis(), attributes.size()));
+                    // The walk starts at a canonical root and never follows links: no per-file canonicalisation.
+                    if (mime != null) entries.add(new MediaEntry(file.toFile().toURI().toASCIIString(), file.getFileName().toString(), mime, attributes.lastModifiedTime().toMillis(), attributes.size()));
                 }
                 return FileVisitResult.CONTINUE;
             }
             @Override public FileVisitResult visitFileFailed(Path file, IOException error) {
-                if (warnings.size() < 20) warnings.add("Não foi possível ler: " + file.getFileName());
+                warn(file);
                 return Thread.currentThread().isInterrupted() ? FileVisitResult.TERMINATE : FileVisitResult.CONTINUE;
             }
+            /** A read error halfway through one folder must not discard the rest of the disk. */
+            @Override public FileVisitResult postVisitDirectory(Path directory, IOException error) {
+                if (error != null) warn(directory);
+                return Thread.currentThread().isInterrupted() ? FileVisitResult.TERMINATE : FileVisitResult.CONTINUE;
+            }
+            private void warn(Path path) { if (warnings.size() < 20) warnings.add("Não foi possível ler: " + path.getFileName()); }
         });
+    }
+    /** Drops saved entries from local folders that are not connected right now. */
+    public static List<MediaEntry> reachable(List<MediaEntry> saved, List<String> roots) {
+        List<String> missing = new ArrayList<>();
+        for (String root : roots) if (FolderSource.isLocal(root)) try {
+            File folder = FolderSource.localFile(root);
+            if (!folder.isDirectory() || !folder.canRead()) missing.add(FolderSource.display(folder.toURI().toASCIIString()));
+        } catch (IOException | IllegalArgumentException invalid) { /* The scan reports invalid references. */ }
+        if (missing.isEmpty()) return saved;
+        List<MediaEntry> result = new ArrayList<>();
+        for (MediaEntry entry : saved) {
+            boolean lost = false;
+            for (String path : missing) if (SessionRecovery.inside(entry.uri, path)) { lost = true; break; }
+            if (!lost) result.add(entry);
+        }
+        return result;
     }
 }

@@ -37,8 +37,8 @@ public final class LibraryScanner {
                     while (cursor.moveToNext()) {
                         if (Thread.currentThread().isInterrupted()) return result;
                         String child = cursor.getString(0), name = cursor.getString(1), mime = cursor.getString(2);
-                        if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) pending.add(child);
-                        else {
+                        if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) { if (!ScanRules.skipFolder(name)) pending.add(child); }
+                        else if (!ScanRules.hidden(name)) {
                             String supported = MediaEntry.supportedMime(name == null ? "" : name, mime);
                             if (supported != null) result.entries.add(new MediaEntry(
                                 DocumentsContract.buildDocumentUriUsingTree(tree, child).toString(),

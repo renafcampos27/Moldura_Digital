@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.GrantRetentionTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-16T19:01:38.763Z" hostname="RENATO" time="0.003">
+  <properties/>
+  <testcase name="pathsHaveSegmentAndVolumeBoundaries" classname="pt.molduratv.GrantRetentionTest" time="0.002"/>
+  <testcase name="opaqueProviderAncestryIsNotGuessed" classname="pt.molduratv.GrantRetentionTest" time="0.0"/>
+  <testcase name="parentAndVolumeGrantRemainForSelectedChild" classname="pt.molduratv.GrantRetentionTest" time="0.0"/>
+  <testcase name="unrelatedRemovedRootCanReleaseItsGrant" classname="pt.molduratv.GrantRetentionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,37 @@
+[
+  {
+    "Path": "app/build/outputs/mapping/release/mapping.txt",
+    "Bytes": 14466900,
+    "Sha256": "7a06a0ceb971e94abd086e59046e4e8a3cd18108487f907a34ece35fa95eb7d1"
+  },
+  {
+    "Path": "app/build/outputs/mapping/release/usage.txt",
+    "Bytes": 1758570,
+    "Sha256": "58507113825ac61913170ccfba25fcd2c065ade43bda19d3d850141c27a41469"
+  },
+  {
+    "Path": "app/build/outputs/mapping/release/seeds.txt",
+    "Bytes": 27802,
+    "Sha256": "84449a44ffcd176221c63f5d99fdaa65f994163770b57f93da7f9117d5ea2fc6"
+  },
+  {
+    "Path": "app/build/outputs/mapping/release/configuration.txt",
+    "Bytes": 32945,
+    "Sha256": "e403aea2baa9f61ce0244a565afaf57cafc1b5733eb73006a47623b6f88e1ebf"
+  },
+  {
+    "Path": "app/build/outputs/mapping/release/resources.txt",
+    "Bytes": 46820,
+    "Sha256": "ec03719f6a90289582eb886a20837d7c5cee14e74a4603a84b9046387e538673"
+  },
+  {
+    "Path": "app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex",
+    "Bytes": 1541420,
+    "Sha256": "050b6e566d3e28954ba7a978870c6f974175fd82dfe8f97b55f7c30d05a08677"
+  },
+  {
+    "Path": "app/build/intermediates/optimized_processed_res/release/optimizeReleaseResources/resources-release-optimize.ap_",
+    "Bytes": 270145,
+    "Sha256": "9de52d6e45c0c4abbab09f7ef9ebb8300de8566fd8e377084172504eccc65fa9"
+  }
+]

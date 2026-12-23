@@ -29,7 +29,8 @@ public final class MediaEntry {
     public MediaEntry asMotionVideo() { return new MediaEntry(uri,name + " · movimento",mime,modified,size,true); }
     public static String supportedMime(String name, String declared) {
         String n = name.toLowerCase(Locale.ROOT);
-        String ext = n.substring(n.lastIndexOf('.') + 1);
+        int dot = n.lastIndexOf('.');
+        String ext = dot < 0 ? "" : n.substring(dot + 1); // A file called just "mod" has no extension.
         return switch (ext) {
             case "jpg", "jpeg" -> "image/jpeg";
             case "heic" -> "image/heic";
@@ -50,7 +51,17 @@ public final class MediaEntry {
             case "mpg", "mpeg", "mpe", "vob", "mod" -> "video/mp2p";
             case "flv" -> "video/x-flv";
             case "m2t", "tod" -> "video/mp2t";
-            default -> declared != null && declared.startsWith("video/") ? declared : null;
+            default -> declaredMime(declared);
+        };
+    }
+    private static String declaredMime(String declared) {
+        if(declared==null) return null;
+        String type=declared.split(";",2)[0].trim().toLowerCase(Locale.ROOT);
+        return switch(type) {
+            case "image/jpeg","image/heic","image/heif","image/png","image/webp","image/bmp","image/avif" -> type;
+            case "image/jpg" -> "image/jpeg";
+            case "image/x-ms-bmp" -> "image/bmp";
+            default -> type.startsWith("video/")?type:null;
         };
     }
 }

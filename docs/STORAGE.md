@@ -33,7 +33,7 @@ As pastas específicas da MolduraTV são removidas ao desinstalar a app. Para um
 - A coleção aceita árvores `content://` e pastas locais `file:`. O leitor recebe URIs locais para reprodução pelo Media3.
 - A pesquisa local é recursiva, respeita interrupção e evita repetir subárvores sobrepostas. Não segue links simbólicos encontrados dentro da árvore.
 - A alteração de pastas durante uma pesquisa agenda nova pesquisa, para incluir a seleção mais recente.
-- Os backups atuais usam esquema 7 para guardar Live Photos, filtros, modos de apresentação e Motion Photos; importam os esquemas 1–6 (sem associação de Live Photos nos anteriores ao 7 e sem filtros nos anteriores ao 6). O esquema 1 continua limitado a árvores de documentos; os esquemas 2 a 7 aceitam também caminhos locais absolutos, sem referências remotas `file://servidor` nem segmentos `..`. Uma opção inteligente anteriormente desligada migra para Individual; quando ligada, migra para Automático.
+- Os backups atuais usam esquema 8 para guardar Live Photos, filtros, modos de apresentação e Motion Photos; importam os esquemas 1–7 (sem associação de Live Photos nos anteriores ao 7 e sem filtros nos anteriores ao 6). O esquema 1 continua limitado a árvores de documentos; os esquemas 2 a 8 aceitam também caminhos locais absolutos, sem referências remotas `file://servidor` nem segmentos `..`. Uma opção inteligente anteriormente desligada migra para Individual; quando ligada, migra para Automático.
 - Guardar/restaurar backup usa por predefinição o navegador incluído. A escrita local cria um novo ficheiro e não substitui silenciosamente um backup existente. A alternativa de documentos/rede permanece no menu de backups.
 - As permissões são pedidas através das páginas do Android e nunca concedidas automaticamente pela app.
 
@@ -55,3 +55,8 @@ A app observa os eventos de montagem/remoção enquanto está visível e volta a
 
 As pré-visualizações RAW são guardadas exclusivamente na cache privada (até 96 MiB), não nas pastas lidas. O protetor Android reutiliza as autorizações da app e não pede autorizações nem monta discos por conta própria. Ver LIVE-RAW-DREAM.md.
 
+
+
+## Atualização 0.12.0
+
+Prévia dos filtros, qualidade das fotografias e correções de reprodução, armazenamento e metadados: [instruções e limites](STABILITY-AND-QUALITY.md). Backups atuais: esquema 8; índice privado: versão 3.

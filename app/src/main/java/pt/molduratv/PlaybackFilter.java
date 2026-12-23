@@ -46,6 +46,19 @@ public final class PlaybackFilter {
         }
         return best;
     }
+    public static boolean contradictory(Rule rule) {
+        if(!rule.enabled) return false;
+        if(rule.orientations.isEmpty() || rule.ratios.isEmpty() || rule.formats.isEmpty()) return true;
+        for(String key:rule.ratios) {
+            if(key.equals("unknown") && rule.orientations.contains("unknown")) return false;
+            if(key.equals("other") && (rule.orientations.contains("horizontal") || rule.orientations.contains("vertical"))) return false;
+            if(key.contains(":")) {
+                String[] parts=key.split(":"); double ratio=Double.parseDouble(parts[0])/Double.parseDouble(parts[1]);
+                if(rule.orientations.contains(ratio>1.02?"horizontal":ratio<1/1.02?"vertical":"square")) return false;
+            }
+        }
+        return true;
+    }
     private static String format(MediaEntry entry) {
         if(entry.motionVideo) return "motion";
         if(entry.isRaw()) return "raw";

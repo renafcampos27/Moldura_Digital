@@ -1,0 +1,37 @@
+MolduraTV 0.12.3 — 16/11/2026 — versionCode 16
+Backups esquema 8, índice privado v3.
+
+ALTERAÇÕES
+Repetição nativa da prévia esquerda durante o turno audível direito.
+Avanço/repetição nativos de playlists inteiramente individuais na atividade;
+pares mantêm fronteira para concluir as duas fases com som.
+Novos conteúdos recuperados suspendem a repetição para inserção na fronteira.
+Controlos limitados a painel central e ocultos ao mudar de elemento.
+Vistas conservam conteúdo durante reposição; sem terceiro leitor.
+Janela HDR na atividade; SurfaceView mantida; opção informativa 4K/HDR/Dolby
+Vision disponível em SDR. INFO distingue formato Dolby Vision de saída do ecrã.
+Não foi implementado tone mapping próprio, transcodificação ou HDR forçado.
+
+VALIDAÇÃO
+BUILD SUCCESSFUL in 38s.
+119 testes JVM em 24 suites: zero falhas, erros ou ignorados.
+App e classes dos testes Android compiladas.
+Lint debug/release: 0 erros e 8 avisos existentes por variante.
+R8 e redução/otimização de recursos release aprovados.
+Dois novos testes Android (painel/navegação e capacidades/SurfaceView) e teste
+das duas fases reforçado para repetição nativa. Não executados.
+Tarefas: :app:compileDebugJavaWithJavac :app:testDebugUnitTest
+:app:compileDebugAndroidTestJavaWithJavac :app:lintDebug
+:app:minifyReleaseWithR8 :app:optimizeReleaseResources :app:lintRelease.
+
+LIMITES
+Sem box/amostras físicas: intervalo dos loops e transições, áudio, cores,
+4K/HEVC/HDR/Dolby Vision e pares HDR+SDR não foram medidos/validados.
+O protetor conserva repetição nativa de pares e continua a reconstruir leitores
+entre slides; a nova política de playlist individual aplica-se à atividade.
+Sem garantia de cortes zero nem todos os perfis simultâneos em todas as boxes.
+Nenhum APK gerado, copiado, assinado ou instalado pelo agente.
+Aviso Gradle de funcionalidades obsoletas para Gradle 10 permanece.
+Hashes de intermediários não são de APK. Guardar mapping da geração publicada.
+Contrato e referências: docs/CONTINUITY-HDR-CONTROLS.md.
+Evidência: docs/evidence/0.12.3/.

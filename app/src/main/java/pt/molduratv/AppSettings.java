@@ -8,13 +8,19 @@ import java.util.*;
 public final class AppSettings {
     private final SharedPreferences prefs;
     public final List<String> roots = new ArrayList<>();
-    public int seconds, order, layoutMode, motionMode, liveMode;
+    public int seconds, order, layoutMode, motionMode, liveMode,qualityMode,screenInfo;
     public PlaybackFilter filter = PlaybackFilter.all();
-    public boolean crop, muted, loop, smartPhotos;
+    public boolean crop, muted, loop, smartPhotos, resume;
     public AppSettings(Context context) {
         prefs = context.getSharedPreferences("collection", Context.MODE_PRIVATE);
         seconds = prefs.getInt("seconds", 60); order = prefs.getInt("order", 0);
         if(order<0 || order>3) order=0;
+        if(!SettingsBackup.DURATIONS.contains(seconds)) seconds=60;
+        resume=prefs.getBoolean("resume",true);
+        screenInfo=prefs.getInt("screenInfo",OverlayText.OFF);
+        if(screenInfo<0 || screenInfo>3) screenInfo=OverlayText.OFF;
+        qualityMode=prefs.getInt("qualityMode",ImageBudget.AUTOMATIC);
+        if(qualityMode<0 || qualityMode>2) qualityMode=ImageBudget.AUTOMATIC;
         crop = prefs.getBoolean("crop", false); muted = prefs.getBoolean("muted", false);
         loop = prefs.getBoolean("loop", true);
         smartPhotos = prefs.getBoolean("smartPhotos", true);
@@ -30,20 +36,27 @@ public final class AppSettings {
         if(prefs.getInt("filterRevision",0)<1) filter=filter.upgradeFormats();
         try {
             JSONArray values = new JSONArray(prefs.getString("roots", "[]"));
-            for (int i = 0; i < values.length(); i++) roots.add(values.getString(i));
+            for (int i = 0; i < values.length() && roots.size() < SettingsBackup.MAX_FOLDERS; i++) {
+                String root = values.getString(i);
+                // One damaged reference must not stop the app, a backup or the screensaver from opening.
+                try { FolderSource.validate(root, true); if (!roots.contains(root)) roots.add(root); }
+                catch (IllegalArgumentException damaged) { /* Skip only this folder. */ }
+            }
         } catch (org.json.JSONException ignored) { /* Start with an empty collection. */ }
     }
     public void save() {
-        try { prefs.edit().putString("playbackFilter",filter.json().toString()).putInt("filterRevision",1).apply(); }
+        final String rules;
+        try { rules = filter.json().toString(); }
         catch (org.json.JSONException error) { throw new IllegalStateException(error); }
         smartPhotos = layoutMode != PhotoSlides.INDIVIDUAL;
-        prefs.edit().putString("roots", new JSONArray(roots).toString())
+        prefs.edit().putString("playbackFilter",rules).putInt("filterRevision",1)
+            .putBoolean("resume",resume).putInt("screenInfo",screenInfo).putString("roots", new JSONArray(roots).toString())
             .putInt("seconds", seconds).putInt("order", order).putBoolean("crop", crop)
             .putBoolean("muted", muted).putBoolean("loop", loop).putBoolean("smartPhotos", smartPhotos)
-            .putInt("layoutMode", layoutMode).putInt("motionMode",motionMode).putInt("liveMode",liveMode).apply();
+            .putInt("layoutMode", layoutMode).putInt("motionMode",motionMode).putInt("liveMode",liveMode).putInt("qualityMode",qualityMode).apply();
     }
     public SettingsBackup.Data snapshot() {
-        return new SettingsBackup.Data(roots, seconds, order, crop, muted, loop, smartPhotos, layoutMode,motionMode,filter,liveMode);
+        return new SettingsBackup.Data(roots, seconds, order, crop, muted, loop, smartPhotos, layoutMode,motionMode,filter,liveMode,qualityMode,resume,screenInfo);
     }
     public void restore(SettingsBackup.Data data) {
         roots.clear(); roots.addAll(data.roots);
@@ -54,6 +67,8 @@ public final class AppSettings {
         motionMode = data.motionMode;
         filter = data.filter;
         liveMode=data.liveMode;
+        qualityMode=data.qualityMode;
+        resume=data.resume; screenInfo=data.screenInfo;
         save();
     }
 }

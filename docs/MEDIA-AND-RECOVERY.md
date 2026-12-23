@@ -56,3 +56,8 @@ Os testes Android de SQLite, descodificador, Motion Photo e remoção simulada f
 
 Fotografia e MOV separados dispõem agora de associação por nome-base/pasta configurável em Live Photos. RAW usa JPEG incorporado com cache privada; mais contentores entram na pesquisa e filtros. A ordem pela captura e o protetor nativo partilham a preparação da coleção. Os detalhes e limites atuais estão em LIVE-RAW-DREAM.md; as secções anteriores descrevem a introdução na versão 0.9.0.
 
+
+
+## Atualização 0.12.0
+
+Prévia dos filtros, qualidade das fotografias e correções de reprodução, armazenamento e metadados: [instruções e limites](STABILITY-AND-QUALITY.md). Backups atuais: esquema 8; índice privado: versão 3.

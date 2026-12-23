@@ -30,6 +30,8 @@ public final class UpdateController {
     public UpdateController(ComponentActivity activity, Bundle state) {
         this.activity = activity;
         if (state != null) pendingVersion = state.getString("update.pendingVersion");
+        // A fresh start has no installation waiting: free the space of the previous download.
+        if (pendingVersion == null) worker.execute(this::discardDownload);
         permission = activity.registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
             if (pendingVersion == null) return;
             if (activity.getPackageManager().canRequestPackageInstalls()) validateAndInstall(pendingVersion);
@@ -39,6 +41,7 @@ public final class UpdateController {
     public void saveState(Bundle state) { state.putString("update.pendingVersion", pendingVersion); }
     private File directory() { return new File(activity.getCacheDir(), "updates"); }
     private File downloaded() { return new File(directory(), "update.apk"); }
+    private void discardDownload() { File file = downloaded(); if (file.isFile()) file.delete(); }
     private void message(String text) {
         if (!closed && !activity.isDestroyed()) new AlertDialog.Builder(activity)
             .setMessage(text).setPositiveButton("OK", null).show();
@@ -104,7 +107,8 @@ public final class UpdateController {
                             + "… " + bytes * 100 / release.size + "%"); });
                     }
                 });
-                UpdatePackageVerifier.verify(activity, file, release.version);
+                try { UpdatePackageVerifier.verify(activity, file, release.version); }
+                catch (Exception refused) { discardDownload(); throw refused; }
                 post(token, () -> { finish(); pendingVersion = release.version; requestInstall(); });
             } catch (Exception error) {
                 // The sandboxed cache entry is never offered to the installer on failure.
