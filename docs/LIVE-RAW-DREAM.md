@@ -2,7 +2,7 @@
 
 ## Live Photos com ficheiros separados
 
-**Opções da apresentação → Live Photos (fotografia + MOV)** permite escolher Só fotografia, Só vídeo associado, Fotografia e vídeo juntos ou Não associar. A instalação usa Fotografia e vídeo juntos por predefinição. A associação procura exatamente uma fotografia JPEG/HEIC/HEIF e um MOV com o mesmo nome-base na mesma pasta. Exemplo: `IMG_1234.HEIC` e `IMG_1234.MOV`. Nos modos associados, o grupo ocupa a posição da fotografia na ordem selecionada; o MOV não volta a aparecer na sua posição anterior.
+**Opções da apresentação → Fotografias → Live Photos** permite escolher Só fotografia, Só vídeo associado, Fotografia e vídeo juntos ou Não associar. A instalação usa Fotografia e vídeo juntos por predefinição. A associação procura exatamente uma fotografia JPEG/HEIC/HEIF e um MOV com o mesmo nome-base na mesma pasta. Exemplo: `IMG_1234.HEIC` e `IMG_1234.MOV`. Nos modos associados, o grupo ocupa a posição da fotografia na ordem selecionada; o MOV não volta a aparecer na sua posição anterior.
 
 Esta é uma regra explícita de associação por nome/localização, não uma confirmação do identificador Apple. Não procura apenas nomes parecidos, não associa RAW, não atravessa pastas e não resolve automaticamente nomes ambíguos como JPEG e HEIC do mesmo nome. Ficheiros sem associação continuam independentes. Em fornecedores com IDs opacos, sem uma hierarquia e nome verificáveis no URI, não inventa a pasta de origem: deixa os ficheiros separados. Exportações com nomes diferentes exigem renomear os dois ficheiros ou usar o modo independente.
 
@@ -36,7 +36,7 @@ Mostra nome, MIME, tamanho do original, dimensões disponíveis, proporção, ca
 
 ## Ordem por data de captura
 
-**Opções da apresentação → Ordem → Data de captura (antigas primeiro)** lê DateTimeOriginal nas fotografias, usando offset e frações de segundo quando disponíveis. Na sua ausência, tenta DateTimeDigitized. Sem offset, interpreta a hora no fuso local da box. Nos vídeos usa a data comunicada pelo MediaMetadataRetriever.
+**Opções da apresentação → Ordem e repetição → Ordem da coleção → Data de captura** lê DateTimeOriginal nas fotografias, usando offset e frações de segundo quando disponíveis. Na sua ausência, tenta DateTimeDigitized. Sem offset, interpreta a hora no fuso local da box. Nos vídeos usa a data comunicada pelo MediaMetadataRetriever.
 
 Sem captura válida, usa a modificação do ficheiro; se nenhuma existir, coloca no fim. Empates são ordenados pelo nome. Não usa o nome do ficheiro como data e não altera os metadados. A primeira preparação pode ser mais demorada porque precisa de consultar os ficheiros. O índice SQLite passa à versão 2, inclui captura e invalida os cabeçalhos antigos na migração para os reler. Os metadados continuam versionados por URI/data/tamanho.
 

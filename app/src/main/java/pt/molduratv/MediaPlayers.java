@@ -7,12 +7,9 @@ import androidx.media3.exoplayer.image.*;
 
 @androidx.media3.common.util.UnstableApi
 final class MediaPlayers {
-    static ExoPlayer create(Context context,int layout) {
-        return create(context,layout,ImageBudget.AUTOMATIC);
-    }
-    static ExoPlayer create(Context context,int layout,int quality) {
+    static ExoPlayer create(Context context,int photoLayout,int quality) {
         android.graphics.Point display=androidx.media3.common.util.Util.getCurrentDisplayModeSize(context);
-        int edge=ImageBudget.maxEdge(display.x,display.y,Runtime.getRuntime().maxMemory(),layout!=PhotoSlides.INDIVIDUAL,android.os.Process.is64Bit(),quality);
+        int edge=ImageBudget.maxEdge(display.x,display.y,Runtime.getRuntime().maxMemory(),photoLayout!=PhotoSlides.PHOTO_ONE,android.os.Process.is64Bit(),quality);
         DefaultRenderersFactory renderers=new DefaultRenderersFactory(context) {
             @Override protected ImageDecoder.Factory getImageDecoderFactory(Context ctx) { return new BitmapFactoryImageDecoder.Factory(ctx).setMaxOutputSize(edge); }
         };

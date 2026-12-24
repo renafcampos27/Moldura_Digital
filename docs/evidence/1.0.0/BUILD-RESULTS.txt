@@ -4,12 +4,13 @@ Backups esquema 9, índice privado v3.
 ALTERAÇÕES
 Atualização da versão da aplicação para 1.0.0 (versionCode 18),
 consolidando as alterações documentadas em docs/FRAME-EXPERIENCE.md.
+AGP 9.4.1 para 9.5.3, Gradle 9.8.0 para 9.9.4 e sintaxe do app/build.gradle.
 
 VALIDAÇÃO
-AGP 9.5.3, Gradle 9.8.0; todas as tarefas executadas de novo.
+AGP 9.5.3, Gradle 9.9.4.
 130 testes JVM em 25 suites: zero falhas, erros ou ignorados.
 App e classes dos testes Android compiladas.
-Lint debug/release: 0 erros e 12 avisos por variante, nenhum de código novo.
+Lint debug/release: 0 erros e 11 avisos por variante, nenhum de código novo.
 R8 e redução/otimização de recursos release aprovados.
 Tarefas: :app:compileDebugJavaWithJavac :app:testDebugUnitTest
 :app:compileDebugAndroidTestJavaWithJavac :app:lintDebug

@@ -59,7 +59,7 @@ public class SettingsBackupTest {
         List<String> mixed = Arrays.asList("file:///storage/emulated/0/Pictures", "content://nas.provider/tree/family");
         SettingsBackup.Data data = new SettingsBackup.Data(mixed, 60, 0, false, false, true);
         assertEquals(mixed, SettingsBackup.decode(SettingsBackup.encode(data)).roots);
-        assertEquals(9, new JSONObject(SettingsBackup.encode(data)).getInt("schemaVersion"));
+        assertEquals(10, new JSONObject(SettingsBackup.encode(data)).getInt("schemaVersion"));
     }
     @Test public void smartPhotoModeRoundTripsAndLegacyBackupsDefaultToEnabled() throws Exception {
         SettingsBackup.Data disabled = new SettingsBackup.Data(sample().roots, 60, 0, false, false, true, false);

@@ -4,7 +4,6 @@ import android.app.*;
 import android.content.*;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.*;
 import android.view.*;
@@ -26,8 +25,6 @@ import java.util.concurrent.*;
 
 @androidx.media3.common.util.UnstableApi
 public final class MainActivity extends ComponentActivity {
-    private static final int BG = Color.rgb(16, 25, 31), PANEL = Color.rgb(27, 43, 51);
-    private static final int ACCENT = Color.rgb(113, 226, 194), TEXT = Color.rgb(238, 246, 248);
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ExecutorService scanWorker = Executors.newSingleThreadExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -47,14 +44,15 @@ public final class MainActivity extends ComponentActivity {
     private boolean backupBusy;
     private LinearLayout home;
     private TextView summary, status;
-    private Button playButton, refreshButton, addButton;
+    private Button playButton, addButton;
+    private MenuPanel menu;
     private FrameLayout playback;
     private PlayerView playerView;
     private ExoPlayer player;
     private PlayerView companionView;
-    private PlayerControlView controls;
-    private TextView caption;
-    private Button infoButton;
+    /** Holds the picture; shrinks while the controls are open so that they never cover it. */
+    private FrameLayout stage;
+    private PresentationBar controls;
     private int infoGeneration;
     private volatile int previewGeneration;
     private AlertDialog filterProgress;
@@ -84,6 +82,7 @@ public final class MainActivity extends ComponentActivity {
     private View parkedFocus;
     private long coverSettled;
     private final Runnable reveal = this::revealPresentation;
+    private final Runnable controlsTick = this::updateControls;
     private final Runnable hideControls = this::hidePresentationControls;
     private final Runnable companionTimeout = () -> dropCompanion("O segundo conteúdo demorou demasiado a abrir.");
     private boolean scanning, scanAgain, presenting, stopped, resumePlaying;
@@ -110,7 +109,7 @@ public final class MainActivity extends ComponentActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 if(infoBusy) finishInfo(true);
-                else if(presenting && controls!=null && controls.isFullyVisible()) { hideControls.run(); if(playback!=null) playback.requestFocus(); }
+                else if(presenting && controls!=null && controls.shown()) hidePresentationControls();
                 else if (presenting) endPresentation(); else finish();
             }
         });
@@ -121,60 +120,59 @@ public final class MainActivity extends ComponentActivity {
         loadIndex();
     }
 
-    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
-    private TextView text(String value, int size, int color) {
-        TextView view = new TextView(this); view.setText(value); view.setTextSize(size);
-        view.setTextColor(color); view.setPadding(0, dp(5), 0, dp(5)); return view;
-    }
-    private GradientDrawable background(int color, int stroke) {
-        GradientDrawable drawable = new GradientDrawable(); drawable.setColor(color);
-        drawable.setCornerRadius(dp(12)); if (stroke != 0) drawable.setStroke(dp(3), stroke); return drawable;
-    }
-    private Button button(String title, Runnable click) {
-        Button view = new Button(this); view.setText(title); view.setTextSize(16);
-        view.setTextColor(TEXT); view.setAllCaps(false); view.setPadding(dp(18), dp(8), dp(18), dp(8));
-        view.setBackground(background(PANEL, 0));
-        view.setOnFocusChangeListener((v, focused) -> {
-            view.setBackground(background(focused ? Color.rgb(37, 70, 73) : PANEL, focused ? ACCENT : 0));
-            view.setTextColor(focused ? ACCENT : TEXT);
-        });
-        view.setOnClickListener(v -> click.run());
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(56));
-        params.setMargins(0, dp(6), dp(12), dp(6)); view.setLayoutParams(params); return view;
-    }
+    private int dp(int value) { return TvStyle.dp(this, value); }
+    private TextView text(String value, int size, int color) { return TvStyle.text(this, value, size, color); }
+    private Button button(String title, Runnable click) { return TvStyle.button(this, title, false, click); }
 
     private void buildHome() {
-        ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.setBackgroundColor(BG);
+        ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.setBackgroundColor(TvStyle.BG);
         home = new LinearLayout(this); home.setOrientation(LinearLayout.VERTICAL);
-        home.setPadding(dp(48), dp(28), dp(48), dp(28)); scroll.addView(home);
-        home.addView(text("A TUA COLEÇÃO, NO GRANDE ECRÃ", 12, ACCENT));
-        TextView title = text("MolduraTV", 42, TEXT); title.setTypeface(null, Typeface.BOLD); home.addView(title);
-        home.addView(text("Fotografias e vídeos. Uma apresentação com as tuas memórias.", 19, TEXT));
-        summary = text("", 16, ACCENT); home.addView(summary);
-        LinearLayout actions = new LinearLayout(this);
-        playButton = button("▶  Iniciar apresentação", this::startPresentation);
-        addButton = button("+  Adicionar pasta", this::pickFolder);
-        refreshButton = button("Atualizar", this::scan);
-        actions.addView(playButton); actions.addView(addButton); actions.addView(refreshButton); home.addView(actions);
+        home.setPadding(dp(48), dp(40), dp(48), dp(28)); scroll.addView(home);
+        TextView title = text("MolduraTV", 42, TvStyle.TEXT); title.setTypeface(null, Typeface.BOLD); home.addView(title);
+        summary = text("", 18, TvStyle.TEXT); home.addView(summary);
+        status = text("", 15, TvStyle.MUTED); home.addView(status);
+        LinearLayout actions = new LinearLayout(this); actions.setPadding(0, dp(20), 0, dp(20));
+        playButton = TvStyle.button(this, "▶  Iniciar apresentação", true, this::startPresentation);
+        addButton = button("Adicionar pasta", this::pickFolder);
+        actions.addView(playButton); actions.addView(addButton); home.addView(actions);
+        home.addView(text("Configurar", 14, TvStyle.ACCENT));
         LinearLayout options = new LinearLayout(this);
         options.addView(button("Opções da apresentação", this::options));
-        options.addView(button("Gerir pastas", this::manageFolders));
-        options.addView(button("Backups", () -> backups.showMenu()));
-        options.addView(button("Atualizações", () -> updates.check()));
+        options.addView(button("Pastas", this::folders));
+        options.addView(button("Protetor de ecrã", () -> ScreensaverSettings.show(this)));
+        options.addView(button("Backups e manutenção", this::maintenance));
         home.addView(options);
-        LinearLayout storageActions = new LinearLayout(this);
-        storageActions.addView(button("Permissões", () -> storage.showPermissions()));
-        storageActions.addView(button("Seletor do Android / rede", this::pickSystemFolder));
-        storageActions.addView(button("Diagnóstico", () -> diagnostics.show(this,this::rebuildIndex)));
-        home.addView(storageActions);
-        home.addView(button("Protetor de ecrã Android TV", () -> ScreensaverSettings.show(this)));
-        status = text("", 15, TEXT); home.addView(status);
-        home.addView(text("USB · Disco externo · Armazenamento interno · Pastas da app", 14, ACCENT));
-        home.addView(text("Escolhe as pastas na própria MolduraTV. As subpastas também entram na coleção.\n"
-            + "Para locais de rede disponibilizados por outras apps, usa Seletor do Android / rede.", 14, Color.LTGRAY));
-        home.addView(text("Durante a apresentação: OK abre os controlos · ← / → anterior / seguinte\n"
-            + "INFO / Menu mostra informação · Reproduzir/Pausa controla a apresentação\nVoltar regressa à coleção", 14, Color.LTGRAY));
+        TextView help = text("Na apresentação: ← → mudam de conteúdo · OK abre os controlos · INFO mostra os detalhes · Voltar termina", 14, TvStyle.MUTED);
+        help.setPadding(0, dp(24), 0, 0); home.addView(help);
         setContentView(scroll); updateSummary(); addButton.requestFocus();
+    }
+    private void folders() {
+        if (presenting) return;
+        int count = settings.roots.size();
+        menu = new MenuPanel(this, "Pastas", "As subpastas também entram na coleção.")
+            .section("Coleção")
+            .leave("Adicionar pasta", "Armazenamento interno, USB e discos", this::pickFolder)
+            .leave("Adicionar pasta de rede ou outra app", "Usa o seletor do Android", this::pickSystemFolder)
+            .leave("Retirar uma pasta", getResources().getQuantityString(R.plurals.folders, count, count) + " na coleção", this::manageFolders)
+            .leave("Atualizar coleção", "Procura ficheiros novos ou removidos", this::refreshCollection)
+            .section("Acesso")
+            .leave("Permissões de ficheiros", "Acesso ao armazenamento e aos discos", () -> storage.showPermissions())
+            .leave("Rever acesso às pastas", "Volta a autorizar ou a localizar uma pasta", () -> backups.reviewAccess()).show();
+    }
+    private void refreshCollection() {
+        if (scanning || backupBusy) message("Aguarda que a operação atual termine."); else scan();
+    }
+    private void maintenance() {
+        if (presenting) return;
+        menu = new MenuPanel(this, "Backups e manutenção", null)
+            .section("Backups")
+            .leave("Guardar backup", "Pastas escolhidas e opções, sem fotografias nem vídeos", () -> backups.saveLocal())
+            .leave("Restaurar backup", "Substitui as pastas e as opções atuais", () -> backups.restoreLocal())
+            .leave("Guardar na rede ou noutra app", "Usa o seletor do Android", () -> backups.saveElsewhere())
+            .leave("Restaurar da rede ou de outra app", "Usa o seletor do Android", () -> backups.restoreElsewhere())
+            .section("Aplicação")
+            .leave("Procurar atualizações", "Consulta as versões publicadas no GitHub", () -> updates.check())
+            .leave("Diagnóstico", "Últimas ocorrências e índice da coleção", () -> diagnostics.show(this, this::rebuildIndex)).show();
     }
 
     private void updateSummary() {
@@ -187,7 +185,7 @@ public final class MainActivity extends ComponentActivity {
             getResources().getQuantityString(R.plurals.videos, videos, videos), settings.seconds));
         playButton.setEnabled(!restartAfterScan && (!scanning || cachedCollection) && !presenting && !backupBusy && !library.isEmpty());
         playButton.setAlpha(playButton.isEnabled() ? 1f : 0.4f);
-        refreshButton.setEnabled(!scanning && !presenting && !backupBusy); addButton.setEnabled(!scanning && !presenting && !backupBusy);
+        addButton.setEnabled(!scanning && !presenting && !backupBusy);
     }
 
     private void pickFolder() {
@@ -250,7 +248,7 @@ public final class MainActivity extends ComponentActivity {
         View before = getCurrentFocus();
         updateSummary();
         // Disabling a focused button lets Android park the focus elsewhere; remember where, to give it back.
-        if (before == playButton || before == refreshButton || before == addButton) parkedFocus = getCurrentFocus();
+        if (before == playButton || before == addButton) parkedFocus = getCurrentFocus();
         List<String> roots = new ArrayList<>(settings.roots);
         scanWorker.execute(() -> {
             LibraryScanner.Result found = LibraryScanner.scan(getContentResolver(), roots);
@@ -282,70 +280,53 @@ public final class MainActivity extends ComponentActivity {
         });
     }
 
+    private static final int[] DURATIONS = {5, 10, 30, 60, 120, 300};
+    private static final String[] DURATION_LABELS = {"5 segundos", "10 segundos", "30 segundos", "1 minuto", "2 minutos", "5 minutos"};
+    private static final String[] ORDER_LABELS = {"Nome", "Data de modificação", "Aleatória", "Data de captura"};
+    private static final String[] ORDER_NOTES = {"De A a Z", "Mais antigas primeiro", "Diferente em cada apresentação", "Mais antigas primeiro. A primeira vez pode demorar."};
+    private int duration() { for (int i = 0; i < DURATIONS.length; i++) if (DURATIONS[i] == settings.seconds) return i; return 3; }
+    private void changed() { settings.save(); updateSummary(); }
+
     private void options() {
         if (presenting) return;
         if (backupBusy) { message("Aguarda que o backup termine."); return; }
-        String[] values = {"Fotografias: " + settings.seconds + " segundos",
-            "Ordem: " + new String[]{"Nome", "Data de modificação (antigas primeiro)", "Aleatória","Data de captura (antigas primeiro)"}[settings.order],
-            "Enquadramento (vídeos e modo clássico): " + (settings.crop ? "Preencher com corte" : "Mostrar inteira"),
-            "Som dos vídeos: " + (settings.muted ? "Desligado" : "Ligado"),
-            "Repetir coleção: " + (settings.loop ? "Sim" : "Não"),
-            "Apresentação: " + PhotoSlides.modeName(settings.layoutMode),
-            "Motion Photos: " + MotionPhotos.modeName(settings.motionMode),
-            "Filtros de reprodução: " + settings.filter.summary(),
-            "Live Photos (fotografia + MOV): " + LivePhotos.modeName(settings.liveMode),
-            "Qualidade das fotografias: " + ImageBudget.LABELS[settings.qualityMode],"Prévia dos filtros e conteúdos", "4K, HDR e Dolby Vision (automático)",
-            "Continuar onde parou: " + (settings.order == 2 ? "Não se aplica à ordem aleatória" : settings.resume ? "Sim" : "Não"),
-            "Informação no ecrã: " + OverlayText.LABELS[settings.screenInfo]};
-        new AlertDialog.Builder(this).setTitle("Opções da apresentação").setItems(values, (dialog, which) -> {
-            if(which==11) {
-                message(VideoSupport.describe(this));
-            } else if (which == 13) {
-                new AlertDialog.Builder(this).setTitle("Informação durante a apresentação e no protetor")
-                    .setSingleChoiceItems(OverlayText.LABELS,settings.screenInfo,(d,selected)-> { settings.screenInfo=selected; settings.save(); d.dismiss(); options(); })
-                    .setNegativeButton("Cancelar",null).show();
-            } else if (which == 7) {
-                new FilterDialog(this,settings,this::previewFilters).show();
-            } else if(which==9) {
-                new AlertDialog.Builder(this).setTitle("Qualidade das fotografias")
-                    .setSingleChoiceItems(ImageBudget.LABELS,settings.qualityMode,(d,selected)-> { settings.qualityMode=selected; settings.save(); d.dismiss(); options(); })
-                    .setNegativeButton("Cancelar",null).show();
-            } else if(which==10) {
-                previewFilters();
-            } else if(which==8) {
-                new AlertDialog.Builder(this).setTitle("Live Photos: mesmo nome e mesma pasta")
-                    .setSingleChoiceItems(LivePhotos.LABELS,settings.liveMode,(d,selected)-> {
-                        settings.liveMode=selected; settings.save(); d.dismiss(); options();
-                    }).setNegativeButton("Cancelar",null).show();
-            } else if (which == 0) {
-                int[] durations = {5, 10, 30, 60, 120, 300};
-                String[] labels = {"5 segundos", "10 segundos", "30 segundos", "1 minuto", "2 minutos", "5 minutos"};
-                new AlertDialog.Builder(this).setTitle("Tempo por fotografia").setItems(labels, (d, selected) -> {
-                    settings.seconds = durations[selected]; settings.save(); updateSummary();
-                }).show();
-            } else if (which == 1) {
-                new AlertDialog.Builder(this).setTitle("Ordem da coleção")
-                    .setItems(new String[]{"Nome", "Data de modificação (antigas primeiro)", "Aleatória","Data de captura (antigas primeiro)"}, (d, selected) -> {
-                        settings.order = selected; settings.save();
-                    }).show();
-            } else if (which == 5) {
-                new AlertDialog.Builder(this).setTitle("Divisão do ecrã")
-                    .setSingleChoiceItems(new String[]{"Automático", "Individual", "Dois lado a lado"}, settings.layoutMode, (d, selected) -> {
-                        settings.layoutMode = selected; settings.save(); d.dismiss(); options();
-                    }).setNegativeButton("Cancelar", null).show();
-            } else if (which == 6) {
-                new AlertDialog.Builder(this).setTitle("Fotografias com movimento incorporado")
-                    .setSingleChoiceItems(new String[]{"Fotografia","Movimento","Fotografia e movimento"},settings.motionMode,(d,selected) -> {
-                        settings.motionMode=selected; settings.save(); d.dismiss(); options();
-                    }).setNegativeButton("Cancelar",null).show();
-            } else {
-                if (which == 2) settings.crop = !settings.crop;
-                if (which == 3) settings.muted = !settings.muted;
-                if (which == 4) settings.loop = !settings.loop;
-                if (which == 12) settings.resume = !settings.resume;
-                settings.save(); options();
-            }
-        }).setNegativeButton("Fechar", null).show();
+        MenuPanel panel = new MenuPanel(this, "Opções da apresentação", null); menu = panel;
+        panel.row("Fotografias", () -> DURATION_LABELS[duration()] + " · " + PhotoSlides.PHOTO_LABELS[settings.photoLayout], () -> photoOptions(panel))
+            .row("Vídeos", () -> (settings.muted ? "Sem som" : "Com som") + " · Verticais: " + PhotoSlides.VIDEO_LABELS[settings.layoutMode].toLowerCase(Locale.ROOT), () -> videoOptions(panel))
+            .row("Ordem e repetição", () -> ORDER_LABELS[settings.order] + (settings.loop ? " · Repete" : " · Não repete"), () -> orderOptions(panel))
+            .row("Filtros de reprodução", () -> "Fotografias: " + FilterDialog.state(settings.filter.photos, true).toLowerCase(Locale.ROOT)
+                + " · Vídeos: " + FilterDialog.state(settings.filter.videos, false).toLowerCase(Locale.ROOT), () -> new FilterDialog(this, settings, this::previewFilters).show(panel))
+            .choice("Informação no ecrã", "Aparece no canto da imagem, também no protetor de ecrã.", OverlayText.LABELS, null,
+                () -> settings.screenInfo, value -> { settings.screenInfo = value; changed(); }).show();
+    }
+    private void photoOptions(MenuPanel parent) {
+        parent.child("Fotografias", null)
+            .choice("Tempo por fotografia", null, DURATION_LABELS, null, this::duration, value -> { settings.seconds = DURATIONS[value]; changed(); })
+            .choice("Fotografias por ecrã", "Vale para a apresentação e para o protetor de ecrã.", PhotoSlides.PHOTO_LABELS, PhotoSlides.PHOTO_NOTES,
+                () -> settings.photoLayout, value -> { settings.photoLayout = value; changed(); })
+            .choice("Qualidade das fotografias", null, ImageBudget.LABELS, new String[]{"Adapta-se ao ecrã e à memória da box", "Para boxes lentas ou com pouca memória", "Usa mais memória"},
+                () -> settings.qualityMode, value -> { settings.qualityMode = value; changed(); })
+            .section("Fotografias com movimento")
+            .choice("Motion Photos", "Fotografias com um vídeo incorporado no mesmo ficheiro.", MotionPhotos.LABELS, null,
+                () -> settings.motionMode, value -> { settings.motionMode = value; changed(); })
+            .choice("Live Photos", "Fotografia e vídeo MOV com o mesmo nome, na mesma pasta.", LivePhotos.LABELS, null,
+                () -> settings.liveMode, value -> { settings.liveMode = value; changed(); }).show();
+    }
+    private void videoOptions(MenuPanel parent) {
+        parent.child("Vídeos", null)
+            .toggle("Som dos vídeos", () -> !settings.muted, "Ligado", "Desligado", () -> { settings.muted = !settings.muted; changed(); })
+            .choice("Vídeos verticais", null, PhotoSlides.VIDEO_LABELS, PhotoSlides.VIDEO_NOTES,
+                () -> settings.layoutMode, value -> { settings.layoutMode = value; changed(); })
+            .choice("Enquadramento", "Também se aplica às fotografias quando está escolhido \"Sempre uma\".", new String[]{"Mostrar inteiro", "Preencher o ecrã"},
+                new String[]{"Pode deixar faixas pretas", "Corta as margens que não cabem"}, () -> settings.crop ? 1 : 0, value -> { settings.crop = value == 1; changed(); })
+            .row("4K, HDR e Dolby Vision", "Ver o que esta box indica suportar", () -> message(VideoSupport.describe(this))).show();
+    }
+    private void orderOptions(MenuPanel parent) {
+        parent.child("Ordem e repetição", null)
+            .choice("Ordem da coleção", null, ORDER_LABELS, ORDER_NOTES, () -> settings.order, value -> { settings.order = value; changed(); })
+            .toggle("Repetir coleção", () -> settings.loop, "Sim", "Não", () -> { settings.loop = !settings.loop; changed(); })
+            .row("Continuar onde parou", () -> settings.order == 2 ? "Não se aplica à ordem aleatória" : settings.resume ? "Sim" : "Não, começa sempre do início",
+                () -> { settings.resume = !settings.resume; changed(); }).show();
     }
 
     private void manageFolders() {
@@ -378,7 +359,7 @@ public final class MainActivity extends ComponentActivity {
         int generation = ++presentationGeneration;
         int volumes=volumeGeneration;
         updateSummary(); status.setText(R.string.preparing_photos);
-        int layoutMode = settings.layoutMode;
+        int photoLayout = settings.photoLayout, layoutMode = settings.layoutMode;
         int motionMode = settings.motionMode;
         int liveMode=settings.liveMode;
         PlaybackFilter filter = settings.filter;
@@ -386,7 +367,7 @@ public final class MainActivity extends ComponentActivity {
         double screenRatio = (double) metrics.widthPixels / metrics.heightPixels;
         worker.execute(() -> {
             try {
-                List<PhotoSlides.Slide> prepared = prepareSlides(entries,order,layoutMode,motionMode,liveMode,screenRatio,generation,volumes,filter);
+                List<PhotoSlides.Slide> prepared = prepareSlides(entries,order,photoLayout,layoutMode,motionMode,liveMode,screenRatio,generation,volumes,filter);
                 handler.post(() -> {
                 if (isDestroyed() || !presenting || generation != presentationGeneration) return;
                 if(volumes!=volumeGeneration) { invalidatePreparation(); return; }
@@ -404,8 +385,8 @@ public final class MainActivity extends ComponentActivity {
         });
     }
 
-    private List<PhotoSlides.Slide> prepareSlides(List<MediaEntry> entries,int order,int layoutMode,int motionMode,int liveMode,double screenRatio,int generation,int volumes,PlaybackFilter filter) {
-        return SessionPreparer.prepare(this,entries,order,layoutMode,motionMode,liveMode,filter,screenRatio,photoMetadata,
+    private List<PhotoSlides.Slide> prepareSlides(List<MediaEntry> entries,int order,int photoLayout,int layoutMode,int motionMode,int liveMode,double screenRatio,int generation,int volumes,PlaybackFilter filter) {
+        return SessionPreparer.prepare(this,entries,order,photoLayout,layoutMode,motionMode,liveMode,filter,screenRatio,photoMetadata,
             () -> generation!=presentationGeneration || volumes!=volumeGeneration || Thread.currentThread().isInterrupted());
     }
     private void finishPreparation() {
@@ -422,7 +403,7 @@ public final class MainActivity extends ComponentActivity {
         filterProgress.setOnCancelListener(d->previewGeneration++); filterProgress.show(); AlertDialog progress=filterProgress;
         worker.execute(()-> {
             try {
-                SessionPreparer.Result result=SessionPreparer.analyze(this,entries,configuration.order,configuration.layoutMode,configuration.motionMode,configuration.liveMode,configuration.filter,16d/9,photoMetadata,
+                SessionPreparer.Result result=SessionPreparer.analyze(this,entries,configuration.order,configuration.photoLayout,configuration.layoutMode,configuration.motionMode,configuration.liveMode,configuration.filter,16d/9,photoMetadata,
                     ()->token!=previewGeneration || volumes!=volumeGeneration || isDestroyed() || Thread.currentThread().isInterrupted(),false);
                 handler.post(()-> {
                     if(isDestroyed() || token!=previewGeneration) return;
@@ -451,12 +432,12 @@ public final class MainActivity extends ComponentActivity {
         if(added.isEmpty()) return;
         // Association needs the complete collection, including companions already in the session.
         List<MediaEntry> collection=new ArrayList<>(library);
-        int generation=presentationGeneration, volumes=volumeGeneration, order=settings.order, layout=settings.layoutMode, motion=settings.motionMode;
+        int generation=presentationGeneration, volumes=volumeGeneration, order=settings.order, photoLayout=settings.photoLayout, layout=settings.layoutMode, motion=settings.motionMode;
         PlaybackFilter filter=settings.filter;
         int liveMode=settings.liveMode;
         android.util.DisplayMetrics display=getResources().getDisplayMetrics(); double ratio=(double)display.widthPixels/display.heightPixels;
         worker.execute(() -> {
-            List<PhotoSlides.Slide> prepared=prepareSlides(collection,order,layout,motion,liveMode,ratio,generation,volumes,filter);
+            List<PhotoSlides.Slide> prepared=prepareSlides(collection,order,photoLayout,layout,motion,liveMode,ratio,generation,volumes,filter);
             handler.post(() -> {
                 if(!presenting || isDestroyed() || generation!=presentationGeneration || volumes!=volumeGeneration) return;
                 List<PhotoSlides.Slide> known=new ArrayList<>(slides); known.addAll(recoveredSlides);
@@ -473,64 +454,77 @@ public final class MainActivity extends ComponentActivity {
             }
         };
         playback.setBackgroundColor(Color.BLACK);
+        stage = new FrameLayout(this); playback.addView(stage, new FrameLayout.LayoutParams(-1, -1));
         getWindow().setColorMode(android.content.pm.ActivityInfo.COLOR_MODE_HDR);
         playback.setFocusable(true); playback.setFocusableInTouchMode(true);
         playerView = new PlayerView(this);
         playerView.setUseController(false);
         playerView.setKeepContentOnPlayerReset(true);
         playerView.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING);
-        playback.addView(playerView, new FrameLayout.LayoutParams(-1, -1));
+        stage.addView(playerView, new FrameLayout.LayoutParams(-1, -1));
         companionView = new PlayerView(this); companionView.setUseController(false);
         companionView.setKeepContentOnPlayerReset(true);
         companionView.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING);
         companionView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
         companionView.setVisibility(View.GONE);
-        playback.addView(companionView, new FrameLayout.LayoutParams(-1, -1));
+        stage.addView(companionView, new FrameLayout.LayoutParams(-1, -1));
         cover = new PresentationCover(this, handler);
-        playback.addView(cover.layer, new FrameLayout.LayoutParams(-1, -1));
+        stage.addView(cover.layer, new FrameLayout.LayoutParams(-1, -1));
         overlay = new ScreenInfo(this, settings.screenInfo, worker, photoMetadata::readCapture);
-        playback.addView(overlay.view);
-        controls = new PlayerControlView(this); controls.setShowTimeoutMs(0); controls.setAnimationEnabled(false);
-        playback.addView(controls, new FrameLayout.LayoutParams(-1, dp(220), Gravity.CENTER));
+        stage.addView(overlay.view);
+        controls = new PresentationBar(this, new PresentationBar.Actions() {
+            @Override public void previous() { keepControls(); MainActivity.this.previous(); }
+            @Override public void playPause() { keepControls(); requestPlaying(!playIntent); }
+            @Override public void next() { keepControls(); MainActivity.this.next(); }
+            @Override public void seek(long delta) { keepControls(); seekBy(delta); }
+            @Override public void info() { showContentInfo(); }
+        });
+        playback.addView(controls, new FrameLayout.LayoutParams(-1, dp(PresentationBar.HEIGHT), Gravity.BOTTOM));
         playback.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (r - l != or - ol || b - t != ob - ot) { layoutPhotos(); layoutControls(); }
+            if (r - l != or - ol || b - t != ob - ot) layoutPhotos();
         });
         playback.setOnClickListener(v -> showControls());
-        caption = text("", 16, Color.WHITE); caption.setPadding(dp(32), dp(10), dp(32), dp(10));
-        caption.setBackgroundColor(0xAA10191F);
-        FrameLayout.LayoutParams label = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
-        playback.addView(caption, label);
-        infoButton=button("Informação",this::showContentInfo);
-        FrameLayout.LayoutParams infoLayout=new FrameLayout.LayoutParams(-2,dp(48),Gravity.CENTER); infoLayout.topMargin=dp(280);
-        playback.addView(infoButton,infoLayout);
         setContentView(playback); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (!stopped) createPlayer();
         hidePresentationControls();
     }
 
     private void hidePresentationControls() {
-        handler.removeCallbacks(hideControls);
-        if(controls!=null) controls.hide();
-        if(caption!=null) caption.setVisibility(View.GONE);
-        if(infoButton!=null) infoButton.setVisibility(View.GONE);
+        handler.removeCallbacks(hideControls); handler.removeCallbacks(controlsTick);
+        if(controls!=null && controls.shown()) { controls.setVisibility(View.GONE); layoutStage(); }
         if(presenting && playback!=null && !infoBusy) playback.requestFocus();
     }
-
-    private void layoutControls() {
-        if(controls==null || playback==null || playback.getWidth()<=0) return;
-        int width=Math.min(dp(680),Math.max(1,playback.getWidth()-dp(32)));
-        int height=Math.min(dp(220),Math.max(1,playback.getHeight()-dp(64)));
-        controls.setLayoutParams(new FrameLayout.LayoutParams(width,height,Gravity.CENTER));
+    /** The picture and the bar change place in the same frame. */
+    private void layoutStage() {
+        FrameLayout.LayoutParams params=new FrameLayout.LayoutParams(-1,-1);
+        params.bottomMargin=controls.shown()?dp(PresentationBar.HEIGHT):0; stage.setLayoutParams(params); layoutPhotos();
     }
-
     private void showControls() {
-        if (controls == null) return;
-        controls.show();
-        View playPause = controls.findViewById(androidx.media3.ui.R.id.exo_play_pause);
-        if (playPause != null) playPause.requestFocus(); else controls.requestFocus();
-        caption.setVisibility(View.VISIBLE);
-        if(infoButton!=null) infoButton.setVisibility(View.VISIBLE);
-        handler.removeCallbacks(hideControls); handler.postDelayed(hideControls, 4000);
+        if(controls==null) return;
+        if(!controls.shown()) { controls.setVisibility(View.VISIBLE); layoutStage(); controls.focusPlay(); }
+        updateControls(); keepControls();
+    }
+    private void keepControls() {
+        if(controls==null || !controls.shown()) return;
+        int delay=5000;
+        android.view.accessibility.AccessibilityManager access=getSystemService(android.view.accessibility.AccessibilityManager.class);
+        if(Build.VERSION.SDK_INT>=29 && access!=null) delay=access.getRecommendedTimeoutMillis(delay,android.view.accessibility.AccessibilityManager.FLAG_CONTENT_CONTROLS);
+        handler.removeCallbacks(hideControls); handler.postDelayed(hideControls,delay);
+    }
+    private boolean singleVideo(PhotoSlides.Slide slide) { return slide!=null && !slide.paired() && !slide.first.isPhoto(); }
+    private void updateControls() {
+        handler.removeCallbacks(controlsTick);
+        PhotoSlides.Slide slide=currentSlide();
+        if(controls==null || !controls.shown() || slide==null) return;
+        boolean timed=singleVideo(slide) && player.isCurrentMediaItemSeekable();
+        controls.state(slide.first.name+(slide.paired()?"  ·  "+slide.second.name:""),getString(R.string.item_position,player.getCurrentMediaItemIndex()+1,player.getMediaItemCount()),
+            playIntent,timed,player.getCurrentPosition(),player.getDuration());
+        if(timed) handler.postDelayed(controlsTick,500);
+    }
+    private void seekBy(long delta) {
+        if(player==null || !singleVideo(currentSlide()) || !player.isCurrentMediaItemSeekable()) return;
+        long duration=player.getDuration(),target=Math.max(0,player.getCurrentPosition()+delta);
+        player.seekTo(duration>0?Math.min(target,Math.max(0,duration-500)):target); updateControls();
     }
 
     private MediaItem mediaItem(MediaEntry entry) {
@@ -538,7 +532,7 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private ExoPlayer newPlayer() {
-        return MediaPlayers.create(this,settings.layoutMode,settings.qualityMode);
+        return MediaPlayers.create(this,settings.photoLayout,settings.qualityMode);
     }
 
     private void createPlayer() {
@@ -548,27 +542,7 @@ public final class MainActivity extends ComponentActivity {
         player.setHandleAudioBecomingNoisy(true);
         playerView.setPlayer(player); player.setVolume(settings.muted ? 0 : 1);
         playIntent = resumePlaying;
-        // Keep user intent separate from the temporary pause while the second photo loads.
-        // Player callbacks may be deferred inside another listener; a transient boolean guard
-        // would incorrectly treat that internal pause as a user pause on a later slide.
-        controls.setPlayer(new ForwardingPlayer(player) {
-            @Override public void setPlayWhenReady(boolean ready) { requestPlaying(ready); }
-            @Override public void play() { requestPlaying(true); }
-            @Override public void pause() { requestPlaying(false); }
-            @Override public void seekToNext() { next(); }
-            @Override public void seekToPrevious() { previous(); }
-            @Override public void seekToNextMediaItem() { next(); }
-            @Override public void seekToPreviousMediaItem() { previous(); }
-            @Override public boolean getPlayWhenReady() { return playIntent; }
-            @Override public boolean isPlaying() {
-                return super.isPlaying() || companion != null && companion.isPlaying();
-            }
-            @Override public int getPlaybackState() {
-                int state = super.getPlaybackState();
-                return state == Player.STATE_ENDED && companion != null && !secondFinished
-                    ? companion.getPlaybackState() : state;
-            }
-        });
+        // playIntent keeps the user's choice apart from the temporary pause while a second photo loads.
         player.setRepeatMode(Player.REPEAT_MODE_OFF);
         player.setPauseAtEndOfMediaItems(true);
         List<MediaItem> items = new ArrayList<>();
@@ -582,7 +556,6 @@ public final class MainActivity extends ComponentActivity {
                         (videoPair!=null && videoPair.phase()==VideoPairPlayback.Phase.RIGHT || slides.size()==1 && !slides.get(0).paired())) {
                     firstFinished=false; syncPlayback(); refreshTimeouts(); return;
                 }
-                hidePresentationControls();
                 mainDeadline.reset();
                 updateCompanion(false); updateCaption();
             }
@@ -647,7 +620,7 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private void requestPlaying(boolean ready) {
-        playIntent = ready; syncPlayback(); refreshTimeouts(); scheduleAdvance();
+        playIntent = ready; syncPlayback(); refreshTimeouts(); scheduleAdvance(); updateControls();
     }
 
     private void syncPlayback() {
@@ -868,7 +841,6 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private void transitionTo(int target) {
-        hidePresentationControls();
         mainDeadline.reset();
         if (transitionBusy || player == null) return;
         coverSettled = 0;
@@ -912,17 +884,10 @@ public final class MainActivity extends ComponentActivity {
         PhotoSlides.Slide slide = currentSlide();
         if (slide == null || playback == null) return;
         boolean pair = slide.paired() && companion != null;
-        boolean videoPair = pair && !slide.first.isPhoto();
-        // A single-file time bar cannot represent two independent video durations.
-        controls.setShowFastForwardButton(!videoPair); controls.setShowRewindButton(!videoPair);
-        for (int id : new int[]{androidx.media3.ui.R.id.exo_progress, androidx.media3.ui.R.id.exo_position,
-                androidx.media3.ui.R.id.exo_duration}) {
-            View timeline = controls.findViewById(id);
-            if (timeline != null) timeline.setVisibility(videoPair ? View.GONE : View.VISIBLE);
-        }
-        playerView.setResizeMode(pair || (settings.smartPhotos && (slide.first.isPhoto() || slide.firstRatio > 0 && slide.firstRatio < 1)) || !settings.crop
-            ? AspectRatioFrameLayout.RESIZE_MODE_FIT : AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
-        int width = playback.getWidth(), height = playback.getHeight();
+        boolean whole = slide.first.isPhoto() ? settings.photoLayout != PhotoSlides.PHOTO_ONE
+            : settings.layoutMode != PhotoSlides.INDIVIDUAL && slide.firstRatio > 0 && slide.firstRatio < 1;
+        playerView.setResizeMode(pair || whole || !settings.crop ? AspectRatioFrameLayout.RESIZE_MODE_FIT : AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
+        int width = playback.getWidth(), height = playback.getHeight() - (controls != null && controls.shown() ? dp(PresentationBar.HEIGHT) : 0);
         if (pair && width > 0 && height > 0) {
             int[] fit = PhotoSlides.fit(width, height, firstDisplayRatio, secondDisplayRatio);
             place(playerView, fit[2], fit[3], fit[0], fit[1]);
@@ -968,13 +933,11 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private void updateCaption() {
-        if (player == null || caption == null || player.getCurrentMediaItem() == null) return;
+        if (player == null || controls == null || player.getCurrentMediaItem() == null) return;
         PhotoSlides.Slide slide = currentSlide();
         if (overlay != null) overlay.slide(slide);
         if (sessionPosition != null) sessionPosition.save(slide);
-        String title = slide == null ? "" : slide.first.name + (slide.paired() ? " · " + slide.second.name : "");
-        caption.setText(getString(R.string.item_caption, player.getCurrentMediaItemIndex() + 1,
-            player.getMediaItemCount(), title));
+        updateControls();
     }
 
     private void skipFailed(String reason) {
@@ -1073,12 +1036,12 @@ public final class MainActivity extends ComponentActivity {
     private void releasePlayer() {
         mainDeadline.reset(); peerDeadline.reset(); finishInfo(false);
         handler.removeCallbacks(timeout);
-        handler.removeCallbacks(hideControls); handler.removeCallbacks(reveal); releaseCompanion();
+        handler.removeCallbacks(hideControls); handler.removeCallbacks(controlsTick); handler.removeCallbacks(reveal); releaseCompanion();
         if (overlay != null) overlay.stop();
         transitionBusy = false;
         if (cover != null) cover.clear();
         if (player != null) {
-            controls.setPlayer(null); playerView.setKeepContentOnPlayerReset(false);
+            playerView.setKeepContentOnPlayerReset(false);
             playerView.setPlayer(null); player.release(); player = null;
             playerView.setKeepContentOnPlayerReset(true);
         }
@@ -1132,8 +1095,8 @@ public final class MainActivity extends ComponentActivity {
             if(key==KeyEvent.KEYCODE_INFO || key==KeyEvent.KEYCODE_MENU) { if(event.getRepeatCount()==0) showContentInfo(); return true; }
             if (key == KeyEvent.KEYCODE_MEDIA_NEXT) { next(); return true; }
             if (key == KeyEvent.KEYCODE_MEDIA_PREVIOUS) { previous(); return true; }
-            boolean visible = controls != null && controls.isFullyVisible();
-            if (visible) { handler.removeCallbacks(hideControls); handler.postDelayed(hideControls, 4000); }
+            boolean visible = controls != null && controls.shown();
+            if (visible) keepControls();
             if (!visible) {
                 if (key == KeyEvent.KEYCODE_DPAD_RIGHT || key == KeyEvent.KEYCODE_MEDIA_NEXT) { next(); return true; }
                 if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_MEDIA_PREVIOUS) { previous(); return true; }
@@ -1141,7 +1104,7 @@ public final class MainActivity extends ComponentActivity {
                     showControls(); return true;
                 }
             }
-            if (key == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+            if (key == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || key == KeyEvent.KEYCODE_HEADSETHOOK) {
                 requestPlaying(!playIntent);
                 return true;
             }
@@ -1149,7 +1112,9 @@ public final class MainActivity extends ComponentActivity {
                 requestPlaying(key == KeyEvent.KEYCODE_MEDIA_PLAY);
                 return true;
             }
-            if (controls != null && controls.dispatchMediaKeyEvent(event)) return true;
+            if (key == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || key == KeyEvent.KEYCODE_MEDIA_REWIND) {
+                seekBy(key == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD ? 10000 : -10000); return true;
+            }
         }
         return false;
     }
@@ -1198,6 +1163,7 @@ public final class MainActivity extends ComponentActivity {
     }
     @Override protected void onDestroy() {
         scanGeneration++; presentationGeneration++; worker.shutdownNow(); scanWorker.shutdownNow(); storageWatcher.stop(); handler.removeCallbacksAndMessages(null); releasePlayer();
+        if (menu != null) menu.close();
         updates.close(); storage.close(); super.onDestroy();
     }
     @Override protected void onSaveInstanceState(Bundle state) {

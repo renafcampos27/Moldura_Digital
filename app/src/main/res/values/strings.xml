@@ -2,7 +2,7 @@
     <string name="storage_initial_path" translatable="false">/storage/</string>
     <string name="local_backup_path_hint">%1$s\nPara conservar o backup após desinstalar, escolhe armazenamento partilhado ou USB.</string>
     <string name="collection_summary">%1$s · %2$s · %3$s · %4$d s por fotografia</string>
-    <string name="item_caption">%1$d / %2$d · %3$s</string>
+    <string name="item_position">%1$d de %2$d</string>
     <string name="searching">A procurar fotografias e vídeos…</string>
     <string name="preparing_photos">A preparar fotografias e vídeos…</string>
     <string name="resuming">A continuar onde paraste: %1$d de %2$d</string>

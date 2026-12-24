@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="pt.molduratv.LocalFoldersTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:22:21.332Z" hostname="RENATO" time="0.089">
+<testsuite name="pt.molduratv.LocalFoldersTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:26:20.398Z" hostname="RENATO" time="0.026">
   <properties/>
-  <testcase name="missingFolderProducesAnErrorAndDoesNotInventEntries" classname="pt.molduratv.LocalFoldersTest" time="0.007"/>
-  <testcase name="localFolderUrisPreserveSpacesAccentsAndCanonicalPaths" classname="pt.molduratv.LocalFoldersTest" time="0.013"/>
-  <testcase name="listsFoldersFirstAndOnlyJsonFilesInBackupMode" classname="pt.molduratv.LocalFoldersTest" time="0.021"/>
-  <testcase name="scansSubfoldersAndAvoidsDuplicateOverlappingRoots" classname="pt.molduratv.LocalFoldersTest" time="0.032"/>
-  <testcase name="interruptedScanStopsWithoutReadingTheWholeTree" classname="pt.molduratv.LocalFoldersTest" time="0.012"/>
+  <testcase name="missingFolderProducesAnErrorAndDoesNotInventEntries" classname="pt.molduratv.LocalFoldersTest" time="0.003"/>
+  <testcase name="localFolderUrisPreserveSpacesAccentsAndCanonicalPaths" classname="pt.molduratv.LocalFoldersTest" time="0.003"/>
+  <testcase name="listsFoldersFirstAndOnlyJsonFilesInBackupMode" classname="pt.molduratv.LocalFoldersTest" time="0.006"/>
+  <testcase name="scansSubfoldersAndAvoidsDuplicateOverlappingRoots" classname="pt.molduratv.LocalFoldersTest" time="0.009"/>
+  <testcase name="interruptedScanStopsWithoutReadingTheWholeTree" classname="pt.molduratv.LocalFoldersTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

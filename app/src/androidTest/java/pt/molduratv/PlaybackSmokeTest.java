@@ -16,28 +16,28 @@ import static org.junit.Assert.*;
 @RunWith(AndroidJUnit4.class)
 @androidx.media3.common.util.UnstableApi
 public final class PlaybackSmokeTest {
-    @Test public void navigationKeepsControlsHiddenAndExplicitClickShowsCentredPanel() throws Exception {
+    @Test public void navigationKeepsControlsHiddenAndExplicitClickShowsTheBarBelowThePicture() throws Exception {
         seed("root");
         context.getSharedPreferences("collection",0).edit().putInt("seconds",60).commit();
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)) {
             start(scenario); await(scenario,a->{ ExoPlayer p=(ExoPlayer)field(a,"player"); return p!=null && p.isPlaying(); },15000);
             scenario.onActivity(a->((View)field(a,"playback")).performClick());
-            await(scenario,a->{ View c=(View)field(a,"controls"); return c.getWidth()>0 && ((androidx.media3.ui.PlayerControlView)c).isFullyVisible(); },5000);
+            await(scenario,a->{ View c=(View)field(a,"controls"); return c.getWidth()>0 && ((PresentationBar)c).shown(); },5000);
             scenario.onActivity(a->{
                 View c=(View)field(a,"controls"),screen=(View)field(a,"playback");
-                assertEquals(screen.getWidth()/2d,(c.getLeft()+c.getRight())/2d,1);
-                assertEquals(screen.getHeight()/2d,(c.getTop()+c.getBottom())/2d,1);
-                assertTrue(c.getWidth()<=screen.getWidth());
+                View stage=(View)field(a,"stage");
+                assertEquals(screen.getHeight(),c.getBottom()); assertEquals(screen.getWidth(),c.getWidth());
+                assertTrue("controls must not cover the picture",stage.getBottom()<=c.getTop());
                 assertFalse(((ExoPlayer)field(a,"player")).getPauseAtEndOfMediaItems());
                 screen.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_MEDIA_NEXT));
-                assertFalse(((androidx.media3.ui.PlayerControlView)c).isFullyVisible());
+                assertTrue(((PresentationBar)c).shown());
             });
             await(scenario,a->((ExoPlayer)field(a,"player")).getCurrentMediaItemIndex()==1,15000);
             scenario.onActivity(a->{
                 View screen=(View)field(a,"playback"); screen.performClick();
-                assertTrue(((androidx.media3.ui.PlayerControlView)field(a,"controls")).isFullyVisible());
+                assertTrue(((PresentationBar)field(a,"controls")).shown());
                 screen.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_MEDIA_PREVIOUS));
-                assertFalse(((androidx.media3.ui.PlayerControlView)field(a,"controls")).isFullyVisible());
+                assertTrue(((PresentationBar)field(a,"controls")).shown());
             });
         }
     }
@@ -77,13 +77,11 @@ public final class PlaybackSmokeTest {
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)) {
             start(scenario); await(scenario,a->field(a,"player")!=null,15000);
             scenario.onActivity(a->{
-                assertFalse(((androidx.media3.ui.PlayerControlView)field(a,"controls")).isFullyVisible());
-                assertEquals(View.GONE,((View)field(a,"caption")).getVisibility());
-                assertEquals(View.GONE,((View)field(a,"infoButton")).getVisibility());
+                assertFalse(((PresentationBar)field(a,"controls")).shown());
                 ((View)field(a,"playback")).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_CENTER));
-                assertTrue(((androidx.media3.ui.PlayerControlView)field(a,"controls")).isFullyVisible());
+                assertTrue(((PresentationBar)field(a,"controls")).shown());
                 a.getOnBackPressedDispatcher().onBackPressed(); assertTrue((boolean)field(a,"presenting"));
-                assertFalse(((androidx.media3.ui.PlayerControlView)field(a,"controls")).isFullyVisible());
+                assertFalse(((PresentationBar)field(a,"controls")).shown());
                 a.getOnBackPressedDispatcher().onBackPressed(); assertFalse((boolean)field(a,"presenting"));
             });
         }

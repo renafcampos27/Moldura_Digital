@@ -157,4 +157,8 @@ Prévia dos filtros, qualidade das fotografias e correções de reprodução, ar
 
 ## Versão 1.0.0
 
-Atualização para `versionName '1.0.0'` (`versionCode 18`), mantendo backups no esquema 9 e índice SQLite na versão 3.
+Atualização para `versionName '1.0.0'` (`versionCode 18`), mantendo backups no esquema 9 e índice SQLite na versão 3. Passa a usar AGP 9.5.3, Gradle 9.9.4 (com SHA-256 da distribuição no wrapper) e atribuição com `=` em `app/build.gradle`.
+
+## Interface — 1.1.0
+
+`TvStyle` (cores, foco e texto), `MenuPanel` (todos os menus) e `PresentationBar` (controlos por baixo da imagem). `PhotoSlides` separa a regra das fotografias (`photoLayout`) da dos vídeos (`layoutMode`). Deixa de usar o `PlayerControlView` do Media3. Ver [INTERFACE.md](INTERFACE.md).

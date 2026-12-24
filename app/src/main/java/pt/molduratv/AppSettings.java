@@ -8,7 +8,7 @@ import java.util.*;
 public final class AppSettings {
     private final SharedPreferences prefs;
     public final List<String> roots = new ArrayList<>();
-    public int seconds, order, layoutMode, motionMode, liveMode,qualityMode,screenInfo;
+    public int seconds, order, layoutMode, motionMode, liveMode,qualityMode,screenInfo,photoLayout;
     public PlaybackFilter filter = PlaybackFilter.all();
     public boolean crop, muted, loop, smartPhotos, resume;
     public AppSettings(Context context) {
@@ -27,6 +27,8 @@ public final class AppSettings {
         layoutMode = prefs.getInt("layoutMode", smartPhotos ? PhotoSlides.AUTOMATIC : PhotoSlides.INDIVIDUAL);
         if (layoutMode < 0 || layoutMode > 2) layoutMode = PhotoSlides.AUTOMATIC;
         smartPhotos = layoutMode != PhotoSlides.INDIVIDUAL;
+        photoLayout = prefs.getInt("photoLayout", PhotoSlides.photoModeFor(layoutMode));
+        if (photoLayout < 0 || photoLayout > PhotoSlides.PHOTO_ALWAYS_TWO) photoLayout = PhotoSlides.PHOTO_AUTOMATIC;
         motionMode = prefs.getInt("motionMode",MotionPhotos.PHOTO);
         liveMode=prefs.getInt("liveMode",LivePhotos.BOTH);
         if(liveMode<0 || liveMode>3) liveMode=LivePhotos.BOTH;
@@ -50,13 +52,13 @@ public final class AppSettings {
         catch (org.json.JSONException error) { throw new IllegalStateException(error); }
         smartPhotos = layoutMode != PhotoSlides.INDIVIDUAL;
         prefs.edit().putString("playbackFilter",rules).putInt("filterRevision",1)
-            .putBoolean("resume",resume).putInt("screenInfo",screenInfo).putString("roots", new JSONArray(roots).toString())
+            .putBoolean("resume",resume).putInt("screenInfo",screenInfo).putInt("photoLayout",photoLayout).putString("roots", new JSONArray(roots).toString())
             .putInt("seconds", seconds).putInt("order", order).putBoolean("crop", crop)
             .putBoolean("muted", muted).putBoolean("loop", loop).putBoolean("smartPhotos", smartPhotos)
             .putInt("layoutMode", layoutMode).putInt("motionMode",motionMode).putInt("liveMode",liveMode).putInt("qualityMode",qualityMode).apply();
     }
     public SettingsBackup.Data snapshot() {
-        return new SettingsBackup.Data(roots, seconds, order, crop, muted, loop, smartPhotos, layoutMode,motionMode,filter,liveMode,qualityMode,resume,screenInfo);
+        return new SettingsBackup.Data(roots, seconds, order, crop, muted, loop, smartPhotos, layoutMode,motionMode,filter,liveMode,qualityMode,resume,screenInfo,photoLayout);
     }
     public void restore(SettingsBackup.Data data) {
         roots.clear(); roots.addAll(data.roots);
@@ -68,7 +70,7 @@ public final class AppSettings {
         filter = data.filter;
         liveMode=data.liveMode;
         qualityMode=data.qualityMode;
-        resume=data.resume; screenInfo=data.screenInfo;
+        resume=data.resume; screenInfo=data.screenInfo; photoLayout=data.photoLayout;
         save();
     }
 }

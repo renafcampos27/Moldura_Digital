@@ -1,0 +1,22 @@
+MolduraTV 1.1.0 — 24/12/2026 — versionCode 19
+Backups esquema 10, índice privado v3.
+
+ALTERAÇÕES
+Controlos numa barra por baixo da imagem, sem a tapar.
+Fotografias por ecrã: cinco opções, incluindo Sempre duas.
+Ecrã inicial e menus reorganizados num painel lateral único.
+Contrato e limites: docs/INTERFACE.md.
+
+VALIDAÇÃO
+AGP 9.5.3, Gradle 9.9.4.
+142 testes JVM em 26 suites: zero falhas, erros ou ignorados.
+App e classes dos testes Android compiladas.
+Lint debug/release: 0 erros; avisos nos relatórios da evidência.
+R8 e redução/otimização de recursos release aprovados.
+Ecrãs desenhados na JVM com a atividade real (Robolectric, fora do projeto).
+
+LIMITES
+Testes Android não executados; nada foi verificado numa box ou TV.
+Nenhum APK gerado, copiado, assinado ou instalado pelo agente.
+Guardar o mapping.txt da geração publicada.
+Evidência: docs/evidence/1.1.0/.

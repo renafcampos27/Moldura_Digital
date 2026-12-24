@@ -33,14 +33,14 @@ public class ExpandedMediaTest {
         ExifInterface recent=new ExifInterface(a); recent.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL,"2024:01:02 12:00:00"); recent.setAttribute(ExifInterface.TAG_OFFSET_TIME_ORIGINAL,"+01:00"); recent.saveAttributes();
         assertTrue(a.setLastModified(100000)); assertTrue(b.setLastModified(200000));
         CollectionIndex index=CollectionIndex.get(context); PhotoMetadata metadata=new PhotoMetadata(context.getContentResolver(),index);
-        List<PhotoSlides.Slide> slides=SessionPreparer.prepare(context,Arrays.asList(entry(a,"image/jpeg"),entry(b,"image/jpeg")),3,PhotoSlides.INDIVIDUAL,0,LivePhotos.SEPARATE,PlaybackFilter.all(),16d/9,metadata,()->false);
+        List<PhotoSlides.Slide> slides=SessionPreparer.prepare(context,Arrays.asList(entry(a,"image/jpeg"),entry(b,"image/jpeg")),3,PhotoSlides.PHOTO_ONE,PhotoSlides.INDIVIDUAL,0,LivePhotos.SEPARATE,PlaybackFilter.all(),16d/9,metadata,()->false);
         assertEquals(b.toURI().toString(),slides.get(0).first.uri);
         assertEquals(Instant.parse("2020-01-02T11:00:00Z").toEpochMilli(),index.metadata(entry(b,"image/jpeg")).captured);
     }
     @Test public void separateLivePhotoUsesStillThenMovieAndFiltersEachPart() throws Exception {
         File photo=new File(directory,"IMG_1.jpg"),movie=new File(directory,"IMG_1.mov"); Files.write(photo.toPath(),jpeg()); Files.write(movie.toPath(),new byte[]{0});
         PlaybackFilter filter=PlaybackFilter.all().with(false,new PlaybackFilter.Rule(false,Arrays.asList(PlaybackFilter.ORIENTATIONS),Arrays.asList(PlaybackFilter.RATIOS),Arrays.asList(PlaybackFilter.VIDEO_FORMATS),false));
-        List<PhotoSlides.Slide> slides=SessionPreparer.prepare(context,Arrays.asList(entry(photo,"image/jpeg"),entry(movie,"video/quicktime")),0,PhotoSlides.INDIVIDUAL,0,LivePhotos.BOTH,filter,16d/9,new PhotoMetadata(context.getContentResolver()),()->false);
+        List<PhotoSlides.Slide> slides=SessionPreparer.prepare(context,Arrays.asList(entry(photo,"image/jpeg"),entry(movie,"video/quicktime")),0,PhotoSlides.PHOTO_ONE,PhotoSlides.INDIVIDUAL,0,LivePhotos.BOTH,filter,16d/9,new PhotoMetadata(context.getContentResolver()),()->false);
         assertEquals(1,slides.size()); assertTrue(slides.get(0).first.isPhoto());
     }
     private void tag(ByteBuffer buffer,int id,int type,int count,int value) { buffer.putShort((short)id).putShort((short)type).putInt(count).putInt(value); }

@@ -4,11 +4,11 @@ Versão 0.12.0, versionCode 13. Esta entrega estabiliza a apresentação e acres
 
 ## Utilização
 
-Em **Opções da apresentação → Prévia dos filtros**, consultar quantos elementos ficam selecionados e quantos são excluídos por tipo, formato ou geometria. A prévia usa as opções atuais e apresenta uma amostra dos nomes, sem iniciar os leitores nem formar pares. Também está disponível no menu dos filtros. Seleções vazias ou combinações contraditórias produzem um aviso.
+Em **Opções da apresentação → Filtros de reprodução → Prévia dos conteúdos selecionados**, consultar quantos elementos ficam selecionados e quantos são excluídos por tipo, formato ou geometria. A prévia usa as opções atuais e apresenta uma amostra dos nomes, sem iniciar os leitores nem formar pares. Também está disponível no menu dos filtros. Seleções vazias ou combinações contraditórias produzem um aviso.
 
 A contagem distingue ficheiros encontrados de componentes candidatos depois da associação Live Photos e expansão Motion Photos. Uma fotografia com vídeo incorporado pode originar dois componentes. Geometria desconhecida só é contada quando é necessária para o filtro. Durante uma pesquisa, o resultado é provisório. A prévia não confirma descodificação, áudio ou HDR. O cancelamento é cooperativo: uma operação bloqueada no fornecedor pode demorar a terminar.
 
-Em **Opções da apresentação → Qualidade das fotografias**, escolher:
+Em **Opções da apresentação → Fotografias → Qualidade das fotografias**, escolher:
 
 - **Automático**: mantém os limites seguros anteriores e equilibra qualidade e memória.
 - **Económico**: limita o lado solicitado a 1536 píxeis, ou menos se o orçamento de memória o exigir.

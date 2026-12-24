@@ -10,11 +10,11 @@ final class SessionPreparer {
         final List<PhotoSlides.Slide> slides; final FilterPreview preview;
         Result(List<PhotoSlides.Slide> slides,FilterPreview preview) { this.slides=slides; this.preview=preview; }
     }
-    static List<PhotoSlides.Slide> prepare(Context context,List<MediaEntry> input,int order,int layout,int motionMode,int liveMode,
+    static List<PhotoSlides.Slide> prepare(Context context,List<MediaEntry> input,int order,int photoLayout,int layout,int motionMode,int liveMode,
                                          PlaybackFilter filter,double screenRatio,PhotoMetadata metadata,BooleanSupplier cancelled) {
-        return analyze(context,input,order,layout,motionMode,liveMode,filter,screenRatio,metadata,cancelled,true).slides;
+        return analyze(context,input,order,photoLayout,layout,motionMode,liveMode,filter,screenRatio,metadata,cancelled,true).slides;
     }
-    static Result analyze(Context context,List<MediaEntry> input,int order,int layout,int motionMode,int liveMode,
+    static Result analyze(Context context,List<MediaEntry> input,int order,int photoLayout,int layout,int motionMode,int liveMode,
                           PlaybackFilter filter,double screenRatio,PhotoMetadata metadata,BooleanSupplier cancelled,boolean makeSlides) {
         metadata.cancelWhen(cancelled);
         List<MediaEntry> originals=new ArrayList<>();
@@ -49,7 +49,7 @@ final class SessionPreparer {
                 selected.sort(Comparator.comparingLong((List<MediaEntry> group)->dates.get(group.get(0).uri)).thenComparing(group->group.get(0).name,String.CASE_INSENSITIVE_ORDER));
             }
             List<MediaEntry> flattened=new ArrayList<>(); for(List<MediaEntry> group:selected) flattened.addAll(group);
-            List<PhotoSlides.Slide> slides=makeSlides?PhotoSlides.arrange(flattened,layout,screenRatio,order==2,entry->cancelled.getAsBoolean()?0:metadata.ratio(entry)):Collections.emptyList();
+            List<PhotoSlides.Slide> slides=makeSlides?PhotoSlides.arrange(flattened,photoLayout,layout,screenRatio,order==2,entry->cancelled.getAsBoolean()?0:metadata.ratio(entry)):Collections.emptyList();
             return new Result(slides,preview);
         } finally { metadata.flush(); metadata.cancelWhen(()->false); }
     }

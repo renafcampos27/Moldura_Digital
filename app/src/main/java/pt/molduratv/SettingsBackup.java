@@ -15,7 +15,7 @@ public final class SettingsBackup {
 
     public static final class Data {
         public final List<String> roots;
-        public final int seconds, order, layoutMode, motionMode, liveMode,qualityMode,screenInfo;
+        public final int seconds, order, layoutMode, motionMode, liveMode,qualityMode,screenInfo,photoLayout;
         public final PlaybackFilter filter;
         public final boolean crop, muted, loop, smartPhotos, resume;
         public Data(List<String> roots, int seconds, int order, boolean crop, boolean muted, boolean loop) {
@@ -40,9 +40,12 @@ public final class SettingsBackup {
             this(roots,seconds,order,crop,muted,loop,smartPhotos,layoutMode,motionMode,filter,liveMode,qualityMode,false,OverlayText.OFF);
         }
         public Data(List<String> roots, int seconds, int order, boolean crop, boolean muted, boolean loop, boolean smartPhotos, int layoutMode,int motionMode,PlaybackFilter filter,int liveMode,int qualityMode,boolean resume,int screenInfo) {
+            this(roots,seconds,order,crop,muted,loop,smartPhotos,layoutMode,motionMode,filter,liveMode,qualityMode,resume,screenInfo,PhotoSlides.photoModeFor(layoutMode));
+        }
+        public Data(List<String> roots, int seconds, int order, boolean crop, boolean muted, boolean loop, boolean smartPhotos, int layoutMode,int motionMode,PlaybackFilter filter,int liveMode,int qualityMode,boolean resume,int screenInfo,int photoLayout) {
             if (roots == null || roots.size() > MAX_FOLDERS) throw new IllegalArgumentException("Número de pastas inválido.");
             for (String root : roots) FolderSource.validate(root, true);
-            if (!DURATIONS.contains(seconds) || screenInfo < 0 || screenInfo > 3 || order < 0 || order > 3 || liveMode<0 || liveMode>3 || qualityMode<0 || qualityMode>2
+            if (!DURATIONS.contains(seconds) || screenInfo < 0 || screenInfo > 3 || photoLayout < 0 || photoLayout > PhotoSlides.PHOTO_ALWAYS_TWO || order < 0 || order > 3 || liveMode<0 || liveMode>3 || qualityMode<0 || qualityMode>2
                     || layoutMode < 0 || layoutMode > 2 || motionMode < 0 || motionMode > 2 || smartPhotos != (layoutMode != PhotoSlides.INDIVIDUAL))
                 throw new IllegalArgumentException("Opções da apresentação inválidas.");
             this.roots = Collections.unmodifiableList(new ArrayList<>(new LinkedHashSet<>(roots)));
@@ -53,7 +56,7 @@ public final class SettingsBackup {
             this.filter=Objects.requireNonNull(filter);
             this.liveMode=liveMode;
             this.qualityMode=qualityMode;
-            this.resume=resume; this.screenInfo=screenInfo;
+            this.resume=resume; this.screenInfo=screenInfo; this.photoLayout=photoLayout;
         }
     }
     private SettingsBackup() {}
@@ -61,8 +64,8 @@ public final class SettingsBackup {
         JSONObject options = new JSONObject().put("photoSeconds", data.seconds).put("order", data.order)
             .put("crop", data.crop).put("muted", data.muted).put("loop", data.loop).put("smartPhotos", data.smartPhotos)
             .put("presentationMode", data.layoutMode).put("motionPhotoMode",data.motionMode).put("playbackFilter",data.filter.json()).put("livePhotoMode",data.liveMode).put("photoQuality",data.qualityMode)
-            .put("resumePosition",data.resume).put("screenInformation",data.screenInfo);
-        String encoded = new JSONObject().put("format", FORMAT).put("schemaVersion", 9)
+            .put("resumePosition",data.resume).put("screenInformation",data.screenInfo).put("photosPerScreen",data.photoLayout);
+        String encoded = new JSONObject().put("format", FORMAT).put("schemaVersion", 10)
             .put("createdAt", Instant.now().toString()).put("folders", new JSONArray(data.roots))
             .put("options", options).toString(2) + "\n";
         if (encoded.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES)
@@ -95,7 +98,7 @@ public final class SettingsBackup {
         if (!(parsed instanceof JSONObject) || tokens.nextClean() != 0) throw new IllegalArgumentException("Backup inválido.");
         JSONObject document = (JSONObject) parsed;
         int schema = integer(document, "schemaVersion");
-        if (!FORMAT.equals(document.get("format")) || (schema < 1 || schema > 9))
+        if (!FORMAT.equals(document.get("format")) || (schema < 1 || schema > 10))
             throw new IllegalArgumentException("O ficheiro não é um backup compatível da MolduraTV.");
         JSONArray folders = document.getJSONArray("folders");
         if (folders.length() > MAX_FOLDERS) throw new IllegalArgumentException("O backup tem demasiadas pastas.");
@@ -107,14 +110,16 @@ public final class SettingsBackup {
         }
         JSONObject options = document.getJSONObject("options");
         boolean smart = schema >= 3 ? bool(options, "smartPhotos") : true;
+        int layout = schema >= 4 ? integer(options, "presentationMode") : smart ? PhotoSlides.AUTOMATIC : PhotoSlides.INDIVIDUAL;
         return new Data(roots, integer(options, "photoSeconds"), integer(options, "order"),
             bool(options, "crop"), bool(options, "muted"), bool(options, "loop"),
-            smart, schema >= 4 ? integer(options, "presentationMode") : smart ? PhotoSlides.AUTOMATIC : PhotoSlides.INDIVIDUAL,
+            smart, layout,
             schema >= 5 ? integer(options,"motionPhotoMode") : MotionPhotos.PHOTO,
             schema >= 6 ? (schema<7?PlaybackFilter.read(options.getJSONObject("playbackFilter")).upgradeFormats():PlaybackFilter.read(options.getJSONObject("playbackFilter"))) : PlaybackFilter.all(),
             schema >= 7 ? integer(options,"livePhotoMode") : LivePhotos.SEPARATE,
             schema >= 8 ? integer(options,"photoQuality") : ImageBudget.AUTOMATIC,
-            schema >= 9 && bool(options,"resumePosition"), schema >= 9 ? integer(options,"screenInformation") : OverlayText.OFF);
+            schema >= 9 && bool(options,"resumePosition"), schema >= 9 ? integer(options,"screenInformation") : OverlayText.OFF,
+            schema >= 10 ? integer(options,"photosPerScreen") : PhotoSlides.photoModeFor(layout));
     }
     private static void checkNesting(String text) {
         int depth = 0; boolean quoted = false, escaped = false;

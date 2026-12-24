@@ -9,7 +9,8 @@ import org.xml.sax.helpers.DefaultHandler;
 /** Conservative embedded Motion Photo recognition. Never guesses from a name or a neighbouring MOV. */
 public final class MotionPhotos {
     public static final int PHOTO = 0, VIDEO = 1, PHOTO_THEN_VIDEO = 2;
-    public static String modeName(int mode) { return new String[]{"Fotografia","Movimento","Fotografia e movimento"}[mode]; }
+    static final String[] LABELS={"Fotografia","Movimento","Fotografia e movimento"};
+    public static String modeName(int mode) { return LABELS[mode]; }
     private MotionPhotos() {}
     public static boolean hasEmbeddedVideo(String xmp, long totalBytes) {
         if (xmp == null || xmp.length() > 262144 || totalBytes <= 0 || xmp.toUpperCase(Locale.ROOT).contains("<!DOCTYPE")) return false;

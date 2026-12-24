@@ -33,8 +33,8 @@ C:\Users\renat\Downloads\MolduraTV\app\src\main\AndroidManifest.xml:4: Warning: 
    https://goo.gle/android-storage-usecases
 
 C:\Users\renat\Downloads\MolduraTV\app\build.gradle:8: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
-        targetSdk 36
-        ~~~~~~~~~~~~
+        targetSdk = 36
+        ~~~~~~~~~~~~~~
 
    Explanation for issues of type "OldTargetApi":
    When your application or sdk runs on a version of Android that is more
@@ -69,17 +69,6 @@ C:\Users\renat\Downloads\MolduraTV\app\src\main\res\drawable\tv_banner.xml:1: Wa
    this lint check flags elements and attributes that are not fully supported.
    You should manually check whether the generated output is acceptable for
    those older devices.
-
-C:\Users\renat\Downloads\MolduraTV\gradle\wrapper\gradle-wrapper.properties:3: Warning: A newer version of Gradle than 9.8.0 is available: 9.9.4 [AndroidGradlePluginVersion]
-distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.0-bin.zip
-                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-   Explanation for issues of type "AndroidGradlePluginVersion":
-   This detector looks for usage of the Android Gradle Plugin where the
-   version you are using is not the current stable release. Using older
-   versions is fine, and there are cases where you deliberately want to stick
-   with an older version. However, you may simply not be aware that a more
-   recent version is available, and that is what this lint check helps find.
 
 C:\Users\renat\Downloads\MolduraTV\app\build.gradle:28: Warning: A newer version of androidx.activity:activity than 1.13.0 is available: 1.13.1 [GradleDependency]
     implementation 'androidx.activity:activity:1.13.0'
@@ -162,4 +151,4 @@ C:\Users\renat\Downloads\MolduraTV\app\src\main\java\pt\molduratv\GitHubUpdates.
    you are already using the new API, consider moving the calls to the same
    file or suppressing the warning.
 
-0 errors, 12 warnings
+0 errors, 11 warnings

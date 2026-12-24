@@ -97,10 +97,10 @@ dimen:exo_icon_padding:2130968589 reachable from style:ExoStyledControls_Button_
 dimen:exo_icon_padding_bottom:2130968590 reachable from style:ExoStyledControls_Button_Center_RewWithAmount:2131492891
 dimen:exo_icon_size:2130968591 reachable from style:ExoStyledControls_Button_Center:2131492886
 dimen:exo_icon_text_size:2130968592 reachable from style:ExoStyledControls_Button_Center_RewWithAmount:2131492891
-dimen:exo_setting_width:2130968595 reachable from res/layout/exo_styled_settings_list_item.xml
-dimen:exo_settings_height:2130968596 reachable from res/layout/exo_styled_settings_list_item.xml
-dimen:exo_settings_icon_size:2130968597 reachable from res/layout/exo_styled_settings_list_item.xml
-dimen:exo_settings_main_text_size:2130968598 reachable from res/layout/exo_styled_settings_list_item.xml
+dimen:exo_setting_width:2130968595 reachable from res/layout/exo_styled_sub_settings_list_item.xml
+dimen:exo_settings_height:2130968596 reachable from res/layout/exo_styled_sub_settings_list_item.xml
+dimen:exo_settings_icon_size:2130968597 reachable from res/layout/exo_styled_sub_settings_list_item.xml
+dimen:exo_settings_main_text_size:2130968598 reachable from res/layout/exo_styled_sub_settings_list_item.xml
 dimen:exo_settings_offset:2130968599 reachable from from dex
 dimen:exo_settings_sub_text_size:2130968600 reachable from res/layout/exo_styled_settings_list_item.xml
 dimen:exo_small_icon_height:2130968602 reachable from style:ExoStyledControls_Button_Bottom:2131492875

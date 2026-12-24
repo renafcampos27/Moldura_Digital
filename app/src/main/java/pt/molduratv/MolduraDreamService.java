@@ -59,7 +59,7 @@ public final class MolduraDreamService extends DreamService {
         });
     }
     private List<PhotoSlides.Slide> prepare(List<MediaEntry> entries,SettingsBackup.Data configuration,double ratio,PhotoMetadata reader,int token) {
-        return SessionPreparer.prepare(this,entries,configuration.order,configuration.layoutMode,configuration.motionMode,configuration.liveMode,configuration.filter,ratio,reader,
+        return SessionPreparer.prepare(this,entries,configuration.order,configuration.photoLayout,configuration.layoutMode,configuration.motionMode,configuration.liveMode,configuration.filter,ratio,reader,
             ()->token!=generation || Thread.currentThread().isInterrupted());
     }
     private void present(List<PhotoSlides.Slide> prepared,int token) {

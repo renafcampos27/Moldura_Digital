@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="pt.molduratv.VideoGeometryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:22:21.798Z" hostname="RENATO" time="0.006">
+<testsuite name="pt.molduratv.VideoGeometryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:26:20.601Z" hostname="RENATO" time="0.003">
   <properties/>
-  <testcase name="missingDimensionsDoNotInventARatio" classname="pt.molduratv.VideoGeometryTest" time="0.005"/>
+  <testcase name="missingDimensionsDoNotInventARatio" classname="pt.molduratv.VideoGeometryTest" time="0.002"/>
   <testcase name="signedAndEquivalentRotationAnglesKeepPortraitGeometry" classname="pt.molduratv.VideoGeometryTest" time="0.001"/>
   <testcase name="anamorphicAndRotatedDisplayRatiosUsePixelAspect" classname="pt.molduratv.VideoGeometryTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>

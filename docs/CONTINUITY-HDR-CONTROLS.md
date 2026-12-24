@@ -14,11 +14,11 @@ Estas mudanças retiram pausas e reinícios impostos pela aplicação em caminho
 
 ## Controlos
 
-O painel fica centrado no ecrã, limitado a 680 dp de largura e ajustado a ecrãs menores. O botão Informação acompanha a zona central. Controlos, legenda e Informação ficam ocultos ao iniciar e ao mudar de elemento, incluindo por avanço/retrocesso. Clique explícito com rato/toque ou OK/cima/baixo no comando mostra o painel. Depois de quatro segundos sem utilização volta a ocultar-se. As teclas multimédia funcionam ocultas.
+**Substituído na 1.1.0 pela barra descrita em [INTERFACE.md](INTERFACE.md).** Na 0.12.3, o painel ficava centrado no ecrã, limitado a 680 dp de largura e ajustado a ecrãs menores. O botão Informação acompanha a zona central. Controlos, legenda e Informação ficam ocultos ao iniciar e ao mudar de elemento, incluindo por avanço/retrocesso. Clique explícito com rato/toque ou OK/cima/baixo no comando mostra o painel. Depois de quatro segundos sem utilização volta a ocultar-se. As teclas multimédia funcionam ocultas.
 
 ## 4K, HDR e Dolby Vision
 
-Em Opções da apresentação → 4K, HDR e Dolby Vision (automático), consultar a resolução de saída atual, os tipos HDR anunciados pelo ecrã e a presença anunciada de descodificadores HEVC/Dolby Vision. A opção mantém-se acessível num ecrã SDR; é informativa, não um interruptor que cria compatibilidade de hardware.
+Em Opções da apresentação → Vídeos → 4K, HDR e Dolby Vision, consultar a resolução de saída atual, os tipos HDR anunciados pelo ecrã e a presença anunciada de descodificadores HEVC/Dolby Vision. A opção mantém-se acessível num ecrã SDR; é informativa, não um interruptor que cria compatibilidade de hardware.
 
 A atividade passa a pedir uma janela com capacidade HDR, como já fazia o protetor. Mantém SurfaceView para saída de vídeo e não força redução de resolução, eliminação de HDR ou transcodificação. INFO identifica Dolby Vision quando o formato/codec o anuncia e distingue-o de prova de saída HDR.
 

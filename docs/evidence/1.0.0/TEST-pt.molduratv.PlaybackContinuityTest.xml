@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="pt.molduratv.PlaybackContinuityTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:22:21.600Z" hostname="RENATO" time="0.001">
+<testsuite name="pt.molduratv.PlaybackContinuityTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:26:20.490Z" hostname="RENATO" time="0.0">
   <properties/>
   <testcase name="individualMixedPlaylistsAdvanceWithoutAnApplicationPause" classname="pt.molduratv.PlaybackContinuityTest" time="0.0"/>
   <testcase name="anyPairRetainsTheBoundaryUntilBothAudibleTurnsComplete" classname="pt.molduratv.PlaybackContinuityTest" time="0.0"/>

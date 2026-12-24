@@ -46,24 +46,21 @@ public final class BackupController {
     private void message(String value) {
         if (!activity.isDestroyed()) new AlertDialog.Builder(activity).setMessage(value).setPositiveButton("OK", null).show();
     }
-    public void showMenu() {
-        if (!host.canEdit()) { message("Aguarda que a operação atual termine."); return; }
-        new AlertDialog.Builder(activity).setTitle("Backups da coleção")
-            .setItems(new String[]{"Guardar backup", "Restaurar backup", "Rever acesso às pastas", "Outros locais do Android / rede"}, (dialog, which) -> {
-                if (which == 0) {
-                    String name = "MolduraTV-backup-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".json";
-                    storage.choose(StorageController.Mode.SAVE_BACKUP, name, null, file -> localResult(EXPORT, file));
-                } else if (which == 1) {
-                    storage.choose(StorageController.Mode.OPEN_BACKUP, null, null, file -> localResult(IMPORT, file));
-                } else if (which == 2) reviewAccess();
-                else new AlertDialog.Builder(activity).setTitle("Seletor de documentos do Android")
-                    .setItems(new String[]{"Guardar backup", "Restaurar backup"}, (other, selected) -> {
-                        if (selected == 0) launch(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                            .setType("application/json").putExtra(Intent.EXTRA_TITLE, "MolduraTV-backup-"
-                                + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".json"), EXPORT);
-                        else launch(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), IMPORT);
-                    }).setNegativeButton("Fechar", null).show();
-            }).setNegativeButton("Fechar", null).show();
+    private boolean ready() {
+        if (host.canEdit()) return true;
+        message("Aguarda que a operação atual termine."); return false;
+    }
+    private static String fileName() {
+        return "MolduraTV-backup-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".json";
+    }
+    public void saveLocal() { if (ready()) storage.choose(StorageController.Mode.SAVE_BACKUP, fileName(), null, file -> localResult(EXPORT, file)); }
+    public void restoreLocal() { if (ready()) storage.choose(StorageController.Mode.OPEN_BACKUP, null, null, file -> localResult(IMPORT, file)); }
+    public void saveElsewhere() {
+        if (ready()) launch(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/json").putExtra(Intent.EXTRA_TITLE, fileName()), EXPORT);
+    }
+    public void restoreElsewhere() {
+        if (ready()) launch(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), IMPORT);
     }
     private void localResult(int request, File file) {
         try { onResult(request, Activity.RESULT_OK, new Intent().setData(Uri.parse(FolderSource.fromFile(file)))); }
@@ -71,7 +68,7 @@ public final class BackupController {
     }
     private void launch(Intent intent, int request) {
         try { (request == EXPORT ? exportPicker : request == IMPORT ? importPicker : folderPicker).launch(intent); }
-        catch (ActivityNotFoundException error) { message("O seletor do Android não está disponível. Usa Guardar backup ou Restaurar backup no menu anterior para navegar diretamente nas pastas e discos."); }
+        catch (ActivityNotFoundException error) { message("O seletor do Android não está disponível. Usa Guardar backup ou Restaurar backup em Backups e manutenção para navegar diretamente nas pastas e discos."); }
     }
     public boolean onResult(int request, int result, Intent intent) {
         if (request != EXPORT && request != IMPORT && request != REAUTHORIZE) return false;
@@ -130,7 +127,8 @@ public final class BackupController {
         new AlertDialog.Builder(activity).setTitle("Restaurar backup?")
             .setMessage(data.roots.size() + " pasta(s)\n" + data.seconds + " segundos por fotografia\nOrdem: " + order
                 + "\nImagem: " + (data.crop ? "Preencher com corte" : "Mostrar inteira")
-                + "\nApresentação: " + PhotoSlides.modeName(data.layoutMode)
+                + "\nFotografias por ecrã: " + PhotoSlides.PHOTO_LABELS[data.photoLayout]
+                + "\nVídeos verticais: " + PhotoSlides.VIDEO_LABELS[data.layoutMode]
                 + "\nMotion Photos: " + MotionPhotos.modeName(data.motionMode)
                 + "\nLive Photos: " + LivePhotos.modeName(data.liveMode)
                 + "\nFiltros: " + data.filter.summary()
@@ -141,7 +139,7 @@ public final class BackupController {
             .setPositiveButton("Restaurar", (dialog, which) -> {
                 if (!host.canEdit()) { message("Aguarda que a operação atual termine e tenta novamente."); return; }
                 settings.restore(data); reconcileGrants(); host.changed();
-                message("Backup restaurado. Se alguma pasta estiver sem acesso, abre Backups → Rever acesso às pastas para a voltar a autorizar.");
+                message("Backup restaurado. Se alguma pasta estiver sem acesso, abre Pastas → Rever acesso às pastas para a voltar a autorizar.");
             }).setNegativeButton("Cancelar", null).show();
     }
     private boolean authorized(String root) {

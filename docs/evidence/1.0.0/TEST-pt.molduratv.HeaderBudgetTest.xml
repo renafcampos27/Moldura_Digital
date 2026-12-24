@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="pt.molduratv.HeaderBudgetTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:22:21.288Z" hostname="RENATO" time="0.009">
+<testsuite name="pt.molduratv.HeaderBudgetTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:26:20.381Z" hostname="RENATO" time="0.004">
   <properties/>
-  <testcase name="totalReadBudgetSurvivesSeeksAndRequestsAreSmall" classname="pt.molduratv.HeaderBudgetTest" time="0.004"/>
-  <testcase name="deadlineAndThreadCancellationStopProbing" classname="pt.molduratv.HeaderBudgetTest" time="0.003"/>
-  <testcase name="changedPreparationGenerationCancelsBetweenReads" classname="pt.molduratv.HeaderBudgetTest" time="0.002"/>
+  <testcase name="totalReadBudgetSurvivesSeeksAndRequestsAreSmall" classname="pt.molduratv.HeaderBudgetTest" time="0.002"/>
+  <testcase name="deadlineAndThreadCancellationStopProbing" classname="pt.molduratv.HeaderBudgetTest" time="0.001"/>
+  <testcase name="changedPreparationGenerationCancelsBetweenReads" classname="pt.molduratv.HeaderBudgetTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

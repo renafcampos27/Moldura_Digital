@@ -2,7 +2,7 @@
 
 ## Utilização numa box sem seletor de documentos
 
-1. Abrir **Permissões → Autorizar / gerir**.
+1. Abrir **Pastas → Permissões de ficheiros → Autorizar / gerir**.
 2. No Android 11 ou superior, ativar o acesso a todos os ficheiros para a MolduraTV. No Android 8–10, aceitar leitura/escrita. Voltar à app. Se a autorização tiver sido recusada definitivamente, usar **Definições da app**.
 3. Abrir **Adicionar pasta** e escolher o armazenamento interno, o volume USB/cartão/disco montado ou uma das pastas da MolduraTV.
 4. Entrar nas subpastas e escolher **Usar esta pasta**. A navegação também permite subir, regressar aos armazenamentos, atualizar discos e introduzir um caminho absoluto.

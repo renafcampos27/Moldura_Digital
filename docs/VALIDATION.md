@@ -1,10 +1,14 @@
-# Validação — 1.0.0
+# Validação — 1.1.0
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
 
+## Interface — 1.1.0
+
+142 testes JVM em 26 suites, 12 deles novos. App e testes Android compilados; lint debug/release e R8 aprovados. Ecrãs desenhados na JVM com a atividade real. Testes Android não executados e nada verificado numa box. Detalhes e lista por validar em [INTERFACE.md](INTERFACE.md); evidência em `docs/evidence/1.1.0/`.
+
 ## Versão 1.0.0
 
-Atualização para `versionName '1.0.0'` (`versionCode 18`), consolidando as funcionalidades da versão 0.13.0. 130 testes JVM em 25 suites aprovados sem falhas, erros ou ignorados; app e classes dos testes Android compiladas; lint debug/release (0 erros, 12 avisos existentes) e R8/otimização de recursos release aprovados. Testes Android não executados; evidência em `docs/evidence/1.0.0/`.
+Atualização para `versionName '1.0.0'` (`versionCode 18`), consolidando as funcionalidades da versão 0.13.0. 130 testes JVM em 25 suites aprovados sem falhas, erros ou ignorados; app e classes dos testes Android compiladas; lint debug/release (0 erros, 11 avisos existentes) e R8/otimização de recursos release aprovados. Testes Android não executados; evidência em `docs/evidence/1.0.0/`.
 
 ## Experiência de moldura — 0.13.0
 

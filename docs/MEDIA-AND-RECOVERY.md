@@ -28,7 +28,7 @@ O comportamento depende dos eventos do firmware e do acesso ao armazenamento. UR
 
 ## Motion Photos
 
-Em **Opções da apresentação → Motion Photos**:
+Em **Opções da apresentação → Fotografias → Motion Photos**:
 
 - **Fotografia**: comportamento predefinido, apresenta a imagem estática.
 - **Movimento**: tenta reproduzir o vídeo incorporado reconhecido; se a tentativa individual falhar, tenta a fotografia estática.

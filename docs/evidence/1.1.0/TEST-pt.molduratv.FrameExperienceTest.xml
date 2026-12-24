@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.FrameExperienceTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-24T15:14:51.225Z" hostname="RENATO" time="0.13">
+  <properties/>
+  <testcase name="anExplicitlyChosenHiddenFolderIsStillRead" classname="pt.molduratv.FrameExperienceTest" time="0.015"/>
+  <testcase name="crashSummaryOmitsMessagesAndKeepsTheOwnFrame" classname="pt.molduratv.FrameExperienceTest" time="0.001"/>
+  <testcase name="schemaNineKeepsNewOptionsAndOlderBackupsKeepOldBehaviour" classname="pt.molduratv.FrameExperienceTest" time="0.009"/>
+  <testcase name="savedEntriesFromADisconnectedFolderAreHeldBack" classname="pt.molduratv.FrameExperienceTest" time="0.023"/>
+  <testcase name="onlyAudibleVideosTakeTheAudioFocus" classname="pt.molduratv.FrameExperienceTest" time="0.002"/>
+  <testcase name="overlayNeverAttributesOneDateToBothSides" classname="pt.molduratv.FrameExperienceTest" time="0.016"/>
+  <testcase name="resumeFindsTheOriginalOnEitherSideOrStartsOver" classname="pt.molduratv.FrameExperienceTest" time="0.003"/>
+  <testcase name="aNameWithoutExtensionIsNotMistakenForAFormat" classname="pt.molduratv.FrameExperienceTest" time="0.002"/>
+  <testcase name="scanIgnoresBinThumbnailsAndSystemCompanions" classname="pt.molduratv.FrameExperienceTest" time="0.035"/>
+  <testcase name="lookingForSimilarPairsReadsEachFileOnce" classname="pt.molduratv.FrameExperienceTest" time="0.007"/>
+  <testcase name="scannedReferenceMatchesTheCanonicalFolderReference" classname="pt.molduratv.FrameExperienceTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
