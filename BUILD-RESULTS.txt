@@ -1,4 +1,4 @@
-MolduraTV 1.2.0 — 25/12/2026 — versionCode 20
+MolduraTV 1.3.0 — 25/12/2026 — versionCode 21
 Backups esquema 10, índice privado v3.
 
 ALTERAÇÕES
@@ -20,4 +20,4 @@ LIMITES
 Testes Android não executados; nada foi verificado numa box ou TV.
 Sem ficheiros originais de câmaras.
 Nenhum APK gerado, copiado, assinado ou instalado pelo agente.
-Evidência: docs/evidence/1.2.0/.
+Evidência: docs/evidence/1.3.0/.

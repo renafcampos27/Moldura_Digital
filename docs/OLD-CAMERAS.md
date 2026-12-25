@@ -1,4 +1,4 @@
-# Vídeos de câmaras digitais antigas — 1.2.0
+# Vídeos de câmaras digitais antigas — 1.3.0
 
 ## Imagem e som descodificados pela app
 
