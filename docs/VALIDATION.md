@@ -1,6 +1,10 @@
-# Validação — 1.1.0
+# Validação — 1.2.0
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
+
+## Câmaras antigas — 1.2.0
+
+154 testes JVM em 27 suites, 12 deles novos. App e testes Android compilados; lint debug/release e R8 aprovados. Leitura comparada com o FFmpeg. Testes Android não executados e nada verificado numa box. Detalhes em [OLD-CAMERAS.md](OLD-CAMERAS.md); evidência em `docs/evidence/1.2.0/`.
 
 ## Interface — 1.1.0
 

@@ -162,3 +162,7 @@ Atualização para `versionName '1.0.0'` (`versionCode 18`), mantendo backups no
 ## Interface — 1.1.0
 
 `TvStyle` (cores, foco e texto), `MenuPanel` (todos os menus) e `PresentationBar` (controlos por baixo da imagem). `PhotoSlides` separa a regra das fotografias (`photoLayout`) da dos vídeos (`layoutMode`). Deixa de usar o `PlayerControlView` do Media3. Ver [INTERFACE.md](INTERFACE.md).
+
+## Câmaras antigas — 1.2.0
+
+`AviIndex`, `QuickTimeIndex`, `SampleIndex`, `LegacyAudio`, `Mpeg1Pictures` e `JpegFrames` são Java puro e têm testes JVM. `OldAviExtractor`, `OldQuickTimeExtractor` e `Mpeg1Extractor` ligam-nos ao Media3; `Mpeg1Video`, `Mp2Audio` e `MpegTables` descodificam MPEG-1. `OldVideoRenderer` e `SoftAudioRenderer` ligam os descodificadores ao Media3, e `FrameView` mostra a imagem dentro da área do vídeo. `MediaPlayers.bind` substitui `PlayerView.setPlayer`. Ver [OLD-CAMERAS.md](OLD-CAMERAS.md).

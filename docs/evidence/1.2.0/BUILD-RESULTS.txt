@@ -1,0 +1,23 @@
+MolduraTV 1.2.0 — 25/12/2026 — versionCode 20
+Backups esquema 10, índice privado v3.
+
+ALTERAÇÕES
+Vídeos de câmaras digitais antigas: Motion JPEG em AVI e MOV, som ADPCM,
+µ-law, A-law e PCM de 8 bits, e MPG em MPEG-1 com som MP2.
+Imagem e som descodificados pela app, sem depender da box.
+Vídeos sem imagem reconhecida são saltados e registados no Diagnóstico.
+Formatos e limites: docs/OLD-CAMERAS.md.
+
+VALIDAÇÃO
+AGP 9.5.3, Gradle 9.9.4.
+154 testes JVM em 27 suites: zero falhas, erros ou ignorados.
+App e classes dos testes Android compiladas.
+Lint debug/release: 0 erros; avisos nos relatórios da evidência.
+R8 e redução/otimização de recursos release aprovados.
+Imagem, som e tempos comparados com o FFmpeg em ficheiros gerados.
+
+LIMITES
+Testes Android não executados; nada foi verificado numa box ou TV.
+Sem ficheiros originais de câmaras.
+Nenhum APK gerado, copiado, assinado ou instalado pelo agente.
+Evidência: docs/evidence/1.2.0/.

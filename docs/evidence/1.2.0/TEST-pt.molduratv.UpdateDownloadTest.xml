@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.UpdateDownloadTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T18:48:12.817Z" hostname="RENATO" time="0.029">
+  <properties/>
+  <testcase name="rejectsTruncatedOversizedAndAlteredTransfers" classname="pt.molduratv.UpdateDownloadTest" time="0.005"/>
+  <testcase name="streamsBytesAndVerifiesFullLengthAndSha256" classname="pt.molduratv.UpdateDownloadTest" time="0.015"/>
+  <testcase name="honoursCancellationBeforeAndDuringTransfer" classname="pt.molduratv.UpdateDownloadTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

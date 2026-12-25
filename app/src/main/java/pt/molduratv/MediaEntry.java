@@ -41,11 +41,11 @@ public final class MediaEntry {
             case "avif" -> "image/avif";
             case "dng", "nef", "nrw", "arw", "cr2", "orf", "rw2", "pef", "srw", "raf" -> "image/x-molduratv-raw";
             case "mp4", "m4v", "f4v" -> "video/mp4";
-            case "mov" -> "video/quicktime";
+            case "mov", "qt" -> "video/quicktime";
             case "mkv" -> "video/x-matroska";
             case "webm" -> "video/webm";
             case "ts", "mts", "m2ts" -> "video/mp2t";
-            case "avi" -> "video/x-msvideo";
+            case "avi", "divx" -> "video/x-msvideo";
             case "3gp" -> "video/3gpp";
             case "3g2" -> "video/3gpp2";
             case "mpg", "mpeg", "mpe", "vob", "mod" -> "video/mp2p";

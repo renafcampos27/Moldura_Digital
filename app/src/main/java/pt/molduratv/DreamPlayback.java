@@ -85,9 +85,9 @@ final class DreamPlayback {
         leftSized=rightSized=geometryLocked=false;
         pair=slide.paired() && !slide.first.isPhoto()?new VideoPairPlayback():null;
         int token=generation;
-        left=MediaPlayers.create(context,settings.photoLayout,settings.qualityMode); leftView.setPlayer(left); left.setAudioAttributes(MediaPlayers.audio(),PlaybackContinuity.needsAudioFocus(slide.first,quiet())); left.setHandleAudioBecomingNoisy(true);
+        left=MediaPlayers.create(context,settings.photoLayout,settings.qualityMode); MediaPlayers.bind(leftView,left); left.setAudioAttributes(MediaPlayers.audio(),PlaybackContinuity.needsAudioFocus(slide.first,quiet())); left.setHandleAudioBecomingNoisy(true);
         rightView.setVisibility(slide.paired()?View.VISIBLE:View.GONE);
-        if(slide.paired()) { right=MediaPlayers.create(context,settings.photoLayout,settings.qualityMode); rightView.setPlayer(right); right.setAudioAttributes(MediaPlayers.audio(),false); right.setVolume(0); }
+        if(slide.paired()) { right=MediaPlayers.create(context,settings.photoLayout,settings.qualityMode); MediaPlayers.bind(rightView,right); right.setAudioAttributes(MediaPlayers.audio(),false); right.setVolume(0); }
         listen(left,true,token); left.setMediaItem(MediaPlayers.item(slide.first,settings.seconds),Math.max(0,resume));
         if(right!=null) { listen(right,false,token); right.setMediaItem(MediaPlayers.item(slide.second,settings.seconds)); if(pair!=null) right.setRepeatMode(Player.REPEAT_MODE_ONE); right.prepare(); }
         left.prepare(); layout();
@@ -111,7 +111,7 @@ final class DreamPlayback {
                 if(closed || token!=generation || position>=slides.size()) return;
                 MediaEntry entry=first?slides.get(position).first:slides.get(position).second;
                 if(entry==null || entry.isPhoto()) return;
-                if(MediaPlayers.undecodable(tracks,C.TRACK_TYPE_VIDEO)) {
+                if(MediaPlayers.noPicture(tracks)) {
                     String mime=MediaPlayers.sampleMime(tracks,C.TRACK_TYPE_VIDEO);
                     handler.post(()-> { if(token==generation && !closed) failed(first,null,"Sem descodificador para este vídeo ("+mime+")."); });
                 }
@@ -202,7 +202,7 @@ final class DreamPlayback {
     }
     private void release() {
         generation++; handler.removeCallbacksAndMessages(null); pair=null;
-        leftView.setPlayer(null); rightView.setPlayer(null);
+        MediaPlayers.bind(leftView,null); MediaPlayers.bind(rightView,null);
         if(left!=null) { left.release(); left=null; } if(right!=null) { right.release(); right=null; }
     }
     void close() { closed=true; if(info!=null) info.stop(); release(); }

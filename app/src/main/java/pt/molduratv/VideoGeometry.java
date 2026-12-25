@@ -33,7 +33,7 @@ final class VideoGeometry {
     /** Does not own the supplied descriptor; the duplicate stream has no stale AFD remaining count. */
     static double read(AssetFileDescriptor descriptor,Uri uri,String mime,java.util.function.BooleanSupplier cancelled) {
         HeaderBudget budget=new HeaderBudget(4L*1024*1024,1_000_000_000L,System::nanoTime,cancelled);
-        Extractor[] candidates=new DefaultExtractorsFactory().setDisableArtworkMetadata(true)
+        Extractor[] candidates=MediaPlayers.extractors(new DefaultExtractorsFactory().setDisableArtworkMetadata(true))
             .createExtractors(uri,Collections.singletonMap("Content-Type",Collections.singletonList(mime)));
         try {
             try(FileInputStream stream=new ParcelFileDescriptor.AutoCloseInputStream(ParcelFileDescriptor.dup(descriptor.getFileDescriptor()))) {

@@ -540,7 +540,7 @@ public final class MainActivity extends ComponentActivity {
         // syncPlayback asks for the audio focus only when the current item will really be heard.
         mainHasFocus = false; player.setAudioAttributes(MediaPlayers.audio(), false);
         player.setHandleAudioBecomingNoisy(true);
-        playerView.setPlayer(player); player.setVolume(settings.muted ? 0 : 1);
+        MediaPlayers.bind(playerView,player); player.setVolume(settings.muted ? 0 : 1);
         playIntent = resumePlaying;
         // playIntent keeps the user's choice apart from the temporary pause while a second photo loads.
         player.setRepeatMode(Player.REPEAT_MODE_OFF);
@@ -571,7 +571,7 @@ public final class MainActivity extends ComponentActivity {
             @Override public void onTracksChanged(Tracks tracks) {
                 PhotoSlides.Slide slide=currentSlide();
                 if(player!=source || slide==null || slide.first.isPhoto()) return;
-                if(MediaPlayers.undecodable(tracks,C.TRACK_TYPE_VIDEO)) handler.post(()-> {
+                if(MediaPlayers.noPicture(tracks)) handler.post(()-> {
                     if(player==source && slide==currentSlide()) skipFailed(noDecoder(tracks));
                 });
                 else reportSilentAudio(slide.first,tracks);
@@ -723,7 +723,7 @@ public final class MainActivity extends ComponentActivity {
         handler.removeCallbacks(companionTimeout); companionLoading = false;
         companionHasFocus = false;
         if (companion != null) {
-            companionView.setPlayer(null); companion.release(); companion = null;
+            MediaPlayers.bind(companionView,null); companion.release(); companion = null;
         }
         if (companionView != null) companionView.setVisibility(View.GONE);
     }
@@ -750,7 +750,7 @@ public final class MainActivity extends ComponentActivity {
         companion = newPlayer();
         ExoPlayer source = companion;
         source.setHandleAudioBecomingNoisy(true);
-        companionView.setPlayer(source); companionView.setVisibility(View.VISIBLE);
+        MediaPlayers.bind(companionView,source); companionView.setVisibility(View.VISIBLE);
         source.setVolume(0);
         source.setRepeatMode(videoPair != null && videoPair.phase() == VideoPairPlayback.Phase.LEFT ? Player.REPEAT_MODE_ONE : Player.REPEAT_MODE_OFF);
         MediaItem secondItem = mediaItem(slide.second);
@@ -759,7 +759,7 @@ public final class MainActivity extends ComponentActivity {
         source.addListener(new Player.Listener() {
             @Override public void onTracksChanged(Tracks tracks) {
                 if(source!=companion || slide!=currentSlide() || slide.second.isPhoto()) return;
-                if(MediaPlayers.undecodable(tracks,C.TRACK_TYPE_VIDEO)) handler.post(()-> {
+                if(MediaPlayers.noPicture(tracks)) handler.post(()-> {
                     if(source==companion && slide==currentSlide()) dropCompanion(noDecoder(tracks));
                 });
                 else reportSilentAudio(slide.second,tracks);
@@ -854,8 +854,8 @@ public final class MainActivity extends ComponentActivity {
             player.seekTo(target, 0); syncPlayback(); revealPresentation();
         };
         if (cover != null && oldSlide != null && !hdr(player) && !hdr(companion))
-            cover.prepare(playerView, oldSlide.first.isPhoto(), companion == null ? null : companionView,
-                oldSlide.second == null || oldSlide.second.isPhoto(), change);
+            cover.prepare(playerView, oldSlide.first.isPhoto() || MediaPlayers.showsFrames(playerView), companion == null ? null : companionView,
+                oldSlide.second == null || oldSlide.second.isPhoto() || MediaPlayers.showsFrames(companionView), change);
         else change.run();
     }
 
@@ -1042,7 +1042,7 @@ public final class MainActivity extends ComponentActivity {
         if (cover != null) cover.clear();
         if (player != null) {
             playerView.setKeepContentOnPlayerReset(false);
-            playerView.setPlayer(null); player.release(); player = null;
+            MediaPlayers.bind(playerView,null); player.release(); player = null;
             playerView.setKeepContentOnPlayerReset(true);
         }
         controls = presenting ? controls : null;

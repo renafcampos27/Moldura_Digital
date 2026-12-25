@@ -1,6 +1,6 @@
 # MolduraTV
 
-App de álbum multimédia para Android TV, Google TV e boxes Android. Fotografias e vídeos na mesma apresentação, com navegação pelo comando. Nome provisório. Versão atual: **1.1.0** (`versionCode 19`).
+App de álbum multimédia para Android TV, Google TV e boxes Android. Fotografias e vídeos na mesma apresentação, com navegação pelo comando. Nome provisório. Versão atual: **1.2.0** (`versionCode 20`).
 
 ## Utilização
 
@@ -181,3 +181,7 @@ Consolida as funcionalidades e correções da experiência de moldura na versão
 ## Interface — 1.1.0
 
 Barra de controlos por baixo da imagem, escolha de uma ou duas fotografias por ecrã e menus organizados por categorias. [Funcionamento e limites](docs/INTERFACE.md). Backups atuais: esquema 10.
+
+## Vídeos de câmaras digitais antigas — 1.2.0
+
+Reproduz AVI e MOV em Motion JPEG e MPG em MPEG-1, com o som que essas câmaras gravavam. A imagem e o som são descodificados pela própria app. [Formatos e limites](docs/OLD-CAMERAS.md).
