@@ -1,31 +1,25 @@
-MolduraTV 1.4.0 — 29/12/2026 — versionCode 22
-Backups esquema 11, índice privado v3.
+MolduraTV 1.5.0 — 29/12/2026 — versionCode 23
+Backups esquema 12, índice privado v3.
 
 ALTERAÇÕES
-Música de fundo (opção nova, desligada por omissão): a música de outra
-app pausa nos vídeos com som e volta nas fotografias, na apresentação e
-no protetor de ecrã. Botão Música nos controlos: pausa, seguinte, anterior.
-Pausa visível: em pausa a barra fica aberta; ao regressar de outra app a
-apresentação volta pausada com a barra em Continuar.
-Arranque sem esperar pela coleção toda: 8,1 s para 2,6 s na primeira vez,
-com 3000 fotografias, na JVM do PC.
-Ordem aleatória baralhada em cada volta; datas também por recentes primeiro.
-Enquadramento passa para Opções da apresentação.
-Protetor de ecrã: corrigida a disposição refeita em todos os fotogramas.
-Código morto e repetido retirado; README com o esquema de backup certo.
-Detalhes e limites: docs/BACKGROUND-MUSIC.md e docs/SESSION-START.md.
+Pastas na apresentação: ligar e desligar pastas sem as retirar da coleção.
+Esconder da apresentação, em Informação; voltar a mostrar em Pastas.
+Parar sozinha: termina após 1, 2, 4 ou 8 horas sem usar o comando
+(por omissão, nunca).
+Restaurar backup passa a mostrar a opção Música de fundo.
+Código sem uso retirado.
+Detalhes e limites: docs/SELECTION.md.
 
 VALIDAÇÃO
 AGP 9.5.3, Gradle 9.9.4.
-167 testes JVM em 29 suites: zero falhas, erros ou ignorados.
+174 testes JVM em 30 suites: zero falhas, erros ou ignorados.
 App e classes dos testes Android compiladas.
-Lint debug/release: 0 erros, 11 avisos (os mesmos da 1.3.0).
+Lint debug/release: 0 erros, 11 avisos (os mesmos da 1.4.0).
 R8 e redução/otimização de recursos release aprovados.
 Simulação com a atividade e o leitor reais (Robolectric, fora do projeto):
-22 cenários aprovados, com o comportamento medido antes e depois.
+32 cenários aprovados, 10 deles novos.
 
 LIMITES
 Testes Android não executados; nada foi verificado numa box ou TV.
-O Spotify não foi testado: retomar a música depende dessa app e da box.
 Nenhum APK gerado, copiado, assinado ou instalado pelo agente.
-Evidência: docs/evidence/1.4.0/.
+Evidência: docs/evidence/1.5.0/.

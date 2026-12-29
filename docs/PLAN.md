@@ -163,6 +163,10 @@ Atualização para `versionName '1.0.0'` (`versionCode 18`), mantendo backups no
 
 `TvStyle` (cores, foco e texto), `MenuPanel` (todos os menus) e `PresentationBar` (controlos por baixo da imagem). `PhotoSlides` separa a regra das fotografias (`photoLayout`) da dos vídeos (`layoutMode`). Deixa de usar o `PlayerControlView` do Media3. Ver [INTERFACE.md](INTERFACE.md).
 
+## Seleção e paragem — 1.5.0
+
+`Selection` guarda as pastas desligadas e os conteúdos escondidos, fora dos filtros por formato. Ver [SELECTION.md](SELECTION.md).
+
 ## Arranque e ordem — 1.4.0
 
 `PhotoSlides.Arranger` e `SessionPreparer.Session` preparam a sessão por partes, na ordem final; `MainActivity` e `MolduraDreamService` juntam cada parte à lista já aberta. `CollectionOrder` concentra ordens, textos e a nova volta aleatória. Ver [SESSION-START.md](SESSION-START.md).

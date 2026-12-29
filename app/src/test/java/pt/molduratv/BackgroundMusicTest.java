@@ -53,7 +53,7 @@ public class BackgroundMusicTest {
     @Test public void schemaElevenKeepsTheOptionAndOlderBackupsLeaveItOff() throws Exception {
         SettingsBackup.Data data=new SettingsBackup.Data(Collections.emptyList(),60,0,false,false,true,true,0,0,PlaybackFilter.all(),2,0,true,0,PhotoSlides.PHOTO_AUTOMATIC,true);
         JSONObject saved=new JSONObject(SettingsBackup.encode(data));
-        assertEquals(11,saved.getInt("schemaVersion")); assertTrue(SettingsBackup.decode(saved.toString()).music);
+        assertEquals(12,saved.getInt("schemaVersion")); assertTrue(SettingsBackup.decode(saved.toString()).music);
         JSONObject old=new JSONObject(saved.toString()).put("schemaVersion",10); old.getJSONObject("options").remove("backgroundMusic");
         assertFalse(SettingsBackup.decode(old.toString()).music);
         assertFalse(new SettingsBackup.Data(Collections.emptyList(),60,0,false,false,true).music);
@@ -61,7 +61,7 @@ public class BackgroundMusicTest {
         try { SettingsBackup.decode(missing.toString()); fail("schema 11 requires the option"); } catch(org.json.JSONException | IllegalArgumentException expected) { }
         JSONObject wrong=new JSONObject(saved.toString()); wrong.getJSONObject("options").put("backgroundMusic","yes");
         try { SettingsBackup.decode(wrong.toString()); fail("the option is true or false"); } catch(IllegalArgumentException expected) { }
-        JSONObject future=new JSONObject(saved.toString()).put("schemaVersion",12);
+        JSONObject future=new JSONObject(saved.toString()).put("schemaVersion",13);
         try { SettingsBackup.decode(future.toString()); fail("unknown versions are refused"); } catch(IllegalArgumentException expected) { }
     }
 }

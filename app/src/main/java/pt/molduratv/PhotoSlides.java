@@ -6,9 +6,6 @@ import java.util.function.ToDoubleFunction;
 /** Ordered slides and fit-only geometry. Independent of Android for regression tests. */
 public final class PhotoSlides {
     public static final int AUTOMATIC = 0, INDIVIDUAL = 1, PAIRS = 2;
-    public static String modeName(int mode) {
-        return new String[]{"Automático", "Individual", "Dois lado a lado"}[mode];
-    }
     /** How photographs share the screen; vertical videos keep their own setting. */
     public static final int PHOTO_AUTOMATIC=0,PHOTO_ONE=1,PHOTO_VERTICAL_PAIRS=2,PHOTO_EXCEPT_WIDE=3,PHOTO_ALWAYS_TWO=4;
     static final String[] PHOTO_LABELS={"Automático","Sempre uma","Duas, com 16:9 e 4:3 uma de cada vez","Duas, com 16:9 uma de cada vez","Sempre duas"};

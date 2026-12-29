@@ -88,6 +88,9 @@ public final class MainActivity extends ComponentActivity {
     /** The collection is still being read while its first slides are shown; what depends on its end waits. */
     private boolean preparing, recoverWhenPrepared;
     private volatile boolean waitingForMore;
+    private final Runnable rest = this::restDue;
+    /** The time without using the remote is over; a video still plays to its end. */
+    private boolean resting;
     private final Runnable rescanStorage = () -> { if (!stopped) scan(presenting); };
     private int scanGeneration, savedIndex;
     private long savedPosition;
@@ -156,11 +159,40 @@ public final class MainActivity extends ComponentActivity {
             .section("Coleção")
             .leave("Adicionar pasta", "Armazenamento interno, USB e discos", this::pickFolder)
             .leave("Adicionar pasta de rede ou outra app", "Usa o seletor do Android", this::pickSystemFolder)
+            .row("Pastas na apresentação", this::foldersShown, this::folderChoices)
             .leave("Retirar uma pasta", getResources().getQuantityString(R.plurals.folders, count, count) + " na coleção", this::manageFolders)
+            .row("Conteúdos escondidos", () -> settings.selection.hidden.isEmpty() ? "Nenhum. Escondem-se na apresentação, em Informação" : hiddenCount(), this::hiddenChoices)
             .leave("Atualizar coleção", "Procura ficheiros novos ou removidos", this::refreshCollection)
             .section("Acesso")
             .leave("Permissões de ficheiros", "Acesso ao armazenamento e aos discos", () -> storage.showPermissions())
             .leave("Rever acesso às pastas", "Volta a autorizar ou a localizar uma pasta", () -> backups.reviewAccess()).show();
+    }
+    private String foldersShown() {
+        int off = settings.selection.paused.size(), all = settings.roots.size();
+        return all == 0 ? "Ainda não adicionaste pastas" : off == 0 ? "Passam todas" : "Passam " + (all - off) + " de " + all;
+    }
+    private String hiddenCount() { int count = settings.selection.hidden.size(); return getResources().getQuantityString(R.plurals.hidden, count, count); }
+    /** Last part of a saved folder or of a hidden content, readable from a distance. */
+    private static String shortName(String uri) {
+        String path = Uri.decode(uri).replaceAll("/+$", ""); int end = Math.max(path.lastIndexOf('/'), path.lastIndexOf(':'));
+        return end >= 0 && end < path.length() - 1 ? path.substring(end + 1) : path;
+    }
+    private void folderChoices() {
+        if (settings.roots.isEmpty()) { message("Ainda não adicionaste pastas."); return; }
+        MenuPanel panel = menu.child("Pastas na apresentação", "As desligadas continuam na coleção. Vale também para o protetor de ecrã.");
+        for (String root : settings.roots) panel.row(shortName(root), () -> (settings.selection.paused.contains(root) ? "Não passa · " : "Passa · ") + FolderSource.display(root),
+            () -> { settings.selection = settings.selection.toggleFolder(root); changed(); });
+        panel.show();
+    }
+    private void hiddenChoices() {
+        List<String> all = new ArrayList<>(settings.selection.hidden);
+        if (all.isEmpty()) { message("Não há conteúdos escondidos. Para esconder um, abre Informação durante a apresentação."); return; }
+        Collections.reverse(all); List<String> latest = all.subList(0, Math.min(50, all.size()));
+        MenuPanel panel = menu.child("Conteúdos escondidos", latest.size() < all.size() ? "Os 50 mais recentes. Os ficheiros não foram apagados." : "Os ficheiros não foram apagados.")
+            .leave("Mostrar todos outra vez", null, () -> { settings.selection = settings.selection.showAll(); changed(); });
+        for (String uri : latest) panel.row(shortName(uri), () -> settings.selection.hidden.contains(uri) ? "Escondido" : "Volta a aparecer",
+            () -> { settings.selection = settings.selection.toggleHidden(uri); changed(); });
+        panel.show();
     }
     private void refreshCollection() {
         if (scanning || backupBusy) message("Aguarda que a operação atual termine."); else scan();
@@ -186,6 +218,9 @@ public final class MainActivity extends ComponentActivity {
             getResources().getQuantityString(R.plurals.folders, folders, folders),
             getResources().getQuantityString(R.plurals.photos, photos, photos),
             getResources().getQuantityString(R.plurals.videos, videos, videos), settings.seconds));
+        int off = settings.selection.paused.size();
+        if (off > 0) summary.append(" · " + getResources().getQuantityString(R.plurals.folders_off, off, off));
+        if (!settings.selection.hidden.isEmpty()) summary.append(" · " + hiddenCount());
         playButton.setEnabled(!restartAfterScan && (!scanning || cachedCollection) && !presenting && !backupBusy && !library.isEmpty());
         playButton.setAlpha(playButton.isEnabled() ? 1f : 0.4f);
         addButton.setEnabled(!scanning && !presenting && !backupBusy);
@@ -332,6 +367,9 @@ public final class MainActivity extends ComponentActivity {
         parent.child("Ordem e repetição", null)
             .choice("Ordem da coleção", null, shown(CollectionOrder.LABELS), shown(CollectionOrder.NOTES), this::shownOrder, value -> { settings.order = CollectionOrder.SHOWN[value]; changed(); })
             .toggle("Repetir coleção", () -> settings.loop, "Sim", "Não", () -> { settings.loop = !settings.loop; changed(); })
+            .choice("Parar sozinha", "Termina quando ninguém usa o comando durante este tempo. Depois a TV pode descansar, conforme as suas definições.",
+                SettingsBackup.STOP_HOURS.stream().map(SettingsBackup::stopLabel).toArray(String[]::new), null,
+                () -> SettingsBackup.STOP_HOURS.indexOf(settings.stopHours), value -> { settings.stopHours = SettingsBackup.STOP_HOURS.get(value); changed(); })
             .row("Continuar onde parou", () -> settings.order == CollectionOrder.RANDOM ? "Não se aplica à ordem aleatória" : settings.resume ? "Sim" : "Não, começa sempre do início",
                 () -> { settings.resume = !settings.resume; changed(); }).show();
     }
@@ -355,7 +393,8 @@ public final class MainActivity extends ComponentActivity {
 
     private void startPresentation() {
         if (library.isEmpty() || scanning && !cachedCollection || backupBusy || presenting) return;
-        List<MediaEntry> entries = new ArrayList<>(library);
+        List<MediaEntry> entries = new ArrayList<>(settings.selection.visible(library, settings.roots));
+        if (entries.isEmpty()) { message("As pastas com conteúdos estão desligadas ou os conteúdos estão escondidos. Revê o menu Pastas."); return; }
         int order = settings.order;
         sessionPosition = new SessionPosition(this, settings.resume, order);
         recoveredSlides.clear();
@@ -417,7 +456,9 @@ public final class MainActivity extends ComponentActivity {
     }
     /** More of the collection for a presentation that is already open. */
     private void collectionReady(List<PhotoSlides.Slide> more,boolean last) {
-        preparing = !last; slides.addAll(more);
+        preparing = !last;
+        if (!settings.selection.hidden.isEmpty()) more = SessionRecovery.remove(more, 0, this::hidden, false).slides; // Hidden while it was being read.
+        slides.addAll(more);
         if (player != null) {
             if (!more.isEmpty()) player.addMediaItems(mediaItems(more));
             applyContinuity();
@@ -447,7 +488,7 @@ public final class MainActivity extends ComponentActivity {
     private void previewFilters() {
         if(presenting || backupBusy) return;
         int token=++previewGeneration,volumes=volumeGeneration;
-        SettingsBackup.Data configuration=settings.snapshot(); List<MediaEntry> entries=new ArrayList<>(library);
+        SettingsBackup.Data configuration=settings.snapshot(); List<MediaEntry> entries=new ArrayList<>(settings.selection.visible(library,settings.roots));
         boolean provisional=scanning || bootstrapping;
         filterProgress=new AlertDialog.Builder(this).setTitle("Prévia dos filtros").setMessage("A contar conteúdos e verificar metadados…")
             .setNegativeButton("Cancelar",(d,w)->previewGeneration++).create();
@@ -480,10 +521,10 @@ public final class MainActivity extends ComponentActivity {
         Set<String> existing=new HashSet<>();
         for (PhotoSlides.Slide slide : slides) { existing.add(slide.first.uri); if(slide.paired()) existing.add(slide.second.uri); }
         for (PhotoSlides.Slide slide : recoveredSlides) { existing.add(slide.first.uri); if(slide.paired()) existing.add(slide.second.uri); }
-        List<MediaEntry> added=new ArrayList<>(); for(MediaEntry entry:library) if(!existing.contains(entry.uri)) added.add(entry);
-        if(added.isEmpty()) return;
         // Association needs the complete collection, including companions already in the session.
-        List<MediaEntry> collection=new ArrayList<>(library);
+        List<MediaEntry> collection=new ArrayList<>(settings.selection.visible(library,settings.roots));
+        List<MediaEntry> added=new ArrayList<>(); for(MediaEntry entry:collection) if(!existing.contains(entry.uri)) added.add(entry);
+        if(added.isEmpty()) return;
         int generation=presentationGeneration, volumes=volumeGeneration, order=settings.order, photoLayout=settings.photoLayout, layout=settings.layoutMode, motion=settings.motionMode;
         PlaybackFilter filter=settings.filter;
         int liveMode=settings.liveMode;
@@ -539,7 +580,21 @@ public final class MainActivity extends ComponentActivity {
         playback.setOnClickListener(v -> showControls());
         setContentView(playback); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (!stopped) createPlayer();
-        showPauseOrHide();
+        showPauseOrHide(); scheduleRest();
+    }
+    @Override public void onUserInteraction() { super.onUserInteraction(); if (presenting) scheduleRest(); }
+    private void scheduleRest() {
+        handler.removeCallbacks(rest); resting = false;
+        if (presenting && playback != null && settings.stopHours > 0) handler.postDelayed(rest, settings.stopHours * 3_600_000L);
+    }
+    private void restDue() {
+        if (!presenting) return;
+        PhotoSlides.Slide slide = currentSlide(); resting = true;
+        if (slide == null || slide.first.isPhoto() || !playIntent) restNow();
+    }
+    private void restNow() {
+        if (!presenting || !resting) return;
+        endPresentation(); status.setText(getString(R.string.stopped_by_itself, SettingsBackup.stopLabel(settings.stopHours).toLowerCase(Locale.ROOT)));
     }
     /** A paused presentation never looks like a frozen picture: its controls stay in sight. */
     private void showPauseOrHide() { if (player != null && !playIntent) showControls(); else hidePresentationControls(); }
@@ -613,10 +668,12 @@ public final class MainActivity extends ComponentActivity {
                 if (player != source) return;
                 if(reason==Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT &&
                         (videoPair!=null && videoPair.phase()==VideoPairPlayback.Phase.RIGHT || slides.size()==1 && !slides.get(0).paired())) {
+                    if(resting && videoPair==null) { handler.post(MainActivity.this::restNow); return; }
                     firstFinished=false; syncPlayback(); refreshTimeouts(); return;
                 }
                 mainDeadline.reset();
                 updateCompanion(false); updateCaption();
+                if(resting) handler.post(MainActivity.this::restNow);
             }
             @Override public void onPlaybackStateChanged(int state) {
                 if (player != source) return;
@@ -1052,7 +1109,7 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private void endPresentation() {
-        restartAfterScan=false; finishInfo(false);
+        restartAfterScan=false; finishInfo(false); handler.removeCallbacks(rest); resting = false;
         presenting = preparing = false; presentationGeneration++; releasePlayer(); sound.give();
         if (menu != null) menu.close();
         getWindow().setColorMode(android.content.pm.ActivityInfo.COLOR_MODE_DEFAULT);
@@ -1069,34 +1126,60 @@ public final class MainActivity extends ComponentActivity {
         diagnostics.record(name,mounted ? "Disco ligado" : "Disco indisponível",
             mounted ? "A coleção será atualizada; as pastas guardadas são mantidas." : "Os conteúdos dessa origem podem estar temporariamente indisponíveis.");
         if (!mounted && presenting && player != null && path != null) {
-            SessionRecovery.Result waiting=SessionRecovery.removeVolume(recoveredSlides,0,path,false);
-            recoveredSlides.clear(); recoveredSlides.addAll(waiting.slides);
-            PhotoSlides.Slide current = currentSlide();
-            int oldIndex = player.getCurrentMediaItemIndex();
-            SessionRecovery.Result recovered = SessionRecovery.removeVolume(slides,oldIndex,path,settings.loop);
-            if (!recovered.slides.equals(slides)) {
-                boolean playing = playIntent;
-                long position = player.getCurrentPosition(), peerPosition = companion == null ? 0 : companion.getCurrentPosition();
-                VideoPairPlayback.Phase phase = videoPair == null ? VideoPairPlayback.Phase.LEFT : videoPair.phase();
-                boolean leftEnded=firstFinished, rightEnded=secondFinished;
-                if (recovered.index < 0) {
-                    boolean unfinished = preparing;
-                    endPresentation();
-                    // The rest of the collection was still being read: start again with what the scan finds.
-                    if (unfinished) { restartAfterScan = true; updateSummary(); }
-                    Toast.makeText(this,"O disco ficou indisponível. As pastas guardadas foram mantidas.",Toast.LENGTH_LONG).show();
-                } else {
-                    boolean same = recovered.slides.get(recovered.index) == current;
-                    releasePlayer(); slides=recovered.slides;
-                    savedIndex=recovered.index; savedPosition=same ? position : 0; savedCompanionPosition=same ? peerPosition : 0;
-                    savedFirstFinished=same && leftEnded; savedSecondFinished=same && rightEnded;
-                    savedVideoPhase=same ? phase : VideoPairPlayback.Phase.LEFT; resumePlaying=playing;
-                    createPlayer();
-                    Toast.makeText(this,"Disco indisponível. A continuar com as outras origens.",Toast.LENGTH_SHORT).show();
-                }
-            }
+            SessionRecovery.Result left = removeFromSession(entry -> SessionRecovery.inside(entry.uri,path));
+            if (left != null && left.index < 0) {
+                boolean unfinished = preparing;
+                endPresentation();
+                // The rest of the collection was still being read: start again with what the scan finds.
+                if (unfinished) { restartAfterScan = true; updateSummary(); }
+                Toast.makeText(this,"O disco ficou indisponível. As pastas guardadas foram mantidas.",Toast.LENGTH_LONG).show();
+            } else if (left != null) Toast.makeText(this,"Disco indisponível. A continuar com as outras origens.",Toast.LENGTH_SHORT).show();
         }
         handler.removeCallbacks(rescanStorage); handler.postDelayed(rescanStorage,1000);
+    }
+    /**
+     * Takes contents out of the open session and goes on, keeping the current one in its place when it stays.
+     * Null when nothing changed; a negative index when nothing follows, which is left for the caller to handle.
+     */
+    private SessionRecovery.Result removeFromSession(java.util.function.Predicate<MediaEntry> gone) {
+        List<PhotoSlides.Slide> waiting=SessionRecovery.remove(recoveredSlides,0,gone,false).slides;
+        recoveredSlides.clear(); recoveredSlides.addAll(waiting);
+        PhotoSlides.Slide current = currentSlide();
+        SessionRecovery.Result left = SessionRecovery.remove(slides,player.getCurrentMediaItemIndex(),gone,settings.loop);
+        if (left.slides.equals(slides)) return null;
+        if (left.index < 0) return left;
+        boolean same = left.slides.get(left.index) == current;
+        long position = player.getCurrentPosition(), peerPosition = companion == null ? 0 : companion.getCurrentPosition();
+        VideoPairPlayback.Phase phase = videoPair == null ? VideoPairPlayback.Phase.LEFT : videoPair.phase();
+        boolean leftEnded=firstFinished, rightEnded=secondFinished, playing=playIntent;
+        releasePlayer(); slides=left.slides;
+        savedIndex=left.index; savedPosition=same ? position : 0; savedCompanionPosition=same ? peerPosition : 0;
+        savedFirstFinished=same && leftEnded; savedSecondFinished=same && rightEnded;
+        savedVideoPhase=same ? phase : VideoPairPlayback.Phase.LEFT; resumePlaying=playing;
+        createPlayer(); return left;
+    }
+    private boolean hidden(MediaEntry entry) { return settings.selection.hidden.contains(entry.uri); }
+    private void chooseToHide(PhotoSlides.Slide slide) {
+        if (!slide.paired()) { hide(slide.first.uri); return; }
+        new AlertDialog.Builder(this).setTitle("Esconder da apresentação")
+            .setItems(new String[]{"Esquerda · " + slide.first.name, "Direita · " + slide.second.name, "As duas"}, (dialog, which) -> {
+                if (which == 0) hide(slide.first.uri); else if (which == 1) hide(slide.second.uri); else hide(slide.first.uri, slide.second.uri);
+            }).setNegativeButton("Cancelar", null).show();
+    }
+    /** Never touches the files: the contents stay out of the presentation and of the screensaver until shown again. */
+    private void hide(String... contents) {
+        if (!presenting || player == null) return;
+        Set<String> uris = new LinkedHashSet<>();
+        for (String uri : contents) uris.addAll(LivePhotos.together(library, uri, settings.liveMode));
+        try { settings.selection = settings.selection.hide(uris); }
+        catch (IllegalArgumentException full) { message("Já há " + Selection.MAX_HIDDEN + " conteúdos escondidos. Volta a mostrar alguns em Pastas → Conteúdos escondidos."); return; }
+        settings.save();
+        SessionRecovery.Result left = removeFromSession(this::hidden);
+        if (left != null && left.index < 0) {
+            if (!preparing) { endPresentation(); message("Escondido. A apresentação terminou. Para voltar a mostrar: Pastas → Conteúdos escondidos."); return; }
+            boolean playing = playIntent; releasePlayer(); slides = left.slides; continueAt(slides.size(), playing);
+        }
+        Toast.makeText(this, "Escondido. Para voltar a mostrar: Pastas → Conteúdos escondidos.", Toast.LENGTH_LONG).show();
     }
     private void rebuildIndex() {
         if (presenting || backupBusy) return;
@@ -1153,8 +1236,11 @@ public final class MainActivity extends ComponentActivity {
             handler.post(()-> {
                 if(isDestroyed() || token!=infoGeneration) return;
                 if(stopped || !presenting || session!=presentationGeneration || currentSlide()!=slide) { finishInfo(false); return; }
-                infoDialog=new AlertDialog.Builder(this).setTitle("Informação do conteúdo").setMessage("Apresentação pausada enquanto consultas os detalhes.\n\n"+result).setPositiveButton("Fechar",null).create();
+                infoDialog=new AlertDialog.Builder(this).setTitle("Informação do conteúdo").setMessage("Apresentação pausada enquanto consultas os detalhes.\n\n"+result).setPositiveButton("Fechar",null)
+                    .setNeutralButton("Esconder da apresentação",(d,w)->{ finishInfo(true); chooseToHide(slide); }).create();
                 infoDialog.setOnDismissListener(d->finishInfo(true)); infoDialog.show();
+                // An absent-minded OK closes, never hides. The button only takes the focus once laid out.
+                Button close=infoDialog.getButton(DialogInterface.BUTTON_POSITIVE); close.setFocusedByDefault(true); close.post(close::requestFocus);
             });
             } catch(RuntimeException failure) {
                 handler.post(()-> { if(!isDestroyed() && token==infoGeneration) { finishInfo(true); if(!stopped) message("Não foi possível ler a informação deste conteúdo."); } });
@@ -1209,6 +1295,7 @@ public final class MainActivity extends ComponentActivity {
     }
     private void next() {
         finishInfo(true);
+        if (resting) { restNow(); return; }
         int index = player.getCurrentMediaItemIndex() + 1;
         if (!recoveredSlides.isEmpty()) {
             transitionBusy=true; syncPlayback();
@@ -1231,13 +1318,13 @@ public final class MainActivity extends ComponentActivity {
         super.onStart(); stopped = false;
         storageWatcher.start();
         if (startedOnce && !bootstrapping) scan(presenting);
-        startedOnce=true;
+        startedOnce=true; scheduleRest();
         if (presenting && player == null && playback != null) {
             if (!slides.isEmpty()) { createPlayer(); showPauseOrHide(); } else continueAt(0, false);
         }
     }
     @Override protected void onStop() {
-        stopped = true;
+        stopped = true; handler.removeCallbacks(rest);
         previewGeneration++; if(filterProgress!=null) { filterProgress.dismiss(); filterProgress=null; }
         finishInfo(false);
         storageWatcher.stop(); handler.removeCallbacks(rescanStorage);

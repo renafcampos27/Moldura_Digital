@@ -15,4 +15,7 @@
     <plurals name="folders"><item quantity="one">%d pasta</item><item quantity="other">%d pastas</item></plurals>
     <plurals name="photos"><item quantity="one">%d fotografia</item><item quantity="other">%d fotografias</item></plurals>
     <plurals name="videos"><item quantity="one">%d vídeo</item><item quantity="other">%d vídeos</item></plurals>
+    <plurals name="folders_off"><item quantity="one">%d pasta desligada</item><item quantity="other">%d pastas desligadas</item></plurals>
+    <plurals name="hidden"><item quantity="one">%d escondido</item><item quantity="other">%d escondidos</item></plurals>
+    <string name="stopped_by_itself">A apresentação parou %1$s sem utilização.</string>
 </resources>

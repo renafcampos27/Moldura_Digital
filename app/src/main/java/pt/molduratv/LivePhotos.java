@@ -47,6 +47,15 @@ public final class LivePhotos {
         }
         return result;
     }
+    /** Every original shown together with this one, itself included. */
+    static List<String> together(List<MediaEntry> collection,String uri,int mode) {
+        List<String> result=new ArrayList<>(); result.add(uri);
+        if(mode!=SEPARATE) for(List<MediaEntry> group:groups(collection,BOTH)) {
+            boolean here=false; for(MediaEntry entry:group) here|=entry.uri.equals(uri);
+            if(here) for(MediaEntry entry:group) if(!result.contains(entry.uri)) result.add(entry.uri);
+        }
+        return result;
+    }
     private static String key(MediaEntry entry) {
         try {
             URI uri=URI.create(entry.uri); String path=uri.getPath(); int dot=entry.name.lastIndexOf('.');

@@ -134,6 +134,9 @@ public final class BackupController {
                 + "\nFiltros: " + data.filter.summary()
                 + "\nContinuar onde parou: " + (data.resume ? "Sim" : "Não")
                 + "\nInformação no ecrã: " + OverlayText.LABELS[data.screenInfo]
+                + "\nMúsica de fundo: " + (data.music ? "Ligada" : "Desligada")
+                + "\nParar sozinha: " + SettingsBackup.stopLabel(data.stopHours)
+                + "\nPastas desligadas: " + data.selection.paused.size() + " · Conteúdos escondidos: " + data.selection.hidden.size()
                 + "\nSom: " + (data.muted ? "Desligado" : "Ligado") + "\nRepetir: " + (data.loop ? "Sim" : "Não")
                 + "\n\nA seleção de pastas e as opções atuais serão substituídas. Poderá ser necessário voltar a autorizar as pastas.")
             .setPositiveButton("Restaurar", (dialog, which) -> {
@@ -184,6 +187,7 @@ public final class BackupController {
             int index = settings.roots.indexOf(original);
             if (!settings.roots.contains(uri.toString())) settings.roots.set(index, uri.toString());
             else if (!original.equals(uri.toString())) settings.roots.remove(index);
+            settings.selection = settings.selection.moved(original, uri.toString());
             settings.save(); reconcileGrants(); host.changed();
         } catch (RuntimeException error) { message("Não foi possível autorizar a pasta. A seleção anterior foi preservada."); }
     }

@@ -8,17 +8,6 @@ import java.util.*;
 /** Local filesystem operations kept outside Android UI for testing and background use. */
 public final class LocalFolders {
     private LocalFolders() {}
-    public static List<File> children(File directory, boolean jsonFiles) throws IOException {
-        File[] files = directory.listFiles();
-        if (files == null) throw new IOException("Não foi possível ler esta pasta. Verifica as permissões e a ligação do disco.");
-        List<File> result = new ArrayList<>();
-        for (File file : files) {
-            if (Files.isSymbolicLink(file.toPath())) continue;
-            if (file.isDirectory() || (jsonFiles && file.isFile() && file.getName().toLowerCase(Locale.ROOT).endsWith(".json"))) result.add(file);
-        }
-        result.sort(Comparator.comparing((File f) -> !f.isDirectory()).thenComparing(File::getName, String.CASE_INSENSITIVE_ORDER));
-        return result;
-    }
     public static void scan(File root, Set<String> visited, List<MediaEntry> entries, List<String> warnings) throws IOException {
         Path canonical = root.getCanonicalFile().toPath();
         if (!Files.isDirectory(canonical)) throw new IOException("A pasta deixou de estar disponível: " + root.getPath());

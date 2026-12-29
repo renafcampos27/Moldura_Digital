@@ -15,8 +15,8 @@ public class LocalFoldersTest {
         assertTrue(alpha.mkdir()); assertTrue(zebra.mkdir());
         File backup = new File(root, "backup.JSON"); assertTrue(backup.createNewFile());
         assertTrue(new File(root, "photo.jpg").createNewFile());
-        assertEquals(Arrays.asList(alpha, zebra), LocalFolders.children(root, false));
-        assertEquals(Arrays.asList(alpha, zebra, backup), LocalFolders.children(root, true));
+        assertEquals(Arrays.asList(alpha, zebra), CancellableFolders.children(root, false, () -> false));
+        assertEquals(Arrays.asList(alpha, zebra, backup), CancellableFolders.children(root, true, () -> false));
     }
     @Test public void scansSubfoldersAndAvoidsDuplicateOverlappingRoots() throws Exception {
         File root = temporary.newFolder("collection"), nested = new File(root, "nested"); assertTrue(nested.mkdir());
@@ -42,7 +42,7 @@ public class LocalFoldersTest {
     }
     @Test public void missingFolderProducesAnErrorAndDoesNotInventEntries() throws Exception {
         File missing = new File(temporary.getRoot(), "unplugged-usb");
-        try { LocalFolders.children(missing, false); fail(); } catch (IOException expected) { }
+        try { CancellableFolders.children(missing, false, () -> false); fail(); } catch (IOException expected) { }
         List<MediaEntry> entries = new ArrayList<>();
         try { LocalFolders.scan(missing, new HashSet<>(), entries, new ArrayList<>()); fail(); }
         catch (IOException expected) { }

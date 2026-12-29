@@ -1,6 +1,6 @@
 # MolduraTV
 
-App de álbum multimédia para Android TV, Google TV e boxes Android. Fotografias e vídeos na mesma apresentação, com navegação pelo comando. Nome provisório. Versão atual: **1.4.0** (`versionCode 22`).
+App de álbum multimédia para Android TV, Google TV e boxes Android. Fotografias e vídeos na mesma apresentação, com navegação pelo comando. Nome provisório. Versão atual: **1.5.0** (`versionCode 23`).
 
 ## Utilização
 
@@ -188,6 +188,10 @@ Reproduz AVI e MOV em Motion JPEG e MPG em MPEG-1, com o som que essas câmaras 
 
 ## Música de fundo e pausa visível — 1.4.0
 
-Com **Música de fundo** ligada, a música de outra app (por exemplo o Spotify) pausa nos vídeos com som e volta nas fotografias, e os controlos ganham o botão Música. Uma apresentação em pausa mantém a barra à vista. [Funcionamento e limites](docs/BACKGROUND-MUSIC.md). Backups atuais: esquema 11.
+Com **Música de fundo** ligada, a música de outra app (por exemplo o Spotify) pausa nos vídeos com som e volta nas fotografias, e os controlos ganham o botão Música. Uma apresentação em pausa mantém a barra à vista. [Funcionamento e limites](docs/BACKGROUND-MUSIC.md). Backups desta versão: esquema 11.
 
 A apresentação começa sem esperar pela coleção toda, a ordem aleatória muda em cada volta e as datas podem começar pelas mais recentes. [Medições e limites](docs/SESSION-START.md).
+
+## Escolher o que passa e quando parar — 1.5.0
+
+Ligar e desligar pastas sem as retirar da coleção, esconder um conteúdo a partir de **Informação** e terminar a apresentação após algumas horas sem usar o comando. [Regras e limites](docs/SELECTION.md). Backups atuais: esquema 12.

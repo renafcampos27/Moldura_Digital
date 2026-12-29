@@ -9,12 +9,12 @@ Ecrã inicial
 ├── Opções da apresentação
 │   ├── Fotografias: tempo, fotografias por ecrã, qualidade, Motion Photos, Live Photos
 │   ├── Vídeos: som, vídeos verticais, 4K/HDR/Dolby Vision
-│   ├── Ordem e repetição: ordem, repetir, continuar onde parou
+│   ├── Ordem e repetição: ordem, repetir, parar sozinha, continuar onde parou
 │   ├── Filtros de reprodução: fotografias, vídeos, prévia, seleção atual, repor
 │   ├── Enquadramento (aqui desde a 1.4.0; antes em Vídeos)
 │   ├── Informação no ecrã
 │   └── Música de fundo (1.4.0)
-├── Pastas: adicionar, adicionar da rede, retirar, atualizar, permissões, rever acesso
+├── Pastas: adicionar, adicionar da rede, pastas na apresentação, retirar, conteúdos escondidos, atualizar, permissões, rever acesso
 ├── Protetor de ecrã
 └── Backups e manutenção: guardar, restaurar, rede, atualizações, diagnóstico
 ```

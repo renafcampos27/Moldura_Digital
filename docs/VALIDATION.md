@@ -1,6 +1,10 @@
-# Validação — 1.4.0
+# Validação — 1.5.0
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
+
+## Seleção e paragem — 1.5.0
+
+174 testes JVM em 30 suites, 7 deles novos. App e testes Android compilados; lint debug/release e R8 aprovados. 32 cenários simulados, 10 deles novos. Testes Android não executados e nada verificado numa box. Lista por validar em [SELECTION.md](SELECTION.md).
 
 ## Arranque, ordem e protetor — 1.4.0
 

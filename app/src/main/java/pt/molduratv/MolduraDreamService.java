@@ -44,7 +44,7 @@ public final class MolduraDreamService extends DreamService {
         double ratio=(double)getResources().getDisplayMetrics().widthPixels/Math.max(1,getResources().getDisplayMetrics().heightPixels);
         // Start from the last known collection; the fresh scan only adds what is new.
         run(token,()-> {
-            List<MediaEntry> known=saved?LocalFolders.reachable(CollectionIndex.get(this).load(configuration.roots),configuration.roots):Collections.emptyList();
+            List<MediaEntry> known=saved?configuration.selection.visible(LocalFolders.reachable(CollectionIndex.get(this).load(configuration.roots),configuration.roots),configuration.roots):Collections.emptyList();
             if(known.isEmpty()) verify(configuration,ratio,reader,token);
             else prepareStep(session(known,configuration,ratio,reader,token),token,()->verify(configuration,ratio,reader,token));
         });
@@ -53,7 +53,7 @@ public final class MolduraDreamService extends DreamService {
         LibraryScanner.Result result=LibraryScanner.scan(getContentResolver(),configuration.roots);
         if(token!=generation || Thread.currentThread().isInterrupted()) return;
         if(result.warnings.isEmpty()) CollectionIndex.get(this).save(configuration.roots,CollectionOrder.arrange(result.entries,0,new Random()));
-        prepareStep(session(result.entries,configuration,ratio,reader,token),token,null);
+        prepareStep(session(configuration.selection.visible(result.entries,configuration.roots),configuration,ratio,reader,token),token,null);
     }
     private SessionPreparer.Session session(List<MediaEntry> entries,SettingsBackup.Data configuration,double ratio,PhotoMetadata reader,int token) {
         return new SessionPreparer.Session(this,entries,configuration.order,configuration.photoLayout,configuration.layoutMode,configuration.motionMode,configuration.liveMode,configuration.filter,ratio,reader,
