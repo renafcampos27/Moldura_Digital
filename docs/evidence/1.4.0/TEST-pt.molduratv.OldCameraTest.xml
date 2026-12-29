@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.OldCameraTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-29T03:57:34.353Z" hostname="RENATO" time="3.664">
+  <properties/>
+  <testcase name="emptyAviEntryRepeatsThePreviousPicture" classname="pt.molduratv.OldCameraTest" time="0.004"/>
+  <testcase name="filesThatAlreadyPlayedStayWithMedia3" classname="pt.molduratv.OldCameraTest" time="0.008"/>
+  <testcase name="mpeg1IsSplitWithoutLossWhateverThePacketSize" classname="pt.molduratv.OldCameraTest" time="0.009"/>
+  <testcase name="layerTwoSoundMatchesTheReferenceWhateverTheSlices" classname="pt.molduratv.OldCameraTest" time="0.079"/>
+  <testcase name="quickTimePictureAndSoundMatchTheReference" classname="pt.molduratv.OldCameraTest" time="0.014"/>
+  <testcase name="mpeg1PicturesMatchTheReferenceInDisplayOrder" classname="pt.molduratv.OldCameraTest" time="0.018"/>
+  <testcase name="damagedHeadersAreRefusedWithoutFailing" classname="pt.molduratv.OldCameraTest" time="0.835"/>
+  <testcase name="seekingStartsAtAPictureWithItsSound" classname="pt.molduratv.OldCameraTest" time="0.003"/>
+  <testcase name="missingHuffmanTablesAreRestoredOnce" classname="pt.molduratv.OldCameraTest" time="0.004"/>
+  <testcase name="damagedPicturesAndSoundNeverFailOrHang" classname="pt.molduratv.OldCameraTest" time="2.675"/>
+  <testcase name="aviPictureAndSoundMatchTheReference" classname="pt.molduratv.OldCameraTest" time="0.011"/>
+  <testcase name="oldSoundOfAModernPictureIsFoundOnItsOwn" classname="pt.molduratv.OldCameraTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

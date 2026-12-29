@@ -9,11 +9,12 @@ import java.util.Locale;
 @android.annotation.SuppressLint("ViewConstructor") // Created only in code, never from XML.
 final class PresentationBar extends LinearLayout {
     static final int HEIGHT=92;
-    interface Actions { void previous(); void playPause(); void next(); void seek(long delta); void info(); }
+    interface Actions { void previous(); void playPause(); void next(); void seek(long delta); void info(); void music(); }
     final TextView title,detail;
     private final Button play,back,forward;
     private final ProgressBar progress;
-    PresentationBar(Context context,Actions actions) {
+    /** music adds the button that commands the app playing in the background. */
+    PresentationBar(Context context,Actions actions,boolean music) {
         super(context); setOrientation(VERTICAL); setBackgroundColor(TvStyle.BG); setVisibility(GONE);
         progress=new ProgressBar(context,null,android.R.attr.progressBarStyleHorizontal); progress.setMax(1000); progress.setFocusable(false);
         progress.setProgressTintList(TvStyle.accent()); progress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(TvStyle.MUTED));
@@ -27,6 +28,7 @@ final class PresentationBar extends LinearLayout {
         play=button("Continuar",actions::playPause); play.setMinWidth(dp(124)); row.addView(play);
         forward=button("+10 s",()->actions.seek(10000)); forward.setContentDescription("Avançar 10 segundos"); row.addView(forward);
         row.addView(button("Seguinte",actions::next)); row.addView(button("Informação",actions::info));
+        if(music) row.addView(button("Música",actions::music));
         addView(row,new LayoutParams(-1,0,1));
     }
     private int dp(int value) { return TvStyle.dp(getContext(),value); }

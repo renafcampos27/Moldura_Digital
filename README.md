@@ -1,6 +1,6 @@
 # MolduraTV
 
-App de álbum multimédia para Android TV, Google TV e boxes Android. Fotografias e vídeos na mesma apresentação, com navegação pelo comando. Nome provisório. Versão atual: **1.3.0** (`versionCode 21`).
+App de álbum multimédia para Android TV, Google TV e boxes Android. Fotografias e vídeos na mesma apresentação, com navegação pelo comando. Nome provisório. Versão atual: **1.4.0** (`versionCode 22`).
 
 ## Utilização
 
@@ -49,7 +49,7 @@ Elementos sem par ou sem dimensões conhecidas aparecem individualmente; vídeos
 
 Se uma das fotografias de um par falhar, a outra continua sozinha. Se falhar a reprodução de dois vídeos em simultâneo, a sessão passa a tentar os dois individualmente, preservando a sua ordem. A capacidade de reproduzir dois vídeos ao mesmo tempo, sobretudo 4K/HDR, precisa de confirmação na box. Os originais não são alterados nem convertidos numa montagem. Os testes Android preparados foram apenas compilados; não foram executados nesta versão.
 
-**Comando:** os controlos começam ocultos. OK ou cima/baixo abre uma barra no fundo do ecrã; a imagem encolhe para caber por cima e nunca fica tapada. A barra tem Anterior, Pausa/Continuar, Seguinte e Informação e, quando há um só vídeo no ecrã, −10 s, +10 s e o tempo. Mantém-se aberta ao mudar de elemento e fecha após 5 segundos sem utilização. Com a barra fechada, esquerda/direita muda de elemento sem mostrar nada; Reproduzir/Pausa controla a reprodução. Voltar fecha os controlos visíveis; com estes ocultos, regressa à coleção. Os botões físicos de volume controlam o volume do Android/TV. O ecrã mantém-se ligado durante a apresentação. Ao sair para outra app, o leitor liberta os recursos; ao regressar, a sequência fica pausada na posição anterior. Após o processo ser encerrado pelo sistema, a app reabre na coleção.
+**Comando:** os controlos começam ocultos. OK ou cima/baixo abre uma barra no fundo do ecrã; a imagem encolhe para caber por cima e nunca fica tapada. A barra tem Anterior, Pausa/Continuar, Seguinte e Informação e, quando há um só vídeo no ecrã, −10 s, +10 s e o tempo. Mantém-se aberta ao mudar de elemento e fecha após 5 segundos sem utilização; em pausa fica aberta. Com a barra fechada, esquerda/direita muda de elemento sem mostrar nada; Reproduzir/Pausa controla a reprodução. Voltar fecha os controlos visíveis; com estes ocultos, regressa à coleção. Os botões físicos de volume controlam o volume do Android/TV. O ecrã mantém-se ligado durante a apresentação. Ao sair para outra app, o leitor liberta os recursos; ao regressar, a sequência fica pausada na posição anterior, com a barra aberta em Continuar. Após o processo ser encerrado pelo sistema, a app reabre na coleção.
 
 ## Origens e limites atuais
 
@@ -59,7 +59,7 @@ Se uma das fotografias de um par falhar, a outra continua sozinha. Se falhar a r
 - Rede/NAS: **Pastas → Adicionar pasta de rede ou outra app**, quando existir um seletor/fornecedor compatível. Instalar um gestor de ficheiros não garante esse suporte. **Esta versão não tem cliente SMB/WebDAV próprio**, nem descoberta de NAS. Uma pasta de rede montada como diretório e acessível pelo Android também pode ser indicada por caminho.
 - Várias pastas são agregadas. Entradas com o mesmo URI são deduplicadas; fornecedores diferentes podem atribuir URIs diferentes ao mesmo ficheiro físico.
 - A coleção é verificada ao abrir/regressar à app e após eventos de montagem/remoção de volumes; também pode ser atualizada em **Pastas → Atualizar coleção**. Pastas sem acesso produzem um aviso e não impedem a leitura das restantes.
-- A ordem pode usar nome, modificação, aleatória ou **data de captura**. Captura usa metadados EXIF/vídeo e recorre à modificação quando não há data válida. A ordem aleatória é gerada ao iniciar e repete essa sequência.
+- A ordem pode usar nome, modificação, aleatória ou **data de captura**; as datas podem começar pelas mais antigas ou pelas mais recentes. Captura usa metadados EXIF/vídeo e recorre à modificação quando não há data válida. A ordem aleatória é baralhada outra vez em cada repetição.
 - Ficheiros que falham são retirados da sessão. Após 30 segundos em buffering ativo, tenta-se o seguinte. Se todos falharem, a app regressa à coleção.
 - JPEG, HEIC/HEIF, PNG, WebP, BMP, AVIF e os contentores de vídeo comuns são candidatos à reprodução. A extensão reconhecida não garante descodificação.
 - 4K/1080p/720p/480p, codecs, áudio e HDR dependem do dispositivo, versão Android, ficheiro e ecrã. Não existe conversão/transcodificação nesta versão. HEIC e HDR precisam de validação real; AVIF exige suporte do sistema.
@@ -74,7 +74,7 @@ Se uma das fotografias de um par falhar, a outra continua sozinha. Se falhar a r
 - **Ordem pela captura:** Opções da apresentação → Ordem e repetição → Ordem da coleção → Data de captura; usa EXIF/vídeo, com alternativa pela modificação. Metadados sem fuso usam a hora local da box.
 - **Protetor de ecrã Android TV:** serviço nativo incluído e habilitado por predefinição. No ecrã inicial, abrir Protetor de ecrã Android TV → Abrir definições e selecionar MolduraTV. A app não pode substituir silenciosamente a escolha do sistema. Usa as pastas/opções da app, apresenta os conteúdos inteiros e termina ao usar o comando. Disponibilidade e início automático dependem do firmware.
 
-Instruções e limites em [Live Photos, RAW e protetor de ecrã](docs/LIVE-RAW-DREAM.md). Backups atuais no esquema 7; testes de equipamento continuam pendentes.
+Instruções e limites em [Live Photos, RAW e protetor de ecrã](docs/LIVE-RAW-DREAM.md). Testes de equipamento continuam pendentes.
 
 ## Filtros de reprodução — 0.10.0
 
@@ -103,7 +103,7 @@ No ecrã inicial, abrir **Backups e manutenção**:
 
 O backup contém as referências das pastas; as autorizações de acesso são geridas pelo Android e não são transferidas no ficheiro. Depois de reinstalar a app, mudar de box ou mudar uma pasta, pode ser necessário autorizá-la novamente. Uma pasta marcada como **Autorizada** tem uma autorização guardada, mas o disco/rede ainda precisa de estar disponível. Cancelar a autorização preserva a seleção anterior.
 
-O ficheiro JSON pode ser guardado numa pasta gravável escolhida no navegador, incluindo pen, disco ou armazenamento interno. Para o conservar após desinstalar a app, escolher uma localização fora das pastas próprias da MolduraTV. O esquema 7 guarda também a opção Live Photos, filtros e Motion Photos. Importa os esquemas 1 a 6; os anteriores ao 6 usam filtros livres e os anteriores ao 7 mantêm Live Photos independentes, usando Fotografia para Motion Photos quando essa opção não existe: uma opção inteligente anteriormente desligada passa a Individual; quando ligada, passa a Automático. Admite até 512 pastas e limita a leitura a 1 MiB. O acesso de escrita depende também de o disco estar montado para escrita.
+O ficheiro JSON pode ser guardado numa pasta gravável escolhida no navegador, incluindo pen, disco ou armazenamento interno. Para o conservar após desinstalar a app, escolher uma localização fora das pastas próprias da MolduraTV. Desde o esquema 7, guarda também a opção Live Photos, filtros e Motion Photos. Importa os esquemas 1 a 6; os anteriores ao 6 usam filtros livres e os anteriores ao 7 mantêm Live Photos independentes, usando Fotografia para Motion Photos quando essa opção não existe: uma opção inteligente anteriormente desligada passa a Individual; quando ligada, passa a Automático. Admite até 512 pastas e limita a leitura a 1 MiB. O acesso de escrita depende também de o disco estar montado para escrita.
 
 ## Organização
 
@@ -152,7 +152,7 @@ Consultar [plano e arquitetura](docs/PLAN.md) e [validação](docs/VALIDATION.md
 
 ## Atualização 0.12.1
 
-Prévia dos filtros, qualidade das fotografias e correções de reprodução, armazenamento e metadados: [instruções e limites](docs/STABILITY-AND-QUALITY.md). Backups atuais: esquema 8; índice privado: versão 3.
+Prévia dos filtros, qualidade das fotografias e correções de reprodução, armazenamento e metadados: [instruções e limites](docs/STABILITY-AND-QUALITY.md). Backups desta versão: esquema 8; índice privado: versão 3.
 
 
 ## Correção 0.12.1 — centragem dos pares
@@ -171,7 +171,7 @@ Repetição nativa da prévia esquerda e avanço nativo nas coleções inteirame
 - **Opções da apresentação → Informação no ecrã**: relógio, data de captura ou ambos. Desligada por predefinição.
 - A pesquisa ignora o lixo do Android, miniaturas e pastas de sistema. As fotografias deixam de interromper a música de outras apps.
 
-[Funcionamento, correções e limites](docs/FRAME-EXPERIENCE.md). Backups atuais: esquema 9.
+[Funcionamento, correções e limites](docs/FRAME-EXPERIENCE.md). Backups desta versão: esquema 9.
 
 
 ## Versão 1.0.0
@@ -180,8 +180,14 @@ Consolida as funcionalidades e correções da experiência de moldura na versão
 
 ## Interface — 1.1.0
 
-Barra de controlos por baixo da imagem, escolha de uma ou duas fotografias por ecrã e menus organizados por categorias. [Funcionamento e limites](docs/INTERFACE.md). Backups atuais: esquema 10.
+Barra de controlos por baixo da imagem, escolha de uma ou duas fotografias por ecrã e menus organizados por categorias. [Funcionamento e limites](docs/INTERFACE.md).
 
 ## Vídeos de câmaras digitais antigas — 1.3.0
 
 Reproduz AVI e MOV em Motion JPEG e MPG em MPEG-1, com o som que essas câmaras gravavam. A imagem e o som são descodificados pela própria app. [Formatos e limites](docs/OLD-CAMERAS.md).
+
+## Música de fundo e pausa visível — 1.4.0
+
+Com **Música de fundo** ligada, a música de outra app (por exemplo o Spotify) pausa nos vídeos com som e volta nas fotografias, e os controlos ganham o botão Música. Uma apresentação em pausa mantém a barra à vista. [Funcionamento e limites](docs/BACKGROUND-MUSIC.md). Backups atuais: esquema 11.
+
+A apresentação começa sem esperar pela coleção toda, a ordem aleatória muda em cada volta e as datas podem começar pelas mais recentes. [Medições e limites](docs/SESSION-START.md).

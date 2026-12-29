@@ -163,6 +163,14 @@ Atualização para `versionName '1.0.0'` (`versionCode 18`), mantendo backups no
 
 `TvStyle` (cores, foco e texto), `MenuPanel` (todos os menus) e `PresentationBar` (controlos por baixo da imagem). `PhotoSlides` separa a regra das fotografias (`photoLayout`) da dos vídeos (`layoutMode`). Deixa de usar o `PlayerControlView` do Media3. Ver [INTERFACE.md](INTERFACE.md).
 
+## Arranque e ordem — 1.4.0
+
+`PhotoSlides.Arranger` e `SessionPreparer.Session` preparam a sessão por partes, na ordem final; `MainActivity` e `MolduraDreamService` juntam cada parte à lista já aberta. `CollectionOrder` concentra ordens, textos e a nova volta aleatória. Ver [SESSION-START.md](SESSION-START.md).
+
+## Música de fundo — 1.4.0
+
+`SoundTurn` pede o foco de áudio temporário só enquanto um vídeo se ouve; com a opção ligada, os leitores Media3 deixam de gerir o foco. A máquina de estados é Java puro, com a ligação ao `AudioManager` à parte. Uma apresentação em pausa mantém `PresentationBar` aberta. Ver [BACKGROUND-MUSIC.md](BACKGROUND-MUSIC.md).
+
 ## Câmaras antigas — 1.3.0
 
 `AviIndex`, `QuickTimeIndex`, `SampleIndex`, `LegacyAudio`, `Mpeg1Pictures` e `JpegFrames` são Java puro e têm testes JVM. `OldAviExtractor`, `OldQuickTimeExtractor` e `Mpeg1Extractor` ligam-nos ao Media3; `Mpeg1Video`, `Mp2Audio` e `MpegTables` descodificam MPEG-1. `OldVideoRenderer` e `SoftAudioRenderer` ligam os descodificadores ao Media3, e `FrameView` mostra a imagem dentro da área do vídeo. `MediaPlayers.bind` substitui `PlayerView.setPlayer`. Ver [OLD-CAMERAS.md](OLD-CAMERAS.md).

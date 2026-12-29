@@ -1,6 +1,14 @@
-# Validação — 1.3.0
+# Validação — 1.4.0
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
+
+## Arranque, ordem e protetor — 1.4.0
+
+167 testes JVM em 29 suites, 6 deles novos. 15 cenários simulados novos e os 7 da música repetidos, todos aprovados. Nada verificado numa box. Medições e lista por validar em [SESSION-START.md](SESSION-START.md).
+
+## Música de fundo e pausa visível — 1.4.0
+
+161 testes JVM em 28 suites, 7 deles novos. App e testes Android compilados; lint debug/release e R8 aprovados. Sete cenários simulados com a atividade e o leitor reais, medidos antes e depois. Testes Android não executados e nada verificado numa box; o Spotify não foi testado. Detalhes e lista por validar em [BACKGROUND-MUSIC.md](BACKGROUND-MUSIC.md); evidência em `docs/evidence/1.4.0/`.
 
 ## Câmaras antigas — 1.3.0
 

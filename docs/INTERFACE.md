@@ -8,10 +8,12 @@ Ecrã inicial
 ├── Adicionar pasta
 ├── Opções da apresentação
 │   ├── Fotografias: tempo, fotografias por ecrã, qualidade, Motion Photos, Live Photos
-│   ├── Vídeos: som, vídeos verticais, enquadramento, 4K/HDR/Dolby Vision
+│   ├── Vídeos: som, vídeos verticais, 4K/HDR/Dolby Vision
 │   ├── Ordem e repetição: ordem, repetir, continuar onde parou
 │   ├── Filtros de reprodução: fotografias, vídeos, prévia, seleção atual, repor
-│   └── Informação no ecrã
+│   ├── Enquadramento (aqui desde a 1.4.0; antes em Vídeos)
+│   ├── Informação no ecrã
+│   └── Música de fundo (1.4.0)
 ├── Pastas: adicionar, adicionar da rede, retirar, atualizar, permissões, rever acesso
 ├── Protetor de ecrã
 └── Backups e manutenção: guardar, restaurar, rede, atualizações, diagnóstico
@@ -24,7 +26,7 @@ Todos os menus usam o mesmo painel lateral (`MenuPanel`). Cada linha mostra o va
 `PresentationBar` ocupa 92 dp no fundo do ecrã. Enquanto está aberta, a área da imagem (`stage`) encolhe na mesma medida, por isso nada fica tapado; ao fechar, a imagem volta ao tamanho total. O enquadramento dos pares é recalculado para a área disponível.
 
 - OK, cima ou baixo abre a barra com o foco em Pausa. Voltar fecha a barra; Voltar outra vez termina a apresentação.
-- Anterior e Seguinte mantêm a barra aberta. Fecha após 5 segundos sem utilização, ou mais tarde se a acessibilidade do Android o pedir.
+- Anterior e Seguinte mantêm a barra aberta. Fecha após 5 segundos sem utilização, ou mais tarde se a acessibilidade do Android o pedir. Desde a 1.4.0, em pausa fica aberta e, com Música de fundo ligada, tem o botão Música: ver [BACKGROUND-MUSIC.md](BACKGROUND-MUSIC.md).
 - Quando há um só vídeo no ecrã, mostra o tempo, o progresso e os botões −10 s e +10 s. Num par não, porque cada vídeo tem a sua duração. As teclas de avanço e recuo rápido fazem o mesmo.
 - Com a barra fechada, ← e → e as teclas multimédia atuam sem mostrar nada por cima da imagem.
 
@@ -44,7 +46,7 @@ O protetor de ecrã usa a mesma escolha. Quem atualiza mantém o comportamento a
 
 ## Backups
 
-Esquema 10, com `photosPerScreen`. Os esquemas 1 a 9 continuam a ser aceites. Versões anteriores da app não abrem backups do esquema 10.
+Esquema 10, com `photosPerScreen`. Os esquemas 1 a 9 continuam a ser aceites. Versões anteriores da app não abrem backups do esquema 10. A 1.4.0 passou ao esquema 11.
 
 ## Verificação
 

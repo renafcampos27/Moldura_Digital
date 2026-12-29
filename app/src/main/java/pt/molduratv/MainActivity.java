@@ -10,8 +10,6 @@ import android.view.*;
 import android.widget.*;
 import androidx.media3.common.*;
 import androidx.media3.exoplayer.ExoPlayer;
-import androidx.media3.exoplayer.DefaultRenderersFactory;
-import androidx.media3.exoplayer.image.BitmapFactoryImageDecoder;
 import androidx.media3.ui.*;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
@@ -53,6 +51,7 @@ public final class MainActivity extends ComponentActivity {
     /** Holds the picture; shrinks while the controls are open so that they never cover it. */
     private FrameLayout stage;
     private PresentationBar controls;
+    private SoundTurn sound;
     private int infoGeneration;
     private volatile int previewGeneration;
     private AlertDialog filterProgress;
@@ -86,6 +85,9 @@ public final class MainActivity extends ComponentActivity {
     private final Runnable hideControls = this::hidePresentationControls;
     private final Runnable companionTimeout = () -> dropCompanion("O segundo conteúdo demorou demasiado a abrir.");
     private boolean scanning, scanAgain, presenting, stopped, resumePlaying;
+    /** The collection is still being read while its first slides are shown; what depends on its end waits. */
+    private boolean preparing, recoverWhenPrepared;
+    private volatile boolean waitingForMore;
     private final Runnable rescanStorage = () -> { if (!stopped) scan(presenting); };
     private int scanGeneration, savedIndex;
     private long savedPosition;
@@ -98,6 +100,7 @@ public final class MainActivity extends ComponentActivity {
         diagnostics = new Diagnostics(this);
         worker.execute(() -> diagnostics.previousExits(getApplicationContext()));
         photoMetadata = new PhotoMetadata(getContentResolver(),index);
+        sound = new SoundTurn(SoundTurn.line(this), this::soundChanged);
         storageWatcher = new StorageWatcher(this,this::storageChanged);
         storage = new StorageController(this, this::scan);
         backups = new BackupController(this, settings, worker, new BackupController.Host() {
@@ -282,8 +285,8 @@ public final class MainActivity extends ComponentActivity {
 
     private static final int[] DURATIONS = {5, 10, 30, 60, 120, 300};
     private static final String[] DURATION_LABELS = {"5 segundos", "10 segundos", "30 segundos", "1 minuto", "2 minutos", "5 minutos"};
-    private static final String[] ORDER_LABELS = {"Nome", "Data de modificação", "Aleatória", "Data de captura"};
-    private static final String[] ORDER_NOTES = {"De A a Z", "Mais antigas primeiro", "Diferente em cada apresentação", "Mais antigas primeiro. A primeira vez pode demorar."};
+    private static String[] shown(String[] values) { return Arrays.stream(CollectionOrder.SHOWN).mapToObj(order -> values[order]).toArray(String[]::new); }
+    private int shownOrder() { for (int i = 0; i < CollectionOrder.SHOWN.length; i++) if (CollectionOrder.SHOWN[i] == settings.order) return i; return 0; }
     private int duration() { for (int i = 0; i < DURATIONS.length; i++) if (DURATIONS[i] == settings.seconds) return i; return 3; }
     private void changed() { settings.save(); updateSummary(); }
 
@@ -293,11 +296,17 @@ public final class MainActivity extends ComponentActivity {
         MenuPanel panel = new MenuPanel(this, "Opções da apresentação", null); menu = panel;
         panel.row("Fotografias", () -> DURATION_LABELS[duration()] + " · " + PhotoSlides.PHOTO_LABELS[settings.photoLayout], () -> photoOptions(panel))
             .row("Vídeos", () -> (settings.muted ? "Sem som" : "Com som") + " · Verticais: " + PhotoSlides.VIDEO_LABELS[settings.layoutMode].toLowerCase(Locale.ROOT), () -> videoOptions(panel))
-            .row("Ordem e repetição", () -> ORDER_LABELS[settings.order] + (settings.loop ? " · Repete" : " · Não repete"), () -> orderOptions(panel))
+            .row("Ordem e repetição", () -> CollectionOrder.LABELS[settings.order] + (settings.loop ? " · Repete" : " · Não repete"), () -> orderOptions(panel))
             .row("Filtros de reprodução", () -> "Fotografias: " + FilterDialog.state(settings.filter.photos, true).toLowerCase(Locale.ROOT)
                 + " · Vídeos: " + FilterDialog.state(settings.filter.videos, false).toLowerCase(Locale.ROOT), () -> new FilterDialog(this, settings, this::previewFilters).show(panel))
+            .choice("Enquadramento", "Vale para os vídeos e, com \"Sempre uma\", para as fotografias. O protetor de ecrã mostra sempre a imagem inteira.",
+                new String[]{"Mostrar inteiro", "Preencher o ecrã"}, new String[]{"Pode deixar faixas pretas", "Corta as margens que não cabem"},
+                () -> settings.crop ? 1 : 0, value -> { settings.crop = value == 1; changed(); })
             .choice("Informação no ecrã", "Aparece no canto da imagem, também no protetor de ecrã.", OverlayText.LABELS, null,
-                () -> settings.screenInfo, value -> { settings.screenInfo = value; changed(); }).show();
+                () -> settings.screenInfo, value -> { settings.screenInfo = value; changed(); })
+            .choice("Música de fundo", "Para ouvir a música de outra app, como o Spotify, enquanto passam as fotografias.", new String[]{"Desligada", "Ligada"},
+                new String[]{"A música de outra app pára no primeiro vídeo com som", "Pausa nos vídeos com som e volta nas fotografias. Junta o botão Música aos controlos."},
+                () -> settings.music ? 1 : 0, value -> { settings.music = value == 1; changed(); }).show();
     }
     private void photoOptions(MenuPanel parent) {
         parent.child("Fotografias", null)
@@ -317,15 +326,13 @@ public final class MainActivity extends ComponentActivity {
             .toggle("Som dos vídeos", () -> !settings.muted, "Ligado", "Desligado", () -> { settings.muted = !settings.muted; changed(); })
             .choice("Vídeos verticais", null, PhotoSlides.VIDEO_LABELS, PhotoSlides.VIDEO_NOTES,
                 () -> settings.layoutMode, value -> { settings.layoutMode = value; changed(); })
-            .choice("Enquadramento", "Também se aplica às fotografias quando está escolhido \"Sempre uma\".", new String[]{"Mostrar inteiro", "Preencher o ecrã"},
-                new String[]{"Pode deixar faixas pretas", "Corta as margens que não cabem"}, () -> settings.crop ? 1 : 0, value -> { settings.crop = value == 1; changed(); })
             .row("4K, HDR e Dolby Vision", "Ver o que esta box indica suportar", () -> message(VideoSupport.describe(this))).show();
     }
     private void orderOptions(MenuPanel parent) {
         parent.child("Ordem e repetição", null)
-            .choice("Ordem da coleção", null, ORDER_LABELS, ORDER_NOTES, () -> settings.order, value -> { settings.order = value; changed(); })
+            .choice("Ordem da coleção", null, shown(CollectionOrder.LABELS), shown(CollectionOrder.NOTES), this::shownOrder, value -> { settings.order = CollectionOrder.SHOWN[value]; changed(); })
             .toggle("Repetir coleção", () -> settings.loop, "Sim", "Não", () -> { settings.loop = !settings.loop; changed(); })
-            .row("Continuar onde parou", () -> settings.order == 2 ? "Não se aplica à ordem aleatória" : settings.resume ? "Sim" : "Não, começa sempre do início",
+            .row("Continuar onde parou", () -> settings.order == CollectionOrder.RANDOM ? "Não se aplica à ordem aleatória" : settings.resume ? "Sim" : "Não, começa sempre do início",
                 () -> { settings.resume = !settings.resume; changed(); }).show();
     }
 
@@ -358,6 +365,7 @@ public final class MainActivity extends ComponentActivity {
         savedVideoPhase = VideoPairPlayback.Phase.LEFT;
         int generation = ++presentationGeneration;
         int volumes=volumeGeneration;
+        preparing = true; waitingForMore = recoverWhenPrepared = false;
         updateSummary(); status.setText(R.string.preparing_photos);
         int photoLayout = settings.photoLayout, layoutMode = settings.layoutMode;
         int motionMode = settings.motionMode;
@@ -365,24 +373,67 @@ public final class MainActivity extends ComponentActivity {
         PlaybackFilter filter = settings.filter;
         android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
         double screenRatio = (double) metrics.widthPixels / metrics.heightPixels;
-        worker.execute(() -> {
-            try {
-                List<PhotoSlides.Slide> prepared = prepareSlides(entries,order,photoLayout,layoutMode,motionMode,liveMode,screenRatio,generation,volumes,filter);
-                handler.post(() -> {
-                if (isDestroyed() || !presenting || generation != presentationGeneration) return;
-                if(volumes!=volumeGeneration) { invalidatePreparation(); return; }
-                if (prepared.isEmpty()) {
-                    finishPreparation();
-                    message("Nenhum conteúdo corresponde aos filtros. Revê Opções da apresentação → Filtros de reprodução."); return;
-                }
-                    slides = prepared; savedIndex = sessionPosition.start(prepared);
-                    if (savedIndex > 0) Toast.makeText(this, getString(R.string.resuming, savedIndex + 1, prepared.size()), Toast.LENGTH_SHORT).show();
-                    openPresentation();
-                });
-            } catch(RuntimeException error) {
-                handler.post(()-> { if(!isDestroyed() && presenting && generation==presentationGeneration) { finishPreparation(); diagnostics.record("Coleção","Preparação","Não foi possível preparar a apresentação."); message("Não foi possível preparar a apresentação. Verifica as origens e tenta novamente."); } });
-            }
-        });
+        SessionPreparer.Session session = new SessionPreparer.Session(this,entries,order,photoLayout,layoutMode,motionMode,liveMode,filter,screenRatio,photoMetadata,
+            () -> generation!=presentationGeneration || volumes!=volumeGeneration || Thread.currentThread().isInterrupted());
+        // Resuming needs the slide where the viewer stopped before the presentation can open.
+        session.until(sessionPosition.wanted(entries));
+        worker.execute(() -> prepareStep(session, generation, volumes));
+    }
+    /** One step on the worker, which stays free between steps for dates and content details. */
+    private void prepareStep(SessionPreparer.Session session,int generation,int volumes) {
+        if (generation != presentationGeneration) return;
+        try {
+            List<PhotoSlides.Slide> ready = session.advance(waitingForMore);
+            boolean last = session.done() || volumes != volumeGeneration;
+            if (last || !ready.isEmpty()) handler.post(() -> slidesReady(ready, last, generation, volumes));
+            if (!last) worker.execute(() -> prepareStep(session, generation, volumes));
+        } catch(RuntimeException error) {
+            handler.post(() -> preparationFailed(generation));
+        }
+    }
+    private void preparationFailed(int generation) {
+        if(isDestroyed() || !presenting || generation!=presentationGeneration) return;
+        diagnostics.record("Coleção","Preparação","Não foi possível preparar a apresentação.");
+        if(playback!=null) { collectionReady(Collections.emptyList(),true); return; } // Keep showing what is already prepared.
+        finishPreparation(); message("Não foi possível preparar a apresentação. Verifica as origens e tenta novamente.");
+    }
+    private void slidesReady(List<PhotoSlides.Slide> ready,boolean last,int generation,int volumes) {
+        if (isDestroyed() || !presenting || generation != presentationGeneration) return;
+        if (volumes != volumeGeneration) {
+            // An open presentation goes on; the scan that follows a volume change brings what is missing.
+            if (playback == null) invalidatePreparation(); else collectionReady(Collections.emptyList(), true);
+            return;
+        }
+        if (playback != null) { collectionReady(ready, last); return; }
+        preparing = !last;
+        if (ready.isEmpty()) {
+            finishPreparation();
+            message("Nenhum conteúdo corresponde aos filtros. Revê Opções da apresentação → Filtros de reprodução."); return;
+        }
+        slides = ready; savedIndex = sessionPosition.start(ready);
+        if (savedIndex > 0) Toast.makeText(this, getString(R.string.resuming, savedIndex + 1), Toast.LENGTH_SHORT).show();
+        openPresentation();
+        if (last) recoverPrepared();
+    }
+    /** More of the collection for a presentation that is already open. */
+    private void collectionReady(List<PhotoSlides.Slide> more,boolean last) {
+        preparing = !last; slides.addAll(more);
+        if (player != null) {
+            if (!more.isEmpty()) player.addMediaItems(mediaItems(more));
+            applyContinuity();
+            if (waitingForMore && (last || !more.isEmpty())) {
+                boolean ended = more.isEmpty() && recoveredSlides.isEmpty() && !settings.loop;
+                waitingForMore = false; next();
+                if (ended) message("A apresentação terminou.");
+            } else updateControls();
+        } else if (!stopped && (last || !more.isEmpty()) && continueAt(savedIndex, resumePlaying)) showPauseOrHide();
+        if (last && presenting) recoverPrepared();
+    }
+    private void recoverPrepared() { if (recoverWhenPrepared) { recoverWhenPrepared = false; prepareRecoveredSources(); } }
+    private List<MediaItem> mediaItems(List<PhotoSlides.Slide> from) {
+        List<MediaItem> items = new ArrayList<>(from.size());
+        for (PhotoSlides.Slide slide : from) items.add(mediaItem(slide.first));
+        return items;
     }
 
     private List<PhotoSlides.Slide> prepareSlides(List<MediaEntry> entries,int order,int photoLayout,int layoutMode,int motionMode,int liveMode,double screenRatio,int generation,int volumes,PlaybackFilter filter) {
@@ -390,7 +441,7 @@ public final class MainActivity extends ComponentActivity {
             () -> generation!=presentationGeneration || volumes!=volumeGeneration || Thread.currentThread().isInterrupted());
     }
     private void finishPreparation() {
-        presenting=false; presentationGeneration++; updateSummary(); status.setText(R.string.ready); playButton.requestFocus();
+        presenting=preparing=false; presentationGeneration++; updateSummary(); status.setText(R.string.ready); playButton.requestFocus();
         if(pendingRescan) { pendingRescan=false; scan(); }
     }
     private void previewFilters() {
@@ -418,13 +469,14 @@ public final class MainActivity extends ComponentActivity {
     }
     private void invalidatePreparation() {
         if(isDestroyed()) return;
-        presenting=false; presentationGeneration++; restartAfterScan=true; pendingRescan=true;
+        presenting=preparing=false; presentationGeneration++; restartAfterScan=true; pendingRescan=true;
         updateSummary(); status.setText(R.string.searching);
         handler.removeCallbacks(rescanStorage); handler.postDelayed(rescanStorage,1000);
     }
 
     private void prepareRecoveredSources() {
         pendingRescan=false;
+        if(preparing) { recoverWhenPrepared=true; return; } // What is still being read is not new.
         Set<String> existing=new HashSet<>();
         for (PhotoSlides.Slide slide : slides) { existing.add(slide.first.uri); if(slide.paired()) existing.add(slide.second.uri); }
         for (PhotoSlides.Slide slide : recoveredSlides) { existing.add(slide.first.uri); if(slide.paired()) existing.add(slide.second.uri); }
@@ -478,7 +530,8 @@ public final class MainActivity extends ComponentActivity {
             @Override public void next() { keepControls(); MainActivity.this.next(); }
             @Override public void seek(long delta) { keepControls(); seekBy(delta); }
             @Override public void info() { showContentInfo(); }
-        });
+            @Override public void music() { musicControls(); }
+        }, settings.music);
         playback.addView(controls, new FrameLayout.LayoutParams(-1, dp(PresentationBar.HEIGHT), Gravity.BOTTOM));
         playback.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != or - ol || b - t != ob - ot) layoutPhotos();
@@ -486,8 +539,10 @@ public final class MainActivity extends ComponentActivity {
         playback.setOnClickListener(v -> showControls());
         setContentView(playback); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (!stopped) createPlayer();
-        hidePresentationControls();
+        showPauseOrHide();
     }
+    /** A paused presentation never looks like a frozen picture: its controls stay in sight. */
+    private void showPauseOrHide() { if (player != null && !playIntent) showControls(); else hidePresentationControls(); }
 
     private void hidePresentationControls() {
         handler.removeCallbacks(hideControls); handler.removeCallbacks(controlsTick);
@@ -506,18 +561,24 @@ public final class MainActivity extends ComponentActivity {
     }
     private void keepControls() {
         if(controls==null || !controls.shown()) return;
+        handler.removeCallbacks(hideControls);
+        if(infoBusy?!infoResumeIntent:!playIntent) return; // Paused: the controls wait for the viewer.
         int delay=5000;
         android.view.accessibility.AccessibilityManager access=getSystemService(android.view.accessibility.AccessibilityManager.class);
         if(Build.VERSION.SDK_INT>=29 && access!=null) delay=access.getRecommendedTimeoutMillis(delay,android.view.accessibility.AccessibilityManager.FLAG_CONTENT_CONTROLS);
-        handler.removeCallbacks(hideControls); handler.postDelayed(hideControls,delay);
+        handler.postDelayed(hideControls,delay);
     }
     private boolean singleVideo(PhotoSlides.Slide slide) { return slide!=null && !slide.paired() && !slide.first.isPhoto(); }
+    private String position() {
+        int number=player.getCurrentMediaItemIndex()+1;
+        return preparing?getString(R.string.item_position_preparing,number):getString(R.string.item_position,number,player.getMediaItemCount());
+    }
     private void updateControls() {
         handler.removeCallbacks(controlsTick);
         PhotoSlides.Slide slide=currentSlide();
         if(controls==null || !controls.shown() || slide==null) return;
         boolean timed=singleVideo(slide) && player.isCurrentMediaItemSeekable();
-        controls.state(slide.first.name+(slide.paired()?"  ·  "+slide.second.name:""),getString(R.string.item_position,player.getCurrentMediaItemIndex()+1,player.getMediaItemCount()),
+        controls.state(slide.first.name+(slide.paired()?"  ·  "+slide.second.name:""),position(),
             playIntent,timed,player.getCurrentPosition(),player.getDuration());
         if(timed) handler.postDelayed(controlsTick,500);
     }
@@ -545,9 +606,7 @@ public final class MainActivity extends ComponentActivity {
         // playIntent keeps the user's choice apart from the temporary pause while a second photo loads.
         player.setRepeatMode(Player.REPEAT_MODE_OFF);
         player.setPauseAtEndOfMediaItems(true);
-        List<MediaItem> items = new ArrayList<>();
-        for (PhotoSlides.Slide slide : slides) items.add(mediaItem(slide.first));
-        player.setMediaItems(items, Math.min(savedIndex, items.size() - 1), savedPosition);
+        player.setMediaItems(mediaItems(slides), Math.min(savedIndex, slides.size() - 1), savedPosition);
         ExoPlayer source = player;
         player.addListener(new Player.Listener() {
             @Override public void onMediaItemTransition(MediaItem item, int reason) {
@@ -598,7 +657,7 @@ public final class MainActivity extends ComponentActivity {
                     firstFinished = true;
                     if (videoPair != null) videoEnded(true);
                     scheduleAdvance();
-                } else if (reason != Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) playIntent = ready;
+                } else if (reason != Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) { playIntent = ready; if (!ready) showControls(); }
                 syncPlayback(); refreshTimeouts();
             }
             @Override public void onPlayerError(PlaybackException error) {
@@ -620,7 +679,7 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private void requestPlaying(boolean ready) {
-        playIntent = ready; syncPlayback(); refreshTimeouts(); scheduleAdvance(); updateControls();
+        playIntent = ready; syncPlayback(); refreshTimeouts(); scheduleAdvance(); updateControls(); keepControls();
     }
 
     private void syncPlayback() {
@@ -634,19 +693,24 @@ public final class MainActivity extends ComponentActivity {
         player.setVolume(settings.muted || rightTurn || complete ? 0 : 1);
         PhotoSlides.Slide audible = currentSlide();
         boolean mainFocus = !rightTurn && !complete && audible != null && PlaybackContinuity.needsAudioFocus(audible.first, settings.muted);
+        boolean peerAudible = companion != null && !settings.muted && rightTurn && !secondFinished;
+        if (settings.music) {
+            // With background music the app borrows the sound itself, only while a video is heard.
+            if (!mainFocus && !peerAudible) sound.give();
+            else if (run && !sound.take()) { playIntent = run = false; handler.post(() -> { if (presenting && !playIntent) showControls(); }); }
+            run &= !sound.waiting(); mainFocus = false;
+        }
         if (mainFocus != mainHasFocus) {
             mainHasFocus = mainFocus;
-            player.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
-                .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), mainFocus);
+            player.setAudioAttributes(MediaPlayers.audio(), mainFocus);
         }
         setMainPlaying(run && !firstFinished && (videoPair != null || !peerBuffering));
         if (companion != null) {
-            boolean peerAudible = !settings.muted && rightTurn && !secondFinished;
             companion.setVolume(peerAudible ? 1 : 0);
-            if (peerAudible != companionHasFocus) {
-                companionHasFocus = peerAudible;
-                companion.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
-                    .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), peerAudible);
+            boolean peerFocus = peerAudible && !settings.music;
+            if (peerFocus != companionHasFocus) {
+                companionHasFocus = peerFocus;
+                companion.setAudioAttributes(MediaPlayers.audio(), peerFocus);
             }
             companion.setPlayWhenReady(run && !secondFinished && (videoPair != null || !mainBuffering));
         }
@@ -670,7 +734,7 @@ public final class MainActivity extends ComponentActivity {
         handler.post(() -> {
             if (source != player || slide != currentSlide() || !playIntent) return;
             if (videoPair != null ? videoPair.phase() == VideoPairPlayback.Phase.COMPLETE : firstFinished) {
-                boolean last = player.getCurrentMediaItemIndex() == slides.size() - 1 && recoveredSlides.isEmpty() && !settings.loop;
+                boolean last = player.getCurrentMediaItemIndex() == slides.size() - 1 && recoveredSlides.isEmpty() && !settings.loop && !preparing;
                 next();
                 if (last) message("A apresentação terminou.");
             }
@@ -735,9 +799,7 @@ public final class MainActivity extends ComponentActivity {
         secondFinished = restoring && savedSecondFinished;
         PhotoSlides.Slide slide = currentSlide();
         if (slide == null) return;
-        boolean boundary=PlaybackContinuity.needsBoundaryPause(slides);
-        player.setRepeatMode(!boundary && settings.loop && recoveredSlides.isEmpty()?Player.REPEAT_MODE_ALL:Player.REPEAT_MODE_OFF);
-        player.setPauseAtEndOfMediaItems(boundary);
+        applyContinuity();
         firstDisplayRatio = slide.firstRatio; secondDisplayRatio = slide.secondRatio;
         firstSizeConfirmed = false; secondSizeConfirmed = false; geometryLocked = false;
         firstFrameReady = false; secondFrameReady = false;
@@ -794,11 +856,20 @@ public final class MainActivity extends ComponentActivity {
                 if (source != companion) return;
                 if (reason != Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST
                         && reason != Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
-                    playIntent = ready; syncPlayback(); refreshTimeouts();
+                    playIntent = ready; syncPlayback(); refreshTimeouts(); if (!ready) showControls();
                 }
             }
         });
         layoutPhotos(); source.prepare(); refreshTimeouts();
+    }
+
+    /** The player repeats by itself only when the next round is the same list, already complete. */
+    private void applyContinuity() {
+        if(player==null || videoPair!=null && videoPair.phase()!=VideoPairPlayback.Phase.LEFT) return;
+        boolean boundary=PlaybackContinuity.needsBoundaryPause(slides);
+        boolean same=settings.loop && !preparing && recoveredSlides.isEmpty() && (settings.order!=CollectionOrder.RANDOM || slides.size()==1);
+        player.setRepeatMode(!boundary && same?Player.REPEAT_MODE_ALL:Player.REPEAT_MODE_OFF);
+        player.setPauseAtEndOfMediaItems(boundary);
     }
 
     private boolean imageReady(PlayerView view) {
@@ -840,8 +911,10 @@ public final class MainActivity extends ComponentActivity {
         return color != null && (color.colorTransfer == C.COLOR_TRANSFER_ST2084 || color.colorTransfer == C.COLOR_TRANSFER_HLG);
     }
 
-    private void transitionTo(int target) {
-        mainDeadline.reset();
+    private void transitionTo(int target) { transitionTo(target, null); }
+    /** round, when present, replaces the whole list and starts it from the beginning. */
+    private void transitionTo(int target, List<PhotoSlides.Slide> round) {
+        mainDeadline.reset(); waitingForMore = false;
         if (transitionBusy || player == null) return;
         coverSettled = 0;
         ExoPlayer source = player;
@@ -850,8 +923,12 @@ public final class MainActivity extends ComponentActivity {
         Runnable change = () -> {
             if (player != source || !presenting || stopped) { transitionBusy = false; return; }
             transitionBusy = false;
-            if (target == player.getCurrentMediaItemIndex()) updateCompanion(false);
-            player.seekTo(target, 0); syncPlayback(); revealPresentation();
+            if (round != null) { slides = round; player.setMediaItems(mediaItems(round), 0, 0); }
+            else {
+                if (target == player.getCurrentMediaItemIndex()) updateCompanion(false);
+                player.seekTo(target, 0);
+            }
+            syncPlayback(); revealPresentation();
         };
         if (cover != null && oldSlide != null && !hdr(player) && !hdr(companion))
             cover.prepare(playerView, oldSlide.first.isPhoto() || MediaPlayers.showsFrames(playerView), companion == null ? null : companionView,
@@ -890,16 +967,9 @@ public final class MainActivity extends ComponentActivity {
         int width = playback.getWidth(), height = playback.getHeight() - (controls != null && controls.shown() ? dp(PresentationBar.HEIGHT) : 0);
         if (pair && width > 0 && height > 0) {
             int[] fit = PhotoSlides.fit(width, height, firstDisplayRatio, secondDisplayRatio);
-            place(playerView, fit[2], fit[3], fit[0], fit[1]);
-            place(companionView, fit[6], fit[7], fit[4], fit[5]);
-        } else place(playerView, -1, -1, 0, 0);
-    }
-
-    private void place(View view, int width, int height, int start, int top) {
-        FrameLayout.LayoutParams old = (FrameLayout.LayoutParams)view.getLayoutParams();
-        if (old.width == width && old.height == height && old.getMarginStart() == start && old.topMargin == top) return;
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(width, height, Gravity.TOP | Gravity.START);
-        params.setMarginStart(start); params.topMargin = top; view.setLayoutParams(params);
+            DreamPlayback.place(playerView, fit[2], fit[3], fit[0], fit[1]);
+            DreamPlayback.place(companionView, fit[6], fit[7], fit[4], fit[5]);
+        } else DreamPlayback.place(playerView, -1, -1, 0, 0);
     }
 
     private void dropCompanion(String reason) {
@@ -921,15 +991,9 @@ public final class MainActivity extends ComponentActivity {
         }
         slides.set(player.getCurrentMediaItemIndex(), new PhotoSlides.Slide(slide.first, slide.firstRatio));
         videoPair = null;
-        int index = player.getCurrentMediaItemIndex();
-        if (!slide.first.isPhoto()) {
-            // Some boxes cannot allocate two video decoders. Retry each original individually.
-            slides.add(index + 1, new PhotoSlides.Slide(slide.second, slide.secondRatio));
-            player.addMediaItem(index + 1, mediaItem(slide.second));
-        }
         releaseCompanion(); layoutPhotos(); syncPlayback(); updateCaption(); scheduleAdvance(); refreshTimeouts();
         revealPresentation();
-        Toast.makeText(this, reason + (slide.first.isPhoto() ? " A manter a outra fotografia." : " A reproduzir os vídeos individualmente."), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, reason + " A manter a outra fotografia.", Toast.LENGTH_SHORT).show();
     }
 
     private void updateCaption() {
@@ -966,21 +1030,31 @@ public final class MainActivity extends ComponentActivity {
         boolean playing=playIntent;
         releasePlayer(); slides.remove(index);
         if(!recoveredSlides.isEmpty()) { slides.addAll(recoveredSlides); recoveredSlides.clear(); }
-        if (slides.isEmpty()) {
-            endPresentation(); message("Não foi possível reproduzir os conteúdos. Verifica os formatos e o acesso às pastas."); return;
+        if (continueAt(index, playing)) Toast.makeText(this, reason + " A passar ao seguinte.", Toast.LENGTH_SHORT).show();
+    }
+    /** Opens a player at this slide, waiting for the collection when it is not that far yet. False when nothing is left. */
+    private boolean continueAt(int index,boolean playing) {
+        savedIndex=index; savedPosition=0; savedCompanionPosition=0;
+        savedFirstFinished=savedSecondFinished=false; savedVideoPhase=VideoPairPlayback.Phase.LEFT; resumePlaying=playing;
+        if (index >= slides.size()) {
+            if (preparing) return true; // collectionReady comes back here.
+            if (slides.isEmpty()) {
+                endPresentation(); message("Não foi possível reproduzir os conteúdos. Verifica os formatos e o acesso às pastas."); return false;
+            }
+            if (!settings.loop) {
+                sessionPosition.clear();
+                endPresentation(); message("A apresentação terminou. O último ficheiro não pôde ser reproduzido."); return false;
+            }
+            if (settings.order == CollectionOrder.RANDOM) slides = CollectionOrder.round(slides, new Random());
+            savedIndex = 0;
         }
-        if (!settings.loop && index >= slides.size()) {
-            sessionPosition.clear();
-            endPresentation(); message("A apresentação terminou. O último ficheiro não pôde ser reproduzido."); return;
-        }
-        Toast.makeText(this, reason + " A passar ao seguinte.", Toast.LENGTH_SHORT).show();
-        savedIndex=index<slides.size()?index:0; savedPosition=0; savedCompanionPosition=0;
-        savedFirstFinished=savedSecondFinished=false; savedVideoPhase=VideoPairPlayback.Phase.LEFT; resumePlaying=playing; createPlayer();
+        createPlayer(); return true;
     }
 
     private void endPresentation() {
         restartAfterScan=false; finishInfo(false);
-        presenting = false; presentationGeneration++; releasePlayer();
+        presenting = preparing = false; presentationGeneration++; releasePlayer(); sound.give();
+        if (menu != null) menu.close();
         getWindow().setColorMode(android.content.pm.ActivityInfo.COLOR_MODE_DEFAULT);
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         buildHome(); status.setText(R.string.ready); playButton.requestFocus();
@@ -1006,7 +1080,10 @@ public final class MainActivity extends ComponentActivity {
                 VideoPairPlayback.Phase phase = videoPair == null ? VideoPairPlayback.Phase.LEFT : videoPair.phase();
                 boolean leftEnded=firstFinished, rightEnded=secondFinished;
                 if (recovered.index < 0) {
+                    boolean unfinished = preparing;
                     endPresentation();
+                    // The rest of the collection was still being read: start again with what the scan finds.
+                    if (unfinished) { restartAfterScan = true; updateSummary(); }
                     Toast.makeText(this,"O disco ficou indisponível. As pastas guardadas foram mantidas.",Toast.LENGTH_LONG).show();
                 } else {
                     boolean same = recovered.slides.get(recovered.index) == current;
@@ -1034,7 +1111,7 @@ public final class MainActivity extends ComponentActivity {
         });
     }
     private void releasePlayer() {
-        mainDeadline.reset(); peerDeadline.reset(); finishInfo(false);
+        mainDeadline.reset(); peerDeadline.reset(); finishInfo(false); waitingForMore = false;
         handler.removeCallbacks(timeout);
         handler.removeCallbacks(hideControls); handler.removeCallbacks(controlsTick); handler.removeCallbacks(reveal); releaseCompanion();
         if (overlay != null) overlay.stop();
@@ -1046,6 +1123,18 @@ public final class MainActivity extends ComponentActivity {
             playerView.setKeepContentOnPlayerReset(true);
         }
         controls = presenting ? controls : null;
+    }
+    /** The sound borrowed for a video was interrupted for a moment (false) or taken by another app (true). */
+    private void soundChanged(boolean stopped) {
+        if (!presenting || player == null) return;
+        if (stopped) { requestPlaying(false); showControls(); } else { syncPlayback(); refreshTimeouts(); }
+    }
+    private void musicControls() {
+        keepControls();
+        menu = new MenuPanel(this, "Música de fundo", "Comanda a app que está a tocar música nesta box.")
+            .row("Pausa ou continuar", (String) null, () -> SoundTurn.press(this, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
+            .row("Música seguinte", (String) null, () -> SoundTurn.press(this, KeyEvent.KEYCODE_MEDIA_NEXT))
+            .row("Música anterior", (String) null, () -> SoundTurn.press(this, KeyEvent.KEYCODE_MEDIA_PREVIOUS)).show();
     }
     private void message(String value) { new AlertDialog.Builder(this).setMessage(value).setPositiveButton("OK", null).show(); }
     private void showContentInfo() {
@@ -1098,8 +1187,8 @@ public final class MainActivity extends ComponentActivity {
             boolean visible = controls != null && controls.shown();
             if (visible) keepControls();
             if (!visible) {
-                if (key == KeyEvent.KEYCODE_DPAD_RIGHT || key == KeyEvent.KEYCODE_MEDIA_NEXT) { next(); return true; }
-                if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_MEDIA_PREVIOUS) { previous(); return true; }
+                if (key == KeyEvent.KEYCODE_DPAD_RIGHT) { next(); return true; }
+                if (key == KeyEvent.KEYCODE_DPAD_LEFT) { previous(); return true; }
                 if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER || key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN) {
                     showControls(); return true;
                 }
@@ -1124,12 +1213,12 @@ public final class MainActivity extends ComponentActivity {
         if (!recoveredSlides.isEmpty()) {
             transitionBusy=true; syncPlayback();
             List<PhotoSlides.Slide> additions=new ArrayList<>(recoveredSlides); recoveredSlides.clear();
-            slides.addAll(additions); List<MediaItem> items=new ArrayList<>();
-            for(PhotoSlides.Slide slide:additions) items.add(mediaItem(slide.first));
-            player.addMediaItems(items); transitionBusy=false; updateCaption();
+            slides.addAll(additions);
+            player.addMediaItems(mediaItems(additions)); transitionBusy=false; updateCaption();
         }
         if (index < player.getMediaItemCount()) transitionTo(index);
-        else if (settings.loop) transitionTo(0);
+        else if (preparing) waitingForMore=true;
+        else if (settings.loop) transitionTo(0,settings.order==CollectionOrder.RANDOM && slides.size()>1?CollectionOrder.round(slides,new Random()):null);
         else { sessionPosition.clear(); endPresentation(); }
     }
     private void previous() {
@@ -1143,7 +1232,9 @@ public final class MainActivity extends ComponentActivity {
         storageWatcher.start();
         if (startedOnce && !bootstrapping) scan(presenting);
         startedOnce=true;
-        if (presenting && player == null && playback != null && !slides.isEmpty()) { createPlayer(); hidePresentationControls(); }
+        if (presenting && player == null && playback != null) {
+            if (!slides.isEmpty()) { createPlayer(); showPauseOrHide(); } else continueAt(0, false);
+        }
     }
     @Override protected void onStop() {
         stopped = true;
@@ -1159,10 +1250,11 @@ public final class MainActivity extends ComponentActivity {
             // Returning to the app requires an explicit play action, including during preparation.
             releasePlayer();
         }
+        sound.give();
         super.onStop();
     }
     @Override protected void onDestroy() {
-        scanGeneration++; presentationGeneration++; worker.shutdownNow(); scanWorker.shutdownNow(); storageWatcher.stop(); handler.removeCallbacksAndMessages(null); releasePlayer();
+        scanGeneration++; presentationGeneration++; worker.shutdownNow(); scanWorker.shutdownNow(); storageWatcher.stop(); handler.removeCallbacksAndMessages(null); releasePlayer(); sound.give();
         if (menu != null) menu.close();
         updates.close(); storage.close(); super.onDestroy();
     }

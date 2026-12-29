@@ -40,7 +40,7 @@ public class MediaExpansionTest {
         JSONObject document=new JSONObject(SettingsBackup.encode(new SettingsBackup.Data(Collections.emptyList(),60,0,false,false,true)));
         document.getJSONObject("options").put("livePhotoMode",4); reject(document);
         document.getJSONObject("options").put("livePhotoMode","2"); reject(document);
-        document.getJSONObject("options").put("livePhotoMode",2).put("order",4); reject(document);
+        document.getJSONObject("options").put("livePhotoMode",2).put("order",CollectionOrder.LABELS.length); reject(document);
     }
     private void reject(JSONObject document) throws Exception { try { SettingsBackup.decode(document.toString()); fail(); } catch(IllegalArgumentException | JSONException expected) { } }
 }

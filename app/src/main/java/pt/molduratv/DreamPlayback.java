@@ -30,15 +30,19 @@ final class DreamPlayback {
     private double leftRatio,rightRatio;
     private boolean leftSized,rightSized,geometryLocked;
     private long leftBufferSince,rightBufferSince;
+    /** Only with background music: the sound is borrowed for each video that is heard. */
+    private final SoundTurn sound;
     DreamPlayback(Context context,SettingsBackup.Data settings) { this(context,settings,null,null); }
     DreamPlayback(Context context,SettingsBackup.Data settings,ScreenInfo info,SessionPosition session) {
         this.info=info; this.session=session; this.context=context; this.settings=settings; diagnostics=new Diagnostics(context);
+        sound=settings.music?new SoundTurn(SoundTurn.line(context),stopped->{ if(closed) return; if(stopped) silence(); else sync(); }):null;
         root=new FrameLayout(context); root.setBackgroundColor(Color.BLACK);
         leftView=view(); rightView=view(); root.addView(leftView,new FrameLayout.LayoutParams(-1,-1)); root.addView(rightView,new FrameLayout.LayoutParams(-1,-1));
         if(info!=null) root.addView(info.view);
         message=new TextView(context); message.setTextColor(Color.WHITE); message.setTextSize(22); message.setGravity(Gravity.CENTER); root.addView(message,new FrameLayout.LayoutParams(-1,-1));
         message.setText(R.string.dream_preparing);
-        root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->layout());
+        // Only a new size matters: asking again at every pass would lay the screen out forever.
+        root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)-> { if(r-l!=or-ol || b-t!=ob-ot) layout(); });
     }
     private PlayerView view() { PlayerView view=new PlayerView(context); view.setUseController(false); view.setKeepContentOnPlayerReset(true); view.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT); return view; }
     void collection(List<PhotoSlides.Slide> prepared) {
@@ -77,15 +81,16 @@ final class DreamPlayback {
         release(); if(closed) return;
         if(slides.isEmpty() || position>=slides.size()) {
             message.setText(slides.isEmpty()?R.string.dream_empty:R.string.dream_finished); message.setVisibility(View.VISIBLE);
-            if(info!=null) info.slide(null); if(session!=null && !slides.isEmpty()) session.clear(); return;
+            if(info!=null) info.slide(null); if(session!=null && !slides.isEmpty()) session.clear(); if(sound!=null) sound.give(); return;
         }
         message.setVisibility(View.GONE); begun=false;
         PhotoSlides.Slide slide=slides.get(position); leftRatio=slide.firstRatio; rightRatio=slide.secondRatio;
         if(session!=null) session.save(slide); if(info!=null) info.slide(slide);
         leftSized=rightSized=geometryLocked=false;
         pair=slide.paired() && !slide.first.isPhoto()?new VideoPairPlayback():null;
-        int token=generation;
-        left=MediaPlayers.create(context,settings.photoLayout,settings.qualityMode); MediaPlayers.bind(leftView,left); left.setAudioAttributes(MediaPlayers.audio(),PlaybackContinuity.needsAudioFocus(slide.first,quiet())); left.setHandleAudioBecomingNoisy(true);
+        int token=generation; boolean heard=PlaybackContinuity.needsAudioFocus(slide.first,quiet());
+        if(sound!=null) { if(!heard) sound.give(); else if(!sound.take()) silent=true; heard=false; }
+        left=MediaPlayers.create(context,settings.photoLayout,settings.qualityMode); MediaPlayers.bind(leftView,left); left.setAudioAttributes(MediaPlayers.audio(),heard); left.setHandleAudioBecomingNoisy(true);
         rightView.setVisibility(slide.paired()?View.VISIBLE:View.GONE);
         if(slide.paired()) { right=MediaPlayers.create(context,settings.photoLayout,settings.qualityMode); MediaPlayers.bind(rightView,right); right.setAudioAttributes(MediaPlayers.audio(),false); right.setVolume(0); }
         listen(left,true,token); left.setMediaItem(MediaPlayers.item(slide.first,settings.seconds),Math.max(0,resume));
@@ -135,6 +140,7 @@ final class DreamPlayback {
     private void silence() {
         silent=true;
         if(left!=null) left.setAudioAttributes(MediaPlayers.audio(),false); if(right!=null) right.setAudioAttributes(MediaPlayers.audio(),false);
+        if(sound!=null) sound.give();
         sync();
     }
     private void sync() {
@@ -143,7 +149,8 @@ final class DreamPlayback {
         boolean rightTurn=pair!=null && pair.phase()==VideoPairPlayback.Phase.RIGHT;
         left.setVolume(quiet() || rightTurn?0:1);
         if(right!=null) right.setVolume(quiet() || !rightTurn?0:1);
-        left.setPlayWhenReady(begun); if(right!=null) right.setPlayWhenReady(begun);
+        boolean go=begun && (sound==null || !sound.waiting());
+        left.setPlayWhenReady(go); if(right!=null) right.setPlayWhenReady(go);
     }
     private void ended(boolean first,int token) {
         if(token!=generation) return;
@@ -151,7 +158,7 @@ final class DreamPlayback {
         VideoPairPlayback.Action action=pair.ended(first);
         if(action==VideoPairPlayback.Action.START_RIGHT) {
             changing=true; left.pause(); right.pause(); left.setVolume(0); right.setVolume(0);
-            left.setAudioAttributes(MediaPlayers.audio(),false); right.setAudioAttributes(MediaPlayers.audio(),!quiet());
+            left.setAudioAttributes(MediaPlayers.audio(),false); right.setAudioAttributes(MediaPlayers.audio(),sound==null && !quiet());
             left.setRepeatMode(Player.REPEAT_MODE_ONE); right.setRepeatMode(Player.REPEAT_MODE_OFF);
             left.seekTo(0); right.seekTo(0); changing=false; sync();
         } else if(action==VideoPairPlayback.Action.ADVANCE) handler.post(()-> { if(token==generation) next(); });
@@ -187,23 +194,30 @@ final class DreamPlayback {
     }
     private void settle(int next) {
         DreamProgression.Result result=DreamProgression.settle(slides,pending,next,settings.loop);
-        slides=result.slides; pending=new ArrayList<>(); position=result.index<0?slides.size():result.index;
+        boolean round=result.index==0 && next>=result.slides.size() && settings.order==CollectionOrder.RANDOM;
+        slides=round?CollectionOrder.round(result.slides,new Random()):result.slides; pending=new ArrayList<>(); position=result.index<0?slides.size():result.index;
         open();
     }
     private void layout() {
         if(position>=slides.size()) return;
         PhotoSlides.Slide slide=slides.get(position);
         if(!slide.paired() || !(leftRatio>0) || !(rightRatio>0) || root.getWidth()<2 || root.getHeight()<1) {
-            leftView.setLayoutParams(new FrameLayout.LayoutParams(-1,-1)); return;
+            place(leftView,-1,-1,0,0); return;
         }
         int[] fit=PhotoSlides.fit(root.getWidth(),root.getHeight(),leftRatio,rightRatio);
-        FrameLayout.LayoutParams a=new FrameLayout.LayoutParams(fit[2],fit[3],Gravity.TOP|Gravity.START); a.setMarginStart(fit[0]); a.topMargin=fit[1]; leftView.setLayoutParams(a);
-        FrameLayout.LayoutParams b=new FrameLayout.LayoutParams(fit[6],fit[7],Gravity.TOP|Gravity.START); b.setMarginStart(fit[4]); b.topMargin=fit[5]; rightView.setLayoutParams(b);
+        place(leftView,fit[2],fit[3],fit[0],fit[1]); place(rightView,fit[6],fit[7],fit[4],fit[5]);
+    }
+    /** Nothing is asked of the screen when the place is the same. */
+    static void place(View view,int width,int height,int start,int top) {
+        FrameLayout.LayoutParams old=(FrameLayout.LayoutParams)view.getLayoutParams();
+        if(old.width==width && old.height==height && old.getMarginStart()==start && old.topMargin==top) return;
+        FrameLayout.LayoutParams params=new FrameLayout.LayoutParams(width,height,Gravity.TOP|Gravity.START);
+        params.setMarginStart(start); params.topMargin=top; view.setLayoutParams(params);
     }
     private void release() {
         generation++; handler.removeCallbacksAndMessages(null); pair=null;
         MediaPlayers.bind(leftView,null); MediaPlayers.bind(rightView,null);
         if(left!=null) { left.release(); left=null; } if(right!=null) { right.release(); right=null; }
     }
-    void close() { closed=true; if(info!=null) info.stop(); release(); }
+    void close() { closed=true; if(info!=null) info.stop(); release(); if(sound!=null) sound.give(); }
 }

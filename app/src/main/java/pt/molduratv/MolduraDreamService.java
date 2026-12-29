@@ -16,7 +16,8 @@ public final class MolduraDreamService extends DreamService {
     private volatile int generation;
     private boolean running,showSaved;
     private PhotoMetadata metadata;
-    private Future<?> preparation;
+    private SessionPosition position;
+    private volatile Future<?> preparation;
     private final Runnable refresh=this::load;
     @Override public void onAttachedToWindow() {
         super.onAttachedToWindow(); setInteractive(false); setFullscreen(true); setScreenBright(true);
@@ -27,7 +28,7 @@ public final class MolduraDreamService extends DreamService {
         settings=new AppSettings(this).snapshot(); showSaved=true;
         PhotoMetadata reader=new PhotoMetadata(getContentResolver(),CollectionIndex.get(this)); metadata=reader;
         playback=new DreamPlayback(this,settings,new ScreenInfo(this,settings.screenInfo,worker,reader::readCapture),
-            new SessionPosition(this,settings.resume,settings.order)); setContentView(playback.root);
+            position=new SessionPosition(this,settings.resume,settings.order)); setContentView(playback.root);
         watcher=new StorageWatcher(this,(mounted,path)-> {
             if(!running) return;
             if(!mounted) playback.removeVolume(path);
@@ -41,26 +42,39 @@ public final class MolduraDreamService extends DreamService {
         SettingsBackup.Data configuration=settings; PhotoMetadata reader=metadata;
         boolean saved=showSaved; showSaved=false;
         double ratio=(double)getResources().getDisplayMetrics().widthPixels/Math.max(1,getResources().getDisplayMetrics().heightPixels);
+        // Start from the last known collection; the fresh scan only adds what is new.
+        run(token,()-> {
+            List<MediaEntry> known=saved?LocalFolders.reachable(CollectionIndex.get(this).load(configuration.roots),configuration.roots):Collections.emptyList();
+            if(known.isEmpty()) verify(configuration,ratio,reader,token);
+            else prepareStep(session(known,configuration,ratio,reader,token),token,()->verify(configuration,ratio,reader,token));
+        });
+    }
+    private void verify(SettingsBackup.Data configuration,double ratio,PhotoMetadata reader,int token) {
+        LibraryScanner.Result result=LibraryScanner.scan(getContentResolver(),configuration.roots);
+        if(token!=generation || Thread.currentThread().isInterrupted()) return;
+        if(result.warnings.isEmpty()) CollectionIndex.get(this).save(configuration.roots,CollectionOrder.arrange(result.entries,0,new Random()));
+        prepareStep(session(result.entries,configuration,ratio,reader,token),token,null);
+    }
+    private SessionPreparer.Session session(List<MediaEntry> entries,SettingsBackup.Data configuration,double ratio,PhotoMetadata reader,int token) {
+        return new SessionPreparer.Session(this,entries,configuration.order,configuration.photoLayout,configuration.layoutMode,configuration.motionMode,configuration.liveMode,configuration.filter,ratio,reader,
+            ()->token!=generation || Thread.currentThread().isInterrupted()).until(position.wanted(entries));
+    }
+    /** Shows the first slides without waiting for the others; the worker stays free between steps for the dates. */
+    private void prepareStep(SessionPreparer.Session session,int token,Runnable then) {
+        List<PhotoSlides.Slide> ready=session.advance(false);
+        if(token!=generation) return;
+        // The last delivery also counts when empty: it tells the screensaver that there is nothing to show.
+        if(!ready.isEmpty() || session.done() && then==null) present(ready,token);
+        if(!session.done()) run(token,()->prepareStep(session,token,then)); else if(then!=null) run(token,then);
+    }
+    private void run(int token,Runnable task) {
+        if(token!=generation) return;
         preparation=worker.submit(()-> {
-            try {
-                CollectionIndex index=CollectionIndex.get(this);
-                // Start from the last known collection; the fresh scan below only adds what is new.
-                if(saved) {
-                    List<MediaEntry> known=LocalFolders.reachable(index.load(configuration.roots),configuration.roots);
-                    if(!known.isEmpty()) present(prepare(known,configuration,ratio,reader,token),token);
-                }
-                LibraryScanner.Result result=LibraryScanner.scan(getContentResolver(),configuration.roots);
-                if(token!=generation || Thread.currentThread().isInterrupted()) return;
-                if(result.warnings.isEmpty()) index.save(configuration.roots,CollectionOrder.arrange(result.entries,0,new Random()));
-                present(prepare(result.entries,configuration,ratio,reader,token),token);
-            } catch(RuntimeException error) {
+            try { task.run(); }
+            catch(RuntimeException error) {
                 handler.post(()-> { if(running && token==generation) { new Diagnostics(this).record("Protetor de ecrã","Leitura","Não foi possível preparar a coleção."); playback.collection(Collections.emptyList()); } });
             }
         });
-    }
-    private List<PhotoSlides.Slide> prepare(List<MediaEntry> entries,SettingsBackup.Data configuration,double ratio,PhotoMetadata reader,int token) {
-        return SessionPreparer.prepare(this,entries,configuration.order,configuration.photoLayout,configuration.layoutMode,configuration.motionMode,configuration.liveMode,configuration.filter,ratio,reader,
-            ()->token!=generation || Thread.currentThread().isInterrupted());
     }
     private void present(List<PhotoSlides.Slide> prepared,int token) {
         handler.post(()-> { if(running && token==generation) playback.collection(prepared); });

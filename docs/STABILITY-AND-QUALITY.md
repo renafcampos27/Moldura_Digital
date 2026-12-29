@@ -37,4 +37,4 @@ Backups esquema 8 guardam também a qualidade das fotografias e aceitam esquemas
 
 Continuam pendentes na box: comando, duas fases audíveis, USB/permissões, fornecedores reais, HEIC/RAW/Live Photos originais, HDR/codecs, qualidade/memória em 32 e 64 bits, protetor nativo e sessões longas. Não foi gerado nenhum APK.
 
-Preparação progressiva, pares por ocasião, aleatoriedade equilibrada, horários e perfis nomeados ficam para outro lote; não fazem parte desta versão.
+Pares por ocasião, horários e perfis nomeados ficam para outro lote; não fazem parte desta versão. A preparação progressiva e a nova sequência em cada volta aleatória chegaram na 1.4.0: ver [SESSION-START.md](SESSION-START.md).

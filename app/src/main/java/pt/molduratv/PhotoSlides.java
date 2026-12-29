@@ -39,14 +39,38 @@ public final class PhotoSlides {
     }
     public static List<Slide> arrange(List<MediaEntry> entries, int photoMode, int videoMode, double screenRatio,
                                       boolean matchSimilar, ToDoubleFunction<MediaEntry> ratio) {
-        if (videoMode < AUTOMATIC || videoMode > PAIRS || photoMode < PHOTO_AUTOMATIC || photoMode > PHOTO_ALWAYS_TWO) throw new IllegalArgumentException("Invalid presentation mode");
-        // Looking ahead for similar shapes revisits candidates: read each file's dimensions once.
-        Map<MediaEntry, Double> known = new IdentityHashMap<>();
-        ToDoubleFunction<MediaEntry> once = entry -> known.computeIfAbsent(entry, ratio::applyAsDouble);
-        boolean[] paired = new boolean[entries.size()];
+        Arranger arranger = new Arranger(entries.iterator(), photoMode, videoMode, screenRatio, matchSimilar, ratio);
         List<Slide> slides = new ArrayList<>();
-        for (int i = 0; i < entries.size(); i++) {
-            if (paired[i]) continue;
+        for (Slide slide = arranger.next(); slide != null; slide = arranger.next()) slides.add(slide);
+        return slides;
+    }
+    /** Decides one slide at a time, asking only for the entries and dimensions that slide depends on. */
+    static final class Arranger {
+        private final Iterator<MediaEntry> source;
+        private final List<MediaEntry> entries = new ArrayList<>();
+        private final BitSet paired = new BitSet();
+        private final int photoMode, videoMode;
+        private final double screenRatio;
+        private final boolean matchSimilar;
+        private final ToDoubleFunction<MediaEntry> once;
+        private int position;
+        Arranger(Iterator<MediaEntry> source, int photoMode, int videoMode, double screenRatio, boolean matchSimilar, ToDoubleFunction<MediaEntry> ratio) {
+            if (videoMode < AUTOMATIC || videoMode > PAIRS || photoMode < PHOTO_AUTOMATIC || photoMode > PHOTO_ALWAYS_TWO) throw new IllegalArgumentException("Invalid presentation mode");
+            this.source = source; this.photoMode = photoMode; this.videoMode = videoMode;
+            this.screenRatio = screenRatio; this.matchSimilar = matchSimilar;
+            // Looking ahead for similar shapes revisits candidates: read each file's dimensions once.
+            Map<MediaEntry, Double> known = new IdentityHashMap<>();
+            once = entry -> known.computeIfAbsent(entry, ratio::applyAsDouble);
+        }
+        private boolean has(int index) {
+            while (entries.size() <= index && source.hasNext()) entries.add(source.next());
+            return index < entries.size();
+        }
+        /** Null when the collection is complete. */
+        Slide next() {
+            while (has(position) && paired.get(position)) position++;
+            if (!has(position)) return null;
+            int i = position++;
             MediaEntry first = entries.get(i);
             boolean photo = first.isPhoto(), single = photo ? photoMode == PHOTO_ONE : videoMode == INDIVIDUAL;
             boolean automatic = photo ? photoMode == PHOTO_AUTOMATIC : videoMode == AUTOMATIC;
@@ -57,8 +81,8 @@ public final class PhotoSlides {
             if (!single && eligible(first, a, screenRatio, photoMode)) {
                 int checked = 0, matches = 0, limit = matchSimilar ? 12 : 1;
                 int window = photoMode == PHOTO_ALWAYS_TWO ? Integer.MAX_VALUE : 24;
-                for (int j = i + 1; j < entries.size() && (reach ? matches < limit && checked < window : checked < limit); j++) {
-                    if (paired[j]) continue;
+                for (int j = i + 1; (reach ? matches < limit && checked < window : checked < limit) && has(j); j++) {
+                    if (paired.get(j)) continue;
                     MediaEntry candidate = entries.get(j);
                     if (candidate.isPhoto() != photo) { if (reach) continue; break; }
                     checked++;
@@ -69,14 +93,10 @@ public final class PhotoSlides {
                     if (difference < score) { best = j; bestRatio = b; score = difference; }
                 }
             }
-            if (best >= 0) {
-                paired[best] = true;
-                MediaEntry second = entries.get(best);
-                slides.add(new Slide(first, a, second, bestRatio)); continue;
-            }
-            slides.add(new Slide(first, a));
+            if (best < 0) return new Slide(first, a);
+            paired.set(best);
+            return new Slide(first, a, entries.get(best), bestRatio);
         }
-        return slides;
     }
     public static boolean comfortable(double left, double right, double screenRatio) {
         double height = Math.min(1, screenRatio / (2 * Math.max(left, right)));

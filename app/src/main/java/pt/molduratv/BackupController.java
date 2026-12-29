@@ -123,7 +123,7 @@ public final class BackupController {
         });
     }
     private void preview(SettingsBackup.Data data) {
-        String order = new String[]{"Nome", "Data de modificação", "Aleatória","Data de captura"}[data.order];
+        String order = CollectionOrder.LABELS[data.order];
         new AlertDialog.Builder(activity).setTitle("Restaurar backup?")
             .setMessage(data.roots.size() + " pasta(s)\n" + data.seconds + " segundos por fotografia\nOrdem: " + order
                 + "\nImagem: " + (data.crop ? "Preencher com corte" : "Mostrar inteira")
