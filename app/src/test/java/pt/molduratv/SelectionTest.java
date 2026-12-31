@@ -42,6 +42,24 @@ public class SelectionTest {
         assertEquals(2,LivePhotos.together(entries,"file:/p/IMG_1.mov",LivePhotos.VIDEO).size());
         assertEquals(Collections.singletonList("file:/p/IMG_1.jpg"),LivePhotos.together(entries,"file:/p/IMG_1.jpg",LivePhotos.SEPARATE)); assertEquals(1,LivePhotos.together(entries,"file:/p/IMG_2.jpg",LivePhotos.BOTH).size());
     }
+    /** The quick search used while the viewer waits must agree with the association used by the presentation. */
+    @Test public void theCompanionIsTheSameOneThePresentationUses() {
+        Random random=new Random(5); String[] types={"jpg","heic","mov","MOV","png","mp4"}; int pairs=0;
+        for(int round=0;round<300;round++) {
+            List<MediaEntry> entries=new ArrayList<>(); Set<String> used=new HashSet<>();
+            for(int i=0;i<12;i++) { String uri="file:/"+(random.nextBoolean()?"p":"q")+"/"+(random.nextBoolean()?"IMG_":"img_")+random.nextInt(3)+"."+types[random.nextInt(types.length)]; if(used.add(uri)) entries.add(entry(uri,MediaEntry.supportedMime(uri,null))); }
+            // Video mode drops exactly the associated photographs, and each one is followed by its video when both are shown.
+            List<MediaEntry> both=LivePhotos.expand(entries,LivePhotos.BOTH),alone=LivePhotos.expand(entries,LivePhotos.VIDEO); Map<String,String> partner=new HashMap<>();
+            for(int i=0;i+1<both.size();i++) if(both.get(i).isPhoto() && !alone.contains(both.get(i))) { partner.put(both.get(i).uri,both.get(i+1).uri); partner.put(both.get(i+1).uri,both.get(i).uri); }
+            for(MediaEntry entry:entries) {
+                Set<String> expected=new HashSet<>(Collections.singleton(entry.uri));
+                if(partner.containsKey(entry.uri)) expected.add(partner.get(entry.uri));
+                if(expected.size()>1) pairs++;
+                assertEquals(expected,new HashSet<>(LivePhotos.together(entries,entry.uri,LivePhotos.BOTH)));
+            }
+        }
+        assertTrue("pairs found: "+pairs,pairs>50);
+    }
     @Test public void removingContentsKeepsThePlaceInTheSession() {
         MediaEntry a=photo("file:/a.jpg"),b=photo("file:/b.jpg"),c=photo("file:/c.jpg"); PhotoSlides.Slide one=new PhotoSlides.Slide(a,1),pair=new PhotoSlides.Slide(b,.7,c,.7);
         SessionRecovery.Result left=SessionRecovery.remove(Arrays.asList(one,pair),1,entry->entry==b,true); assertEquals(1,left.index); assertSame(c,left.slides.get(1).first); assertFalse(left.slides.get(1).paired());

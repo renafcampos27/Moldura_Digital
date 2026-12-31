@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.PhotoLayoutTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:35:26.135Z" hostname="RENATO" time="0.121">
+  <properties/>
+  <testcase name="photoChoiceDoesNotChangeVideoPairs" classname="pt.molduratv.PhotoLayoutTest" time="0.007"/>
+  <testcase name="alwaysTwoLooksPastVideosAndNeverPairsWithThem" classname="pt.molduratv.PhotoLayoutTest" time="0.002"/>
+  <testcase name="onlyWidePhotosStayAlone" classname="pt.molduratv.PhotoLayoutTest" time="0.0"/>
+  <testcase name="horizontalPhotosStayAloneWhileVerticalOnesShareTheScreen" classname="pt.molduratv.PhotoLayoutTest" time="0.0"/>
+  <testcase name="alwaysTwoPairsEveryShapeAndLeavesOnlyAnOddPhotoAlone" classname="pt.molduratv.PhotoLayoutTest" time="0.001"/>
+  <testcase name="backupKeepsTheChoiceAndOlderOnesKeepTheirBehaviour" classname="pt.molduratv.PhotoLayoutTest" time="0.038"/>
+  <testcase name="randomOrderPrefersTheClosestShapeAcrossVideos" classname="pt.molduratv.PhotoLayoutTest" time="0.001"/>
+  <testcase name="twoWidePhotosFitWholeInsideTheirHalves" classname="pt.molduratv.PhotoLayoutTest" time="0.001"/>
+  <testcase name="timeIsReadable" classname="pt.molduratv.PhotoLayoutTest" time="0.066"/>
+  <testcase name="oneAtATimeNeverPairs" classname="pt.molduratv.PhotoLayoutTest" time="0.002"/>
+  <testcase name="unreadablePhotosStayAlone" classname="pt.molduratv.PhotoLayoutTest" time="0.001"/>
+  <testcase name="automaticStillKeepsTheOriginalOrder" classname="pt.molduratv.PhotoLayoutTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

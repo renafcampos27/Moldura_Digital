@@ -1,0 +1,24 @@
+MolduraTV 1.5.1 — 30/12/2026 — versionCode 24
+Backups esquema 12, índice privado v3.
+
+ALTERAÇÕES
+Barra de controlos: nome e tempo numa linha própria. Antes ficavam
+cortados com letra grande ou com o nome de duas fotografias.
+Esconder um conteúdo deixou de bloquear a app em coleções grandes.
+Um ficheiro com o mesmo nome mas fora da Live Photo já não esconde outros.
+Menus do ecrã inicial separados em HomeMenus.
+Detalhes e medições: docs/VALIDATION.md.
+
+VALIDAÇÃO
+AGP 9.5.3, Gradle 9.9.4.
+175 testes JVM em 30 suites: zero falhas, erros ou ignorados.
+App e classes dos testes Android compiladas.
+Lint debug/release: 0 erros, 11 avisos (os mesmos da 1.5.0).
+R8 e redução/otimização de recursos release aprovados.
+Simulação com a atividade e o leitor reais (Robolectric, fora do projeto):
+37 cenários aprovados, 5 deles novos.
+
+LIMITES
+Testes Android não executados; nada foi verificado numa box ou TV.
+Nenhum APK gerado, copiado, assinado ou instalado pelo agente.
+Evidência: docs/evidence/1.5.1/.

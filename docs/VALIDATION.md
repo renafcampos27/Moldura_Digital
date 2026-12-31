@@ -1,6 +1,23 @@
-# Validação — 1.5.0
+# Validação — 1.5.1
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
+
+## Barra, letra grande e coleções grandes — 1.5.1
+
+175 testes JVM em 30 suites, 1 deles novo. App e testes Android compilados; lint debug/release e R8 aprovados. 37 cenários simulados, 5 deles novos. Testes Android não executados e nada verificado numa box.
+
+Medido antes e depois, na JVM do PC (Robolectric, fora do projeto), a 1920×1080:
+
+| Medição | 1.5.0 | 1.5.1 |
+|---|---|---|
+| Espaço para o nome, vídeo com Música | 299 px | 1454 px |
+| O mesmo com letra a 130% | 111 px, posição e tempo cortados | 1587 px, nada cortado |
+| Nome de um par com letra normal (precisa de 832 px) | Não cabia | Cabe |
+| Bloqueio ao esconder, 20 000 ficheiros | 397 a 550 ms | 3 a 26 ms |
+
+Os tempos variam com a carga do PC e servem para comparar, não para prever a box. Início, Opções, Pastas e Backups foram verificados com letra a 100% e 130%: nada sai do ecrã nem fica cortado fora das listas com deslocamento. Verificado e afastado: o tempo e os botões −10 s/+10 s aparecem logo no início de um vídeo que não estava preparado.
+
+Por validar na box: a barra lê-se bem à distância e a imagem encolhe sem saltos ao abri-la?
 
 ## Seleção e paragem — 1.5.0
 

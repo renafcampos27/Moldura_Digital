@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.BackgroundMusicTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:35:18.731Z" hostname="RENATO" time="0.085">
+  <properties/>
+  <testcase name="aRefusedRequestIsNotHeld" classname="pt.molduratv.BackgroundMusicTest" time="0.013"/>
+  <testcase name="theSoundIsAskedOnceAndGivenBackOnce" classname="pt.molduratv.BackgroundMusicTest" time="0.001"/>
+  <testcase name="aLowerVolumeRequestChangesNothing" classname="pt.molduratv.BackgroundMusicTest" time="0.001"/>
+  <testcase name="noticesThatArriveAfterGivingBackAreIgnored" classname="pt.molduratv.BackgroundMusicTest" time="0.001"/>
+  <testcase name="aBriefInterruptionWaitsAndThenContinues" classname="pt.molduratv.BackgroundMusicTest" time="0.002"/>
+  <testcase name="anotherAppTakingTheSoundEndsTheTurn" classname="pt.molduratv.BackgroundMusicTest" time="0.0"/>
+  <testcase name="schemaElevenKeepsTheOptionAndOlderBackupsLeaveItOff" classname="pt.molduratv.BackgroundMusicTest" time="0.046"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

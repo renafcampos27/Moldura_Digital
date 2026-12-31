@@ -8,7 +8,7 @@ import java.util.Locale;
 /** Playback controls in their own strip below the picture; the stage shrinks so nothing is covered. */
 @android.annotation.SuppressLint("ViewConstructor") // Created only in code, never from XML.
 final class PresentationBar extends LinearLayout {
-    static final int HEIGHT=92;
+    static final int HEIGHT=108;
     interface Actions { void previous(); void playPause(); void next(); void seek(long delta); void info(); void music(); }
     final TextView title,detail;
     private final Button play,back,forward;
@@ -19,10 +19,11 @@ final class PresentationBar extends LinearLayout {
         progress=new ProgressBar(context,null,android.R.attr.progressBarStyleHorizontal); progress.setMax(1000); progress.setFocusable(false);
         progress.setProgressTintList(TvStyle.accent()); progress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(TvStyle.MUTED));
         addView(progress,new LayoutParams(-1,dp(4)));
-        LinearLayout row=new LinearLayout(context); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(48),0,dp(36),dp(12));
-        LinearLayout words=new LinearLayout(context); words.setOrientation(VERTICAL);
-        title=line(16,TvStyle.TEXT); detail=line(14,TvStyle.MUTED); words.addView(title); words.addView(detail);
-        LayoutParams wide=new LayoutParams(0,-2,1); wide.setMarginEnd(dp(20)); row.addView(words,wide);
+        // The name has a whole line: next to the buttons it had no room with large text or two file names.
+        LinearLayout words=new LinearLayout(context); words.setGravity(Gravity.CENTER_VERTICAL); words.setPadding(dp(48),dp(8),dp(48),0);
+        title=line(16,TvStyle.TEXT); detail=line(14,TvStyle.MUTED);
+        LayoutParams wide=new LayoutParams(0,-2,1); wide.setMarginEnd(dp(20)); words.addView(title,wide); words.addView(detail); addView(words);
+        LinearLayout row=new LinearLayout(context); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(48),0,dp(40),0);
         row.addView(button("Anterior",actions::previous));
         back=button("−10 s",()->actions.seek(-10000)); back.setContentDescription("Recuar 10 segundos"); row.addView(back);
         play=button("Continuar",actions::playPause); play.setMinWidth(dp(124)); row.addView(play);

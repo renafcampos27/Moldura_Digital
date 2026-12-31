@@ -50,12 +50,20 @@ public final class LivePhotos {
     /** Every original shown together with this one, itself included. */
     static List<String> together(List<MediaEntry> collection,String uri,int mode) {
         List<String> result=new ArrayList<>(); result.add(uri);
-        if(mode!=SEPARATE) for(List<MediaEntry> group:groups(collection,BOTH)) {
-            boolean here=false; for(MediaEntry entry:group) here|=entry.uri.equals(uri);
-            if(here) for(MediaEntry entry:group) if(!result.contains(entry.uri)) result.add(entry.uri);
+        MediaEntry chosen=null; for(MediaEntry entry:collection) if(entry.uri.equals(uri)) { chosen=entry; break; }
+        String key=mode==SEPARATE || chosen==null?null:key(chosen); if(key==null) return result;
+        // Only names that match are looked into: this runs while the viewer waits, over the whole collection.
+        String name=base(chosen.name); MediaEntry photo=null,video=null; int photos=0,videos=0;
+        for(MediaEntry entry:collection) {
+            boolean image=entry.mime.equals("image/jpeg") || entry.mime.equals("image/heic") || entry.mime.equals("image/heif"),movie=entry.mime.equals("video/quicktime");
+            if(!image && !movie || !name.equalsIgnoreCase(base(entry.name)) || !key.equals(key(entry))) continue;
+            if(image) { photo=entry; photos++; } else { video=entry; videos++; }
         }
+        // The same rule as the association itself: exactly one photograph and one video, and this is one of them.
+        if(photos==1 && videos==1 && (photo==chosen || video==chosen)) for(MediaEntry entry:Arrays.asList(photo,video)) if(!result.contains(entry.uri)) result.add(entry.uri);
         return result;
     }
+    private static String base(String name) { int dot=name.lastIndexOf('.'); return dot<0?name:name.substring(0,dot); }
     private static String key(MediaEntry entry) {
         try {
             URI uri=URI.create(entry.uri); String path=uri.getPath(); int dot=entry.name.lastIndexOf('.');

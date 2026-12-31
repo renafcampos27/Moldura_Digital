@@ -19,11 +19,11 @@ Ecrã inicial
 └── Backups e manutenção: guardar, restaurar, rede, atualizações, diagnóstico
 ```
 
-Todos os menus usam o mesmo painel lateral (`MenuPanel`). Cada linha mostra o valor atual, as listas abrem na opção escolhida e Voltar regressa ao nível anterior. Cores, foco e texto estão em `TvStyle`. As confirmações e as listas de seleção múltipla continuam a usar os diálogos do Android.
+Todos os menus usam o mesmo painel lateral (`MenuPanel`). Os do ecrã inicial estão em `HomeMenus` desde a 1.5.1. Cada linha mostra o valor atual, as listas abrem na opção escolhida e Voltar regressa ao nível anterior. Cores, foco e texto estão em `TvStyle`. As confirmações e as listas de seleção múltipla continuam a usar os diálogos do Android.
 
 ## Controlos da apresentação
 
-`PresentationBar` ocupa 92 dp no fundo do ecrã. Enquanto está aberta, a área da imagem (`stage`) encolhe na mesma medida, por isso nada fica tapado; ao fechar, a imagem volta ao tamanho total. O enquadramento dos pares é recalculado para a área disponível.
+`PresentationBar` ocupa 108 dp no fundo do ecrã (92 até à 1.5.0): o nome e a posição numa linha, os botões noutra. Enquanto está aberta, a área da imagem (`stage`) encolhe na mesma medida, por isso nada fica tapado; ao fechar, a imagem volta ao tamanho total. O enquadramento dos pares é recalculado para a área disponível.
 
 - OK, cima ou baixo abre a barra com o foco em Pausa. Voltar fecha a barra; Voltar outra vez termina a apresentação.
 - Anterior e Seguinte mantêm a barra aberta. Fecha após 5 segundos sem utilização, ou mais tarde se a acessibilidade do Android o pedir. Desde a 1.4.0, em pausa fica aberta e, com Música de fundo ligada, tem o botão Música: ver [BACKGROUND-MUSIC.md](BACKGROUND-MUSIC.md).
