@@ -9,7 +9,7 @@ import java.util.Locale;
 @android.annotation.SuppressLint("ViewConstructor") // Created only in code, never from XML.
 final class PresentationBar extends LinearLayout {
     static final int HEIGHT=108;
-    interface Actions { void previous(); void playPause(); void next(); void seek(long delta); void info(); void music(); }
+    interface Actions { void previous(); void playPause(); void next(); /** direction is -1 or 1; held is how long the button has been down. */ void seek(int direction,long held,long now); void info(); void music(); }
     final TextView title,detail;
     private final Button play,back,forward;
     private final ProgressBar progress;
@@ -25,9 +25,9 @@ final class PresentationBar extends LinearLayout {
         LayoutParams wide=new LayoutParams(0,-2,1); wide.setMarginEnd(dp(20)); words.addView(title,wide); words.addView(detail); addView(words);
         LinearLayout row=new LinearLayout(context); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(48),0,dp(40),0);
         row.addView(button("Anterior",actions::previous));
-        back=button("−10 s",()->actions.seek(-10000)); back.setContentDescription("Recuar 10 segundos"); row.addView(back);
+        back=seek("−10 s",-1,actions); back.setContentDescription("Recuar 10 segundos"); row.addView(back);
         play=button("Continuar",actions::playPause); play.setMinWidth(dp(124)); row.addView(play);
-        forward=button("+10 s",()->actions.seek(10000)); forward.setContentDescription("Avançar 10 segundos"); row.addView(forward);
+        forward=seek("+10 s",1,actions); forward.setContentDescription("Avançar 10 segundos"); row.addView(forward);
         row.addView(button("Seguinte",actions::next)); row.addView(button("Informação",actions::info));
         if(music) row.addView(button("Música",actions::music));
         addView(row,new LayoutParams(-1,0,1));
@@ -40,6 +40,20 @@ final class PresentationBar extends LinearLayout {
     private Button button(String title,Runnable action) {
         Button view=TvStyle.button(getContext(),title,false,action); view.setTextSize(15); view.setMinWidth(0); view.setMinimumWidth(0);
         LayoutParams params=new LayoutParams(-2,dp(52)); params.setMarginEnd(dp(8)); view.setLayoutParams(params); return view;
+    }
+    /** One press moves ten seconds; held, it goes on until the button is let go. */
+    private Button seek(String title,int direction,Actions actions) {
+        Button view=button(title,()->actions.seek(direction,0,android.os.SystemClock.uptimeMillis())); boolean[] held={false};
+        view.setOnKeyListener((v,key,event)-> {
+            if(key!=KeyEvent.KEYCODE_DPAD_CENTER && key!=KeyEvent.KEYCODE_ENTER && key!=KeyEvent.KEYCODE_NUMPAD_ENTER) return false;
+            if(event.getAction()==KeyEvent.ACTION_DOWN) {
+                held[0]=event.getRepeatCount()>0;
+                if(held[0]) actions.seek(direction,Math.max(1,event.getEventTime()-event.getDownTime()),event.getEventTime());
+                return held[0];
+            }
+            boolean was=held[0]; held[0]=false; if(was) v.setPressed(false); return was; // Letting go is not another press.
+        });
+        return view;
     }
     boolean shown() { return getVisibility()==VISIBLE; }
     void focusPlay() { play.requestFocus(); }

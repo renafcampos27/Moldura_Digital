@@ -1,0 +1,25 @@
+MolduraTV 1.6.0 — 31/12/2026 — versionCode 25
+Backups esquema 12, índice privado v3.
+
+ALTERAÇÕES
+Fotografias novas entram na apresentação e no protetor sem os reiniciar.
+Conteúdos que falhem por instantes voltam sozinhos.
+Um vídeo longo continua no instante em que ficou.
+Pausa pela tecla do comando mostra a barra; em pausa o ecrã pode descansar.
+Botões e teclas de avanço continuam enquanto estiverem premidos.
+Detalhes e medições: docs/LONG-SESSIONS.md.
+
+VALIDAÇÃO
+AGP 9.5.3, Gradle 9.9.4.
+179 testes JVM em 31 suites: zero falhas, erros ou ignorados.
+App e classes dos testes Android compiladas.
+Lint debug/release: 0 erros, 11 avisos (os mesmos da 1.5.1).
+R8 release aprovado.
+Simulação com a atividade e o leitor reais (Robolectric, fora do projeto):
+52 cenários aprovados, 15 deles novos. Um antigo falhou uma vez e passou
+nas 9 repetições; causa não apurada (docs/VALIDATION.md).
+
+LIMITES
+Testes Android não executados; nada foi verificado numa box ou TV.
+Nenhum APK gerado, copiado, assinado ou instalado pelo agente.
+Evidência: docs/evidence/1.6.0/.

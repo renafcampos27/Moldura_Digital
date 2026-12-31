@@ -197,3 +197,7 @@ A apresentação começa sem esperar pela coleção toda, a ordem aleatória mud
 Ligar e desligar pastas sem as retirar da coleção, esconder um conteúdo a partir de **Informação** e terminar a apresentação após algumas horas sem usar o comando. [Regras e limites](docs/SELECTION.md). Backups atuais: esquema 12.
 
 Na 1.5.1, a barra de controlos tem uma linha inteira para o nome e o tempo, e esconder um conteúdo deixou de bloquear a app em coleções grandes.
+
+## Dias seguidos ligada — 1.6.0
+
+As fotografias novas entram na apresentação sem a reiniciar, uma pasta que falhe por instantes volta sozinha e um vídeo longo continua onde ficou. Em pausa, o ecrã pode descansar. [Regras, medições e limites](docs/LONG-SESSIONS.md).

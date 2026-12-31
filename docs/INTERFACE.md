@@ -27,8 +27,8 @@ Todos os menus usam o mesmo painel lateral (`MenuPanel`). Os do ecrã inicial es
 
 - OK, cima ou baixo abre a barra com o foco em Pausa. Voltar fecha a barra; Voltar outra vez termina a apresentação.
 - Anterior e Seguinte mantêm a barra aberta. Fecha após 5 segundos sem utilização, ou mais tarde se a acessibilidade do Android o pedir. Desde a 1.4.0, em pausa fica aberta e, com Música de fundo ligada, tem o botão Música: ver [BACKGROUND-MUSIC.md](BACKGROUND-MUSIC.md).
-- Quando há um só vídeo no ecrã, mostra o tempo, o progresso e os botões −10 s e +10 s. Num par não, porque cada vídeo tem a sua duração. As teclas de avanço e recuo rápido fazem o mesmo.
-- Com a barra fechada, ← e → e as teclas multimédia atuam sem mostrar nada por cima da imagem.
+- Quando há um só vídeo no ecrã, mostra o tempo, o progresso e os botões −10 s e +10 s. Num par não, porque cada vídeo tem a sua duração. As teclas de avanço e recuo rápido fazem o mesmo. Mantidos premidos, continuam a avançar em passos cada vez maiores (1.6.0).
+- Com a barra fechada, ← e → e as teclas multimédia atuam sem mostrar nada por cima da imagem. A exceção, desde a 1.6.0, é a tecla de pausa: abre a barra, para a imagem parada não parecer um bloqueio.
 
 ## Fotografias por ecrã
 

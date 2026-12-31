@@ -25,6 +25,18 @@ final class CollectionIndex extends SQLiteOpenHelper {
         if(old<3 && next>=3) db.execSQL("ALTER TABLE metadata ADD COLUMN zone TEXT");
         db.delete("metadata",null,null);
     }
+    /** What the index holds, when known: looking at the same folders again must not write it all again. */
+    private List<MediaEntry> held;
+    private List<String> heldRoots;
+    private void hold(List<String> roots,List<MediaEntry> entries) { heldRoots=roots==null?null:new ArrayList<>(roots); held=entries==null?null:new ArrayList<>(entries); }
+    private boolean holds(List<String> roots,List<MediaEntry> entries) {
+        if(held==null || !roots.equals(heldRoots) || held.size()!=entries.size()) return false;
+        for(int i=0;i<held.size();i++) {
+            MediaEntry a=held.get(i),b=entries.get(i);
+            if(a!=b && !(a.uri.equals(b.uri) && a.name.equals(b.name) && a.mime.equals(b.mime) && a.modified==b.modified && a.size==b.size)) return false;
+        }
+        return true;
+    }
     synchronized List<MediaEntry> load(List<String> roots) {
         List<MediaEntry> result = new ArrayList<>();
         try {
@@ -39,9 +51,11 @@ final class CollectionIndex extends SQLiteOpenHelper {
                 }
             }
         } catch (RuntimeException ignored) { result.clear(); }
-        return result;
+        hold(roots,result.isEmpty()?null:result); return result;
     }
     synchronized boolean save(List<String> roots, List<MediaEntry> entries) {
+        if (holds(roots,entries)) return true;
+        hold(null,null);
         SQLiteDatabase db;
         try { db = getWritableDatabase(); db.beginTransaction(); }
         catch (RuntimeException error) { return false; }
@@ -58,7 +72,7 @@ final class CollectionIndex extends SQLiteOpenHelper {
             }
             ContentValues config = new ContentValues(); config.put("id",1); config.put("roots",new JSONArray(roots).toString());
             if(db.insertWithOnConflict("configuration",null,config,SQLiteDatabase.CONFLICT_REPLACE)<0) throw new SQLiteException("Index configuration failed");
-            db.setTransactionSuccessful(); return true;
+            db.setTransactionSuccessful(); hold(roots,entries); return true;
         } catch (RuntimeException error) { return false; }
         finally { db.endTransaction(); }
     }
@@ -89,6 +103,7 @@ final class CollectionIndex extends SQLiteOpenHelper {
         finally { db.endTransaction(); }
     }
     synchronized boolean clearIndex() {
+        hold(null,null);
         SQLiteDatabase db;
         try { db=getWritableDatabase(); db.beginTransaction(); } catch (RuntimeException error) { return false; }
         try {

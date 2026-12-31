@@ -32,6 +32,9 @@ final class DreamPlayback {
     private long leftBufferSince,rightBufferSince;
     /** Only with background music: the sound is borrowed for each video that is heard. */
     private final SoundTurn sound;
+    final SessionHealth health=new SessionHealth();
+    /** Told when a file may only be away for now. */
+    Runnable missed=()->{};
     DreamPlayback(Context context,SettingsBackup.Data settings) { this(context,settings,null,null); }
     DreamPlayback(Context context,SettingsBackup.Data settings,ScreenInfo info,SessionPosition session) {
         this.info=info; this.session=session; this.context=context; this.settings=settings; diagnostics=new Diagnostics(context);
@@ -47,7 +50,7 @@ final class DreamPlayback {
     private PlayerView view() { PlayerView view=new PlayerView(context); view.setUseController(false); view.setKeepContentOnPlayerReset(true); view.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT); return view; }
     void collection(List<PhotoSlides.Slide> prepared) {
         if(closed) return;
-        pending=DreamProgression.queue(slides,pending,prepared);
+        pending=SessionRecovery.remove(DreamProgression.queue(slides,pending,prepared),0,health::hopeless,false).slides;
         // An active pair keeps its readers, positions and audible turn until its boundary.
         if(left!=null) return;
         if(!positioned && slides.isEmpty() && !pending.isEmpty()) { positioned=true; if(session!=null) position=session.start(pending); }
@@ -177,6 +180,7 @@ final class DreamPlayback {
         if(error!=null) diagnostics.playback(entry==null?"Protetor":entry.name,error);
         else diagnostics.record(entry==null?"Protetor":entry.name,"Protetor de ecrã",reason);
         if(slide.paired()) { singles(first); return; }
+        if(entry!=null) { health.failed(entry.uri,error!=null && MediaPlayers.away(error)); if(health.missed()) missed.run(); }
         slides.remove(position); settle(position);
     }
     private void singles() { singles(null); }

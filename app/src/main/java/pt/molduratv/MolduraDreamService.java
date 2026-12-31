@@ -19,6 +19,9 @@ public final class MolduraDreamService extends DreamService {
     private SessionPosition position;
     private volatile Future<?> preparation;
     private final Runnable refresh=this::load;
+    /** A screensaver may run for days: new contents, and those that were away, join it. */
+    private final Runnable look=()-> { if(preparation!=null && !preparation.isDone()) look(SessionHealth.FIRST); else load(); };
+    private void look(long delay) { if(delay<0) return; handler.removeCallbacks(this.look); handler.postDelayed(this.look,delay); }
     @Override public void onAttachedToWindow() {
         super.onAttachedToWindow(); setInteractive(false); setFullscreen(true); setScreenBright(true);
         if(getWindow()!=null) getWindow().setColorMode(android.content.pm.ActivityInfo.COLOR_MODE_HDR);
@@ -29,15 +32,16 @@ public final class MolduraDreamService extends DreamService {
         PhotoMetadata reader=new PhotoMetadata(getContentResolver(),CollectionIndex.get(this)); metadata=reader;
         playback=new DreamPlayback(this,settings,new ScreenInfo(this,settings.screenInfo,worker,reader::readCapture),
             position=new SessionPosition(this,settings.resume,settings.order)); setContentView(playback.root);
+        playback.missed=()->look(playback.health.early());
         watcher=new StorageWatcher(this,(mounted,path)-> {
             if(!running) return;
-            if(!mounted) playback.removeVolume(path);
+            playback.health.sourcesChanged(); if(!mounted) playback.removeVolume(path);
             generation++; handler.removeCallbacks(refresh); handler.postDelayed(refresh,1000);
         }); watcher.start(); load();
     }
     private void load() {
         if(!running) return;
-        int token=++generation;
+        int token=++generation; look(playback.health.looked());
         if(preparation!=null) preparation.cancel(true);
         SettingsBackup.Data configuration=settings; PhotoMetadata reader=metadata;
         boolean saved=showSaved; showSaved=false;

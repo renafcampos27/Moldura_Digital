@@ -30,7 +30,23 @@ final class SessionPosition {
         return null;
     }
     int start(List<PhotoSlides.Slide> slides) { return enabled?index(slides,preferences.getString("last",null)):0; }
-    void save(PhotoSlides.Slide slide) { if(enabled && slide!=null) preferences.edit().putString("last",slide.first.uri).apply(); }
+    void save(PhotoSlides.Slide slide) {
+        if(!enabled || slide==null) return;
+        SharedPreferences.Editor edit=preferences.edit();
+        if(!slide.first.uri.equals(preferences.getString("last",null))) edit.putString("last",slide.first.uri).remove("at");
+        edit.apply();
+    }
+    /** Where a long video was left; a video hardly begun, or almost over, starts again. */
+    static long worthKeeping(long at,long duration) { return duration>0 && at>=30_000 && duration-at>=30_000?at:0; }
+    void leave(PhotoSlides.Slide slide,long at,long duration) {
+        if(!enabled || slide==null || !slide.first.uri.equals(preferences.getString("last",null))) return;
+        long kept=single(slide)?worthKeeping(at,duration):0;
+        if(kept>0) preferences.edit().putLong("at",kept).apply(); else preferences.edit().remove("at").apply();
+    }
+    long moment(PhotoSlides.Slide slide) {
+        return enabled && single(slide) && slide.first.uri.equals(preferences.getString("last",null))?preferences.getLong("at",0):0;
+    }
+    private static boolean single(PhotoSlides.Slide slide) { return !slide.paired() && !slide.first.isPhoto(); }
     /** A finished presentation starts again from the beginning. */
-    void clear() { if(enabled) preferences.edit().remove("last").apply(); }
+    void clear() { if(enabled) preferences.edit().remove("last").remove("at").apply(); }
 }

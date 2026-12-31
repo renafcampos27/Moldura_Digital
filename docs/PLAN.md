@@ -163,6 +163,10 @@ Atualização para `versionName '1.0.0'` (`versionCode 18`), mantendo backups no
 
 `TvStyle` (cores, foco e texto), `MenuPanel` (todos os menus) e `PresentationBar` (controlos por baixo da imagem). `PhotoSlides` separa a regra das fotografias (`photoLayout`) da dos vídeos (`layoutMode`). Deixa de usar o `PlayerControlView` do Media3. Ver [INTERFACE.md](INTERFACE.md).
 
+## Apresentações longas — 1.6.0
+
+`SessionHealth` e `SeekPace` são regras puras, sem dependências do Android. `MainActivity` e `MolduraDreamService` procuram nas pastas de 30 em 30 minutos. Ver [LONG-SESSIONS.md](LONG-SESSIONS.md).
+
 ## Menus à parte — 1.5.1
 
 `HomeMenus` reúne os menus do ecrã inicial e fala com `MainActivity` só através de `HomeMenus.Host`. A apresentação continua em `MainActivity`.

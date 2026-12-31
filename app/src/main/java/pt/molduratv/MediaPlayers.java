@@ -83,6 +83,13 @@ final class MediaPlayers {
     static boolean undecodable(Tracks tracks,int type) { return tracks.containsType(type) && !tracks.isTypeSupported(type,true); }
     /** Also true when the reader found sound but no picture it recognises, as in DV or Cinepak files. */
     static boolean noPicture(Tracks tracks) { return !tracks.isEmpty() && !tracks.containsType(C.TRACK_TYPE_VIDEO) || undecodable(tracks,C.TRACK_TYPE_VIDEO); }
+    /** The file could not be reached, as opposed to one that is damaged or in an unknown format. */
+    static boolean away(PlaybackException error) {
+        if(error.errorCode<2000 || error.errorCode>=3000 || error.errorCode==PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE) return false;
+        for(Throwable cause=error;cause!=null;cause=cause.getCause())
+            if(cause instanceof java.io.EOFException || cause instanceof androidx.media3.exoplayer.upstream.Loader.UnexpectedLoaderException) return false;
+        return true;
+    }
     static String sampleMime(Tracks tracks,int type) {
         for(Tracks.Group group:tracks.getGroups()) if(group.getType()==type && group.length>0) {
             String mime=group.getTrackFormat(0).sampleMimeType; if(mime!=null) return mime;
