@@ -54,3 +54,19 @@ Esquema 10, com `photosPerScreen`. Os esquemas 1 a 9 continuam a ser aceites. Ve
 Os ecrãs foram desenhados na JVM com Robolectric a 1920×1080, com a atividade real e quatro fotografias: menus, barra, pausa, avanço, Voltar e percurso do foco. As imagens estão em `docs/evidence/1.1.0/`. O Robolectric foi usado fora do projeto e não ficou como dependência.
 
 Por validar na box: mudança de tamanho de vídeos, 4K/HDR e pares de vídeos ao abrir a barra; leitura à distância; comando real; TalkBack.
+
+## Percorrer a coleção — 1.11.0
+
+Medido com 3000 fotografias, com a tecla premida a repetir 20 vezes por segundo, como num comando:
+
+| Manter → premido | 1.10.3 | 1.11.0 |
+|---|---|---|
+| No primeiro segundo e meio | Cerca de 19 por segundo | 4 por segundo, para acertar |
+| Ao fim de 5 segundos | 92 conteúdos | 355 conteúdos |
+| Atravessar 3000 | Mais de 2 minutos e meio | Cerca de 20 segundos, calculado |
+| Posição à vista | Não | Número, total e pasta |
+| Chegar ao fim com «Repetir coleção» desligado | Encerrava a apresentação | Espera no último |
+
+O passo cresce com o tamanho da coleção. Um toque continua a mudar um conteúdo, e no fim da coleção repete ou termina como antes. As teclas ⏮ e ⏭ do comando funcionam da mesma forma.
+
+Por validar na box: o ritmo é confortável com o teu comando? Alguns comandos repetem a tecla mais devagar.

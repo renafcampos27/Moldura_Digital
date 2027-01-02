@@ -4,10 +4,10 @@
 
 O repositório usado pela app é **renafcampos27/Moldura_Digital**. O atualizador consulta apenas Releases públicas estáveis; não necessita de login nem inclui tokens. O agente não gera APKs. A geração e assinatura são feitas pelo utilizador no Android Studio.
 
-1. Em `app/build.gradle`, aumentar **ambos** os campos ao preparar uma versão nova. A versão atual do projeto já está definida como `versionName = '1.10.3'` e `versionCode = 32`.
+1. Em `app/build.gradle`, aumentar **ambos** os campos ao preparar uma versão nova. A versão atual do projeto já está definida como `versionName = '1.11.0'` e `versionCode = 33`.
 2. No Android Studio, gerar um APK universal assinado com **a mesma chave da versão instalada**. Manter também `applicationId 'pt.molduratv'`. A app não instala AAB nem conjuntos de APKs divididos por arquitetura.
-3. No GitHub, abrir [Releases](https://github.com/renafcampos27/Moldura_Digital/releases) e criar uma publicação com a tag **`v1.10.3`**. A tag deve corresponder ao `versionName` do APK, com prefixo `v` opcional e formato numérico `MAJOR.MINOR.PATCH`.
-4. Anexar **um único APK elegível**, preferencialmente chamado **`MolduraTV-1.10.3.apk`**. Também são aceites `MolduraTV-v1.10.3.apk` ou `app-release.apk`. Se houver vários ficheiros elegíveis, a app pede para corrigir a publicação em vez de escolher um arbitrariamente.
+3. No GitHub, abrir [Releases](https://github.com/renafcampos27/Moldura_Digital/releases) e criar uma publicação com a tag **`v1.11.0`**. A tag deve corresponder ao `versionName` do APK, com prefixo `v` opcional e formato numérico `MAJOR.MINOR.PATCH`.
+4. Anexar **um único APK elegível**, preferencialmente chamado **`MolduraTV-1.11.0.apk`**. Também são aceites `MolduraTV-v1.11.0.apk` ou `app-release.apk`. Se houver vários ficheiros elegíveis, a app pede para corrigir a publicação em vez de escolher um arbitrariamente.
 5. Publicar como Release estável, sem marcar como draft/prerelease, e selecioná-la como a versão mais recente. O GitHub deve disponibilizar o campo `digest` SHA-256 do anexo. Se estiver ausente, remover e voltar a anexar o ficheiro através da interface do GitHub.
 6. Na versão anterior instalada na box, abrir **Backups e manutenção → Procurar atualizações** (**Atualizações** até à 1.0.0), confirmar o descarregamento e seguir a confirmação do Android.
 

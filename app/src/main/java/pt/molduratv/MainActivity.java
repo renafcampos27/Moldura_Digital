@@ -58,7 +58,10 @@ public final class MainActivity extends ComponentActivity {
     private AlertDialog filterProgress;
     private boolean infoBusy,infoResumeIntent,restartAfterScan;
     private SessionHealth health = new SessionHealth();
-    private final SeekPace seekPace = new SeekPace();
+    private final SeekPace seekPace = new SeekPace(), browsePace = new SeekPace();
+    /** Where the viewer is while an arrow is held. */
+    private TextView place;
+    private final Runnable hidePlace = () -> { if (place != null) place.setVisibility(View.GONE); };
     /** Every content became unreachable at once: the presentation returns with them, unless someone uses the remote. */
     private boolean awaitingSource;
     private int awaited;
@@ -184,7 +187,7 @@ public final class MainActivity extends ComponentActivity {
         options.addView(button("Protetor de ecrã", () -> ScreensaverSettings.show(this)));
         options.addView(button("Backups e manutenção", menus::maintenance));
         home.addView(options);
-        TextView help = text("Na apresentação: ← → mudam de conteúdo · OK abre os controlos · INFO mostra os detalhes · Voltar termina", 14, TvStyle.MUTED);
+        TextView help = text("Na apresentação: ← → mudam de conteúdo (manter acelera) · OK abre os controlos · INFO mostra os detalhes · Voltar termina", 14, TvStyle.MUTED);
         help.setPadding(0, dp(24), 0, 0); home.addView(help);
         setContentView(scroll); updateSummary(); addButton.requestFocus();
     }
@@ -1302,13 +1305,13 @@ public final class MainActivity extends ComponentActivity {
         if (presenting && player != null && event.getAction() == KeyEvent.ACTION_DOWN) {
             int key = event.getKeyCode();
             if(key==KeyEvent.KEYCODE_INFO || key==KeyEvent.KEYCODE_MENU) { if(event.getRepeatCount()==0) showContentInfo(); return true; }
-            if (key == KeyEvent.KEYCODE_MEDIA_NEXT) { next(); return true; }
-            if (key == KeyEvent.KEYCODE_MEDIA_PREVIOUS) { previous(); return true; }
+            if (key == KeyEvent.KEYCODE_MEDIA_NEXT) { move(1, event); return true; }
+            if (key == KeyEvent.KEYCODE_MEDIA_PREVIOUS) { move(-1, event); return true; }
             boolean visible = controls != null && controls.shown();
             if (visible) keepControls();
             if (!visible) {
-                if (key == KeyEvent.KEYCODE_DPAD_RIGHT) { next(); return true; }
-                if (key == KeyEvent.KEYCODE_DPAD_LEFT) { previous(); return true; }
+                if (key == KeyEvent.KEYCODE_DPAD_RIGHT) { move(1, event); return true; }
+                if (key == KeyEvent.KEYCODE_DPAD_LEFT) { move(-1, event); return true; }
                 if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER || key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN) {
                     showControls(); return true;
                 }
@@ -1326,6 +1329,28 @@ public final class MainActivity extends ComponentActivity {
             }
         }
         return false;
+    }
+    private void move(int direction, KeyEvent event) {
+        if (event.getRepeatCount() == 0) { if (direction > 0) next(); else previous(); return; }
+        // Held down, it crosses the collection and waits at its ends: letting go too late must not end the presentation.
+        int count = player.getMediaItemCount(), at = player.getCurrentMediaItemIndex();
+        if (transitionBusy) return;
+        int step = browsePace.contents(event.getEventTime() - event.getDownTime(), event.getEventTime(), count); if (step == 0) return;
+        int target = Math.max(0, Math.min(count - 1, at + direction * step));
+        finishInfo(true); if (target != at) transitionTo(target);
+        showPlace(target, count);
+    }
+    private void showPlace(int index, int count) {
+        if (controls != null && controls.shown()) return; // The bar already tells.
+        if (place == null || place.getParent() != playback) {
+            place = text("", 22, TvStyle.TEXT); place.setBackground(TvStyle.background(this, TvStyle.BG, 0)); place.setPadding(dp(20), dp(10), dp(20), dp(10)); place.setFocusable(false);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); params.bottomMargin = dp(40); playback.addView(place, params);
+        }
+        String folder = index < slides.size() ? NameOrder.place(slides.get(index).first.uri) : null;
+        String where = preparing ? getString(R.string.item_position_preparing, index + 1) : getString(R.string.item_position, index + 1, count);
+        if (folder != null) where = getString(R.string.place_in_folder, where, folder.substring(folder.lastIndexOf('/') + 1));
+        place.setText(where);
+        place.setVisibility(View.VISIBLE); handler.removeCallbacks(hidePlace); handler.postDelayed(hidePlace, 1200);
     }
     private void next() {
         finishInfo(true);

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.SelectionTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2027-01-02T16:29:36.719Z" hostname="RENATO" time="0.31">
+  <properties/>
+  <testcase name="networkFoldersAreMatchedByTheirTree" classname="pt.molduratv.SelectionTest" time="0.004"/>
+  <testcase name="aFolderThatLeavesTheCollectionIsForgotten" classname="pt.molduratv.SelectionTest" time="0.003"/>
+  <testcase name="backupsKeepTheSelectionFromSchemaTwelveOnly" classname="pt.molduratv.SelectionTest" time="0.013"/>
+  <testcase name="theCompanionIsTheSameOneThePresentationUses" classname="pt.molduratv.SelectionTest" time="0.14"/>
+  <testcase name="aFolderSwitchedOffStaysOutAndTheMostSpecificOneDecides" classname="pt.molduratv.SelectionTest" time="0.127"/>
+  <testcase name="hiddenContentsComeBackAndTheLimitHolds" classname="pt.molduratv.SelectionTest" time="0.014"/>
+  <testcase name="aLivePhotoIsHiddenWithItsVideo" classname="pt.molduratv.SelectionTest" time="0.004"/>
+  <testcase name="removingContentsKeepsThePlaceInTheSession" classname="pt.molduratv.SelectionTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

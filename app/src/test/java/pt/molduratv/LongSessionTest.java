@@ -31,6 +31,12 @@ public class LongSessionTest {
         SeekPace shorter=new SeekPace(); for(long held=500;held<=10_000;held+=250) assertEquals(10_000,shorter.step(held,20_000+held,180_000));
         assertEquals("unknown duration",10_000,new SeekPace().step(9000,50_000,-1));
     }
+    @Test public void anyCollectionIsCrossedInAboutTwentySeconds() {
+        for(int count:new int[]{30,100,1000,3000,20000}) {
+            SeekPace pace=new SeekPace(); int at=0,calm=0; long held=500; for(;at<count && held<60_000;held+=50) { int step=pace.contents(held,10_000+held,count); at+=step; if(held<1500) calm=at; }
+            assertTrue(count+" in "+held,held<=22_000); assertTrue("precise at first",calm<=4);
+        }
+    }
     @Test public void onlyAVideoLeftHalfwayKeepsItsPlace() {
         assertEquals(2_400_000,SessionPosition.worthKeeping(2_400_000,3_600_000));
         assertEquals(0,SessionPosition.worthKeeping(20_000,3_600_000)); assertEquals(0,SessionPosition.worthKeeping(3_590_000,3_600_000));

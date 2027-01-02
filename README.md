@@ -1,6 +1,6 @@
 # MolduraTV
 
-App de álbum multimédia para Android TV, Google TV e boxes Android. Fotografias e vídeos na mesma apresentação, com navegação pelo comando. Nome provisório. Versão atual: **1.10.3** (`versionCode 32`).
+App de álbum multimédia para Android TV, Google TV e boxes Android. Fotografias e vídeos na mesma apresentação, com navegação pelo comando. Nome provisório. Versão atual: **1.11.0** (`versionCode 33`).
 
 ## Utilização
 
@@ -205,6 +205,10 @@ As fotografias novas entram na apresentação sem a reiniciar, uma pasta que fal
 ## Ordem — 1.7.0
 
 A ordem por nome põe `foto 2` antes de `foto 10`, e a ordem nova **Pasta** mostra um álbum de cada vez. [Regras e limites](docs/ORDER.md). Backups atuais: esquema 13.
+
+## Percorrer a coleção — 1.11.0
+
+Manter ← ou → premido percorre a coleção, devagar no início e depois mais depressa, com a posição e a pasta à vista. Ver [INTERFACE.md](docs/INTERFACE.md).
 
 ## Primeira leitura — 1.10.2
 
