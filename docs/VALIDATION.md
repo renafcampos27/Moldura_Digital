@@ -1,6 +1,10 @@
-# Validação — 1.10.2
+# Validação — 1.10.3
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
+
+## Protetor sem trabalho repetido — 1.10.3
+
+188 testes JVM em 33 suites. App e testes Android compilados; lint debug/release e R8 aprovados. 93 cenários simulados, 2 deles novos, corridos em grupos. Testes Android não executados e nada verificado numa box. Medições em [LONG-SESSIONS.md](LONG-SESSIONS.md).
 
 ## Primeira leitura — 1.10.2
 

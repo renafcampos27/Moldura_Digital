@@ -30,9 +30,13 @@ final class CollectionIndex extends SQLiteOpenHelper {
     private List<String> heldRoots;
     private void hold(List<String> roots,List<MediaEntry> entries) { heldRoots=roots==null?null:new ArrayList<>(roots); held=entries==null?null:new ArrayList<>(entries); }
     private boolean holds(List<String> roots,List<MediaEntry> entries) {
-        if(held==null || !roots.equals(heldRoots) || held.size()!=entries.size()) return false;
-        for(int i=0;i<held.size();i++) {
-            MediaEntry a=held.get(i),b=entries.get(i);
+        return held!=null && roots.equals(heldRoots) && same(held,entries);
+    }
+    /** The same files, unchanged and in the same order. */
+    static boolean same(List<MediaEntry> before,List<MediaEntry> now) {
+        if(before.size()!=now.size()) return false;
+        for(int i=0;i<before.size();i++) {
+            MediaEntry a=before.get(i),b=now.get(i);
             if(a!=b && !(a.uri.equals(b.uri) && a.name.equals(b.name) && a.mime.equals(b.mime) && a.modified==b.modified && a.size==b.size)) return false;
         }
         return true;

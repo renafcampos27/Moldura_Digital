@@ -18,6 +18,8 @@ public final class MolduraDreamService extends DreamService {
     private PhotoMetadata metadata;
     private SessionPosition position;
     private volatile Future<?> preparation;
+    /** What the last whole preparation was made from: finding the same again needs no other. Null when something may be missing. */
+    private volatile List<MediaEntry> prepared;
     private final Runnable refresh=this::load;
     /** A screensaver may run for days: new contents, and those that were away, join it. */
     private final Runnable look=()-> { if(preparation!=null && !preparation.isDone()) look(SessionHealth.FIRST); else load(); };
@@ -27,7 +29,7 @@ public final class MolduraDreamService extends DreamService {
         if(getWindow()!=null) getWindow().setColorMode(android.content.pm.ActivityInfo.COLOR_MODE_HDR);
     }
     @Override public void onDreamingStarted() {
-        super.onDreamingStarted(); if(running) stop(); running=true;
+        super.onDreamingStarted(); if(running) stop(); running=true; prepared=null;
         settings=new AppSettings(this).snapshot(); showSaved=true;
         PhotoMetadata reader=new PhotoMetadata(getContentResolver(),CollectionIndex.get(this)); metadata=reader;
         playback=new DreamPlayback(this,settings,new ScreenInfo(this,settings.screenInfo,worker,reader::readCapture),
@@ -35,12 +37,13 @@ public final class MolduraDreamService extends DreamService {
         playback.missed=()->look(playback.health.early());
         watcher=new StorageWatcher(this,(mounted,path)-> {
             if(!running) return;
-            playback.health.sourcesChanged(); if(!mounted) playback.removeVolume(path);
+            prepared=null; playback.health.sourcesChanged(); if(!mounted) playback.removeVolume(path);
             generation++; handler.removeCallbacks(refresh); handler.postDelayed(refresh,1000);
         }); watcher.start(); load();
     }
     private void load() {
         if(!running) return;
+        if(playback.health.missed()) prepared=null; // Files that were away deserve another try.
         int token=++generation; look(playback.health.looked());
         if(preparation!=null) preparation.cancel(true);
         SettingsBackup.Data configuration=settings; PhotoMetadata reader=metadata;
@@ -56,11 +59,15 @@ public final class MolduraDreamService extends DreamService {
     private void verify(SettingsBackup.Data configuration,double ratio,PhotoMetadata reader,int token) {
         LibraryScanner.Result result=LibraryScanner.scan(getContentResolver(),configuration.roots);
         if(token!=generation || Thread.currentThread().isInterrupted()) return;
-        CollectionIndex.get(this).save(configuration.roots,CollectionOrder.arrange(result.entries,0,new Random()),result.absent);
+        List<MediaEntry> found=CollectionOrder.arrange(result.entries,CollectionOrder.NAME,new Random());
+        CollectionIndex.get(this).save(configuration.roots,found,result.absent);
         boolean again=result.unanswered(),complete=result.complete(); List<PhotoSlides.Slide> whole=new ArrayList<>();
         handler.post(()-> { if(running && token==generation) look(playback.health.unanswered(again)); });
-        prepareStep(session(configuration.selection.visible(result.entries,configuration.roots),true,configuration,ratio,reader,token),token,null,whole,
-            ()-> { if(complete) handler.post(()-> { if(running && token==generation) playback.arranged(whole); }); });
+        List<MediaEntry> visible=configuration.selection.visible(found,configuration.roots),last=prepared;
+        if(last!=null && CollectionIndex.same(last,visible)) return;
+        prepared=null;
+        prepareStep(session(visible,true,configuration,ratio,reader,token),token,null,whole,
+            ()-> { if(token==generation) prepared=visible; if(complete) handler.post(()-> { if(running && token==generation) playback.arranged(whole); }); });
     }
     private SessionPreparer.Session session(List<MediaEntry> entries,boolean scanned,SettingsBackup.Data configuration,double ratio,PhotoMetadata reader,int token) {
         return new SessionPreparer.Session(this,entries,configuration.order,configuration.photoLayout,configuration.layoutMode,configuration.motionMode,configuration.liveMode,configuration.filter,ratio,reader,

@@ -163,6 +163,10 @@ Atualização para `versionName '1.0.0'` (`versionCode 18`), mantendo backups no
 
 `TvStyle` (cores, foco e texto), `MenuPanel` (todos os menus) e `PresentationBar` (controlos por baixo da imagem). `PhotoSlides` separa a regra das fotografias (`photoLayout`) da dos vídeos (`layoutMode`). Deixa de usar o `PlayerControlView` do Media3. Ver [INTERFACE.md](INTERFACE.md).
 
+## Protetor sem trabalho repetido — 1.10.3
+
+`MolduraDreamService` guarda a lista da última preparação completa e não prepara outra igual. Ver [LONG-SESSIONS.md](LONG-SESSIONS.md).
+
 ## Primeira leitura — 1.10.2
 
 `PhotoMetadata.read` tira data, dimensões e rotação da mesma abertura; `ahead` pede várias datas à rede ao mesmo tempo. Ver [SHARPNESS.md](SHARPNESS.md).

@@ -35,3 +35,9 @@ Medido na JVM do PC, com a atividade e o leitor reais (Robolectric, fora do proj
 2. Desligar a rede ou o NAS e voltar a ligar: a apresentação recomeça? Alguns fornecedores ficam sem responder em vez de dar erro; nesse caso cada ficheiro demora 30 s a ser dado como ausente.
 3. Deixar em pausa e ver se a box entra no protetor ou apaga o ecrã. Depende das definições do Android.
 4. Manter +10 s premido num vídeo grande: a imagem acompanha?
+
+## Protetor sem trabalho repetido — 1.10.3
+
+De 30 em 30 minutos, o protetor voltava a preparar a coleção inteira, mesmo sem nada de novo. Agora só vê as pastas. Medido na JVM do PC com 3000 fotografias: cerca de 800 ms de processador por procura passam a cerca de 220 ms. Numa box, o valor absoluto será maior.
+
+Continua a preparar tudo quando há ficheiros novos, alterados, apagados ou que estavam inacessíveis, e quando um disco entra ou sai.

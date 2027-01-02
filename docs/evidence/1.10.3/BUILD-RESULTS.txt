@@ -1,0 +1,22 @@
+MolduraTV 1.10.3 — 02/01/2027 — versionCode 32
+Backups esquema 13, índice privado v3.
+
+ALTERAÇÕES
+O protetor de ecrã deixa de preparar a coleção inteira de 30 em 30 minutos
+quando nada mudou: com 3000 fotografias, de cerca de 800 para 220 ms de
+processador por procura, medido no PC.
+Detalhes: docs/LONG-SESSIONS.md.
+
+VALIDAÇÃO
+AGP 9.5.3, Gradle 9.9.4.
+188 testes JVM em 33 suites: zero falhas, erros ou ignorados.
+App e classes dos testes Android compiladas.
+Lint debug/release: 0 erros, 11 avisos (o mesmo número da 1.10.2).
+R8 release aprovado.
+Simulação com a atividade e o leitor reais (Robolectric, fora do projeto):
+93 cenários aprovados, 2 deles novos.
+
+LIMITES
+Testes Android não executados; nada foi verificado numa box ou TV.
+Nenhum APK gerado, copiado, assinado ou instalado pelo agente.
+Evidência: docs/evidence/1.10.3/.
