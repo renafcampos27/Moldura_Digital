@@ -2,6 +2,7 @@ package pt.molduratv;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.function.Predicate;
 import org.json.*;
 
 /** What stays out of the presentation without leaving the collection: folders switched off and hidden contents. */
@@ -43,8 +44,13 @@ public final class Selection {
         }
         return result;
     }
+    /** Whether an entry belongs to any of these folders. */
+    static Predicate<MediaEntry> within(Collection<String> roots) {
+        List<String> prefixes=new ArrayList<>(); for(String root:roots) prefixes.add(prefix(root));
+        return entry->{ for(String prefix:prefixes) if(entry.uri.startsWith(prefix)) return true; return false; };
+    }
     /** Scanned entries start exactly like this: a canonical local folder or the granted tree. */
-    private static String prefix(String root) {
+    static String prefix(String root) {
         if(!FolderSource.isLocal(root)) return root+"/document/";
         String path=root;
         try { path=FolderSource.fromFile(FolderSource.localFile(root)); } catch(IOException | IllegalArgumentException unavailable) { /* As saved. */ }

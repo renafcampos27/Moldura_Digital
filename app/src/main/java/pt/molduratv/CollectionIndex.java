@@ -44,14 +44,24 @@ final class CollectionIndex extends SQLiteOpenHelper {
             try (Cursor cursor = db.rawQuery("SELECT roots FROM configuration WHERE id=1",null)) {
                 if (!cursor.moveToFirst() || !new JSONArray(roots).toString().equals(cursor.getString(0))) return result;
             }
-            try (Cursor cursor = db.rawQuery("SELECT uri,name,mime,modified,bytes FROM collection LIMIT 50000",null)) {
-                while (cursor.moveToNext()) {
-                    if (Thread.currentThread().isInterrupted()) { result.clear(); return result; }
-                    result.add(new MediaEntry(cursor.getString(0),cursor.getString(1),cursor.getString(2),cursor.getLong(3),cursor.getLong(4)));
-                }
-            }
+            result.addAll(stored(db)); if (Thread.currentThread().isInterrupted()) { result.clear(); return result; }
         } catch (RuntimeException ignored) { result.clear(); }
         hold(roots,result.isEmpty()?null:result); return result;
+    }
+    private static List<MediaEntry> stored(SQLiteDatabase db) {
+        List<MediaEntry> result = new ArrayList<>();
+        try (Cursor cursor = db.rawQuery("SELECT uri,name,mime,modified,bytes FROM collection LIMIT 50000",null)) {
+            while (cursor.moveToNext() && !Thread.currentThread().isInterrupted())
+                result.add(new MediaEntry(cursor.getString(0),cursor.getString(1),cursor.getString(2),cursor.getLong(3),cursor.getLong(4)));
+        }
+        return result;
+    }
+    /** What was known of folders that did not answer stays: they are usually only asleep. */
+    synchronized boolean save(List<String> roots, List<MediaEntry> entries, Set<String> absent) {
+        if (absent.isEmpty()) return save(roots,entries);
+        List<MediaEntry> all = new ArrayList<>(entries); java.util.function.Predicate<MediaEntry> away = Selection.within(absent);
+        try { for (MediaEntry entry : held!=null?held:stored(getReadableDatabase())) if (away.test(entry)) all.add(entry); } catch (RuntimeException unreadable) { /* Only what was found. */ }
+        return save(roots,all.size()==entries.size()?entries:CollectionOrder.arrange(all,CollectionOrder.NAME,new Random()));
     }
     synchronized boolean save(List<String> roots, List<MediaEntry> entries) {
         if (holds(roots,entries)) return true;

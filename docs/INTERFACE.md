@@ -5,6 +5,7 @@
 ```text
 Ecrã inicial
 ├── Iniciar apresentação
+├── Ver uma pasta
 ├── Adicionar pasta
 ├── Opções da apresentação
 │   ├── Fotografias: tempo, fotografias por ecrã, qualidade, Motion Photos, Live Photos

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.LongSessionTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-02T12:28:30.865Z" hostname="RENATO" time="0.009">
+  <properties/>
+  <testcase name="aHeldButtonGoesFurtherButNeverFloodsThePlayer" classname="pt.molduratv.LongSessionTest" time="0.001"/>
+  <testcase name="oneEarlyLookForManyFailuresAndLaterEachTime" classname="pt.molduratv.LongSessionTest" time="0.003"/>
+  <testcase name="aFileThatIsAwayIsTriedAgainAndADamagedOneIsNot" classname="pt.molduratv.LongSessionTest" time="0.001"/>
+  <testcase name="onlyAVideoLeftHalfwayKeepsItsPlace" classname="pt.molduratv.LongSessionTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

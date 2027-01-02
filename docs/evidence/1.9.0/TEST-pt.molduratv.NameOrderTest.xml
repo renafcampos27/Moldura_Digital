@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.NameOrderTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-02T12:28:31.058Z" hostname="RENATO" time="0.265">
+  <properties/>
+  <testcase name="theOrderIsConsistentForAnyNames" classname="pt.molduratv.NameOrderTest" time="0.232"/>
+  <testcase name="foldersStayTogether" classname="pt.molduratv.NameOrderTest" time="0.015"/>
+  <testcase name="theFolderOrderNeedsSchemaThirteen" classname="pt.molduratv.NameOrderTest" time="0.011"/>
+  <testcase name="numbersAndAccentsFollowTheOrderPeopleExpect" classname="pt.molduratv.NameOrderTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -27,6 +27,11 @@ public final class FolderSource {
         return new File(URI.create(value)).getCanonicalFile();
     }
     public static String fromFile(File file) throws IOException { return file.getCanonicalFile().toURI().toASCIIString(); }
+    /** Last part of a saved folder or of a content, readable from a distance. */
+    static String name(String value) {
+        String path = android.net.Uri.decode(value).replaceAll("/+$", ""); int end = Math.max(path.lastIndexOf('/'), path.lastIndexOf(':'));
+        return end >= 0 && end < path.length() - 1 ? path.substring(end + 1) : path;
+    }
     public static String display(String value) {
         URI uri = URI.create(value);
         return isLocal(value) ? uri.getPath() : uri.getPath().substring(6) + " · " + uri.getAuthority();

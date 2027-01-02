@@ -43,15 +43,10 @@ final class HomeMenus {
         return all == 0 ? "Ainda não adicionaste pastas" : off == 0 ? "Passam todas" : "Passam " + (all - off) + " de " + all;
     }
     String hiddenCount() { int count = settings.selection.hidden.size(); return activity.getResources().getQuantityString(R.plurals.hidden, count, count); }
-    /** Last part of a saved folder or of a hidden content, readable from a distance. */
-    private static String shortName(String uri) {
-        String path = Uri.decode(uri).replaceAll("/+$", ""); int end = Math.max(path.lastIndexOf('/'), path.lastIndexOf(':'));
-        return end >= 0 && end < path.length() - 1 ? path.substring(end + 1) : path;
-    }
     private void folderChoices() {
         if (settings.roots.isEmpty()) { message("Ainda não adicionaste pastas."); return; }
         MenuPanel panel = menu.child("Pastas na apresentação", "As desligadas continuam na coleção. Vale também para o protetor de ecrã.");
-        for (String root : settings.roots) panel.row(shortName(root), () -> (settings.selection.paused.contains(root) ? "Não passa · " : "Passa · ") + FolderSource.display(root),
+        for (String root : settings.roots) panel.row(FolderSource.name(root), () -> (settings.selection.paused.contains(root) ? "Não passa · " : "Passa · ") + FolderSource.display(root),
             () -> { settings.selection = settings.selection.toggleFolder(root); host.changed(); });
         panel.show();
     }
@@ -61,7 +56,7 @@ final class HomeMenus {
         Collections.reverse(all); List<String> latest = all.subList(0, Math.min(50, all.size()));
         MenuPanel panel = menu.child("Conteúdos escondidos", latest.size() < all.size() ? "Os 50 mais recentes. Os ficheiros não foram apagados." : "Os ficheiros não foram apagados.")
             .leave("Mostrar todos outra vez", null, () -> { settings.selection = settings.selection.showAll(); host.changed(); });
-        for (String uri : latest) panel.row(shortName(uri), () -> settings.selection.hidden.contains(uri) ? "Escondido" : "Volta a aparecer",
+        for (String uri : latest) panel.row(FolderSource.name(uri), () -> settings.selection.hidden.contains(uri) ? "Escondido" : "Volta a aparecer",
             () -> { settings.selection = settings.selection.toggleHidden(uri); host.changed(); });
         panel.show();
     }

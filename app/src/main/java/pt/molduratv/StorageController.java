@@ -31,6 +31,9 @@ public final class StorageController {
     private Future<?> reading;
     private boolean closed;
     private volatile int generation;
+    /** Whether the list of disks is one level above the first folder; and the folder just left, to return to its row. */
+    private boolean belowLocations;
+    private File left;
 
     public StorageController(ComponentActivity activity, Runnable changed) {
         this.activity = activity; this.changed = changed;
@@ -87,6 +90,7 @@ public final class StorageController {
         message("Esta box não disponibiliza a página de autorização. Procura nas definições do Android: Aplicações → Acesso especial → Acesso a todos os ficheiros → MolduraTV.");
     }
     public void choose(Mode mode, String name, File initial, Consumer<File> selected) {
+        belowLocations = false; left = null;
         if (initial != null && initial.isDirectory()) showDirectory(mode, name, initial, initial, selected);
         else showLocations(mode, name, selected);
     }
@@ -119,9 +123,10 @@ public final class StorageController {
         if (reading != null) { reading.cancel(true); reading=null; }
     }
     private void showLocations(Mode mode, String name, Consumer<File> selected) {
+        belowLocations = true; left = null;
         load(() -> StorageLocations.discover(activity.getApplicationContext()), locations -> {
             List<String> labels = new ArrayList<>(); List<Runnable> actions = new ArrayList<>();
-            labels.add("Permissões de ficheiros"); actions.add(this::showPermissions);
+            labels.add("Permissões de ficheiros"); actions.add(() -> { afterPermission = () -> showLocations(mode, name, selected); showPermissions(); });
             for (StorageLocations.Location location : locations) {
                 labels.add(location.label + "\n" + location.directory.getPath());
                 actions.add(() -> {
@@ -164,10 +169,12 @@ public final class StorageController {
             }
             labels.add("⌂ Voltar aos armazenamentos"); actions.add(() -> showLocations(mode, name, selected));
             File parent = directory.getParentFile();
-            if (parent != null && !directory.equals(boundary) && parent.toPath().normalize().startsWith(boundary.toPath().normalize())) {
-                labels.add("↑ Pasta acima"); actions.add(() -> showDirectory(mode, name, boundary, parent, selected));
-            }
+            boolean inner = parent != null && !directory.equals(boundary) && parent.toPath().normalize().startsWith(boundary.toPath().normalize());
+            Runnable up = () -> { left = directory; showDirectory(mode, name, boundary, parent, selected); };
+            if (inner) { labels.add("↑ Pasta acima"); actions.add(up); }
+            int row = 0;
             for (File child : children) {
+                if (child.equals(left)) row = labels.size();
                 labels.add((child.isDirectory() ? "▸ " : "Backup · ") + child.getName());
                 actions.add(() -> {
                     if (child.isDirectory()) showDirectory(mode, name, boundary, child, selected);
@@ -187,7 +194,10 @@ public final class StorageController {
                 .setNeutralButton("Permissões", (dialog, which) -> { afterPermission = () -> showDirectory(mode, name, boundary, directory, selected); showPermissions(); }).create();
             AlertDialog browser = visible;
             list.setOnItemClickListener((adapter, view, index, id) -> { browser.dismiss(); actions.get(index).run(); });
-            visible.show(); list.requestFocus(); list.setSelection(0);
+            // Back goes up one folder, as in the menus; Cancelar leaves.
+            browser.setCanceledOnTouchOutside(false);
+            browser.setOnCancelListener(dialog -> { if (inner) up.run(); else if (belowLocations) showLocations(mode, name, selected); });
+            left = null; visible.show(); list.requestFocus(); list.setSelection(row);
         }, () -> showDirectory(mode, name, boundary, directory, selected));
     }
     private void message(String message) {

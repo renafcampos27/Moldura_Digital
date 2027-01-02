@@ -18,7 +18,7 @@ Medido na JVM do PC (Robolectric, fora do projeto).
 
 - **Nome**: de A a Z, sem distinguir maiúsculas nem acentos, com os números por valor.
 - **Pasta**: uma pasta de cada vez, com a mesma regra para os nomes das pastas. Uma pasta vem antes das suas subpastas. Alguns fornecedores de rede ou nuvem não revelam a pasta nos endereços; nesses, a ordem é a do nome.
-- **Conteúdos novos**: entram no fim da volta em curso. Na volta seguinte ficam no lugar certo da ordem escolhida. No protetor de ecrã continuam no fim até ele reiniciar.
+- **Conteúdos novos**: entram no fim da volta em curso. Na volta seguinte ficam no lugar certo da ordem escolhida. No protetor de ecrã também, desde a 1.9.0.
 - **Datas**: um ficheiro lido sem data fica memorizado no índice privado até mudar. Um que não pôde ser aberto volta a ser lido.
 - **Backups**: esquema 13, por causa da ordem «Pasta». Os anteriores continuam a abrir; versões antigas da app não abrem os novos.
 

@@ -32,7 +32,10 @@ final class NameOrder {
     }
     /** The folder as the viewer knows it, or null when the address does not tell. */
     static String place(String uri) {
-        String folder=folder(uri); boolean document=folder.startsWith("content:");
+        return shown(folder(uri));
+    }
+    static String shown(String folder) {
+        boolean document=folder.startsWith("content:");
         String path=folder.substring(folder.lastIndexOf(':')+1).replaceFirst("^/+","/");
         return path.isEmpty() || document && folder.lastIndexOf(':')==7?null:path;
     }

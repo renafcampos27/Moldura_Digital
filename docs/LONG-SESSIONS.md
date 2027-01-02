@@ -19,7 +19,7 @@ Medido na JVM do PC, com a atividade e o leitor reais (Robolectric, fora do proj
 
 ## Regras
 
-- **Procura nas pastas**: de 30 em 30 minutos, na app e no protetor. Os conteúdos novos entram no fim da volta em curso. Na ordem aleatória são baralhados na volta seguinte; nas outras ordens, desde a 1.7.0, passam para o seu lugar na volta seguinte. No protetor ficam no fim até ele reiniciar.
+- **Procura nas pastas**: de 30 em 30 minutos, na app e no protetor. Os conteúdos novos entram no fim da volta em curso. Na ordem aleatória são baralhados na volta seguinte; nas outras ordens, desde a 1.7.0, passam para o seu lugar na volta seguinte. No protetor também, desde a 1.9.0.
 - **Ficheiro inacessível**: sai da sessão e a app volta a procurar ao fim de 1 minuto. Se houver mais falhas, espera 2, 4, 8 minutos, até 30. À terceira falha do mesmo ficheiro, desiste dele até ligar ou desligar um disco ou reiniciar a apresentação.
 - **Ficheiro estragado ou sem descodificador**: não volta a ser tentado nessa sessão. Um que não responda em 30 s conta como inacessível desde a 1.7.0.
 - **Tudo inacessível**: a app fica no ecrã inicial, com o ecrã ligado, e procura uma vez por minuto durante meia hora. Recomeça sozinha quando os conteúdos voltarem. Usar o comando cancela a espera.

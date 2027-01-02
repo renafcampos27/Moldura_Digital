@@ -50,26 +50,30 @@ public final class MolduraDreamService extends DreamService {
         run(token,()-> {
             List<MediaEntry> known=saved?configuration.selection.visible(LocalFolders.reachable(CollectionIndex.get(this).load(configuration.roots),configuration.roots),configuration.roots):Collections.emptyList();
             if(known.isEmpty()) verify(configuration,ratio,reader,token);
-            else prepareStep(session(known,configuration,ratio,reader,token),token,()->verify(configuration,ratio,reader,token));
+            else prepareStep(session(known,configuration,ratio,reader,token),token,()->verify(configuration,ratio,reader,token),new ArrayList<>(),()->{});
         });
     }
     private void verify(SettingsBackup.Data configuration,double ratio,PhotoMetadata reader,int token) {
         LibraryScanner.Result result=LibraryScanner.scan(getContentResolver(),configuration.roots);
         if(token!=generation || Thread.currentThread().isInterrupted()) return;
-        if(result.warnings.isEmpty()) CollectionIndex.get(this).save(configuration.roots,CollectionOrder.arrange(result.entries,0,new Random()));
-        prepareStep(session(configuration.selection.visible(result.entries,configuration.roots),configuration,ratio,reader,token),token,null);
+        CollectionIndex.get(this).save(configuration.roots,CollectionOrder.arrange(result.entries,0,new Random()),result.absent);
+        boolean again=result.unanswered(),complete=result.complete(); List<PhotoSlides.Slide> whole=new ArrayList<>();
+        handler.post(()-> { if(running && token==generation) look(playback.health.unanswered(again)); });
+        prepareStep(session(configuration.selection.visible(result.entries,configuration.roots),configuration,ratio,reader,token),token,null,whole,
+            ()-> { if(complete) handler.post(()-> { if(running && token==generation) playback.arranged(whole); }); });
     }
     private SessionPreparer.Session session(List<MediaEntry> entries,SettingsBackup.Data configuration,double ratio,PhotoMetadata reader,int token) {
         return new SessionPreparer.Session(this,entries,configuration.order,configuration.photoLayout,configuration.layoutMode,configuration.motionMode,configuration.liveMode,configuration.filter,ratio,reader,
             ()->token!=generation || Thread.currentThread().isInterrupted()).until(position.wanted(entries));
     }
     /** Shows the first slides without waiting for the others; the worker stays free between steps for the dates. */
-    private void prepareStep(SessionPreparer.Session session,int token,Runnable then) {
-        List<PhotoSlides.Slide> ready=session.advance(false);
+    private void prepareStep(SessionPreparer.Session session,int token,Runnable then,List<PhotoSlides.Slide> whole,Runnable finished) {
+        List<PhotoSlides.Slide> ready=session.advance(false); whole.addAll(ready);
         if(token!=generation) return;
         // The last delivery also counts when empty: it tells the screensaver that there is nothing to show.
         if(!ready.isEmpty() || session.done() && then==null) present(ready,token);
-        if(!session.done()) run(token,()->prepareStep(session,token,then)); else if(then!=null) run(token,then);
+        if(!session.done()) { run(token,()->prepareStep(session,token,then,whole,finished)); return; }
+        finished.run(); if(then!=null) run(token,then);
     }
     private void run(int token,Runnable task) {
         if(token!=generation) return;

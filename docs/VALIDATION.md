@@ -1,6 +1,12 @@
-# Validação — 1.8.0
+# Validação — 1.9.0
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
+
+## Pastas — 1.9.0
+
+188 testes JVM em 33 suites, 5 deles novos. App e testes Android compilados; lint debug/release e R8 aprovados. 76 cenários simulados, 11 deles novos, corridos em grupos. Testes Android não executados e nada verificado numa box. Medições e lista por validar em [FOLDERS.md](FOLDERS.md).
+
+A primeira forma de retirar os apagados prendia o ecrã 2,4 s no pior caso ensaiado (1500 de 3000, alternados). Foi trocada por duas operações, com 0,2 s no mesmo ensaio.
 
 ## Menus e janelas — 1.8.0
 

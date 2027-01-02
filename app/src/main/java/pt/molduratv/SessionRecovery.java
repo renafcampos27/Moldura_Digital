@@ -36,6 +36,16 @@ public final class SessionRecovery {
         if (index >= result.size()) index = loop && !result.isEmpty() ? 0 : -1;
         return new Result(result,index);
     }
+    /**
+     * What a complete look at the folders no longer found. A folder that came back with nothing at all does not count:
+     * some network providers answer like that when they are asleep.
+     */
+    static Predicate<MediaEntry> deleted(List<MediaEntry> found,List<String> roots) {
+        Set<String> present=new HashSet<>(); for(MediaEntry entry:found) present.add(entry.uri);
+        List<String> answered=new ArrayList<>(roots); answered.removeIf(root->found.stream().noneMatch(Selection.within(Collections.singleton(root))));
+        Predicate<MediaEntry> expected=Selection.within(answered);
+        return entry->!present.contains(entry.uri) && expected.test(entry);
+    }
     public static List<PhotoSlides.Slide> onlyNew(List<PhotoSlides.Slide> incoming,List<PhotoSlides.Slide> existing) {
         Set<String> known=new HashSet<>();
         for(PhotoSlides.Slide slide:existing) { known.add(slide.first.uri); if(slide.paired()) known.add(slide.second.uri); }

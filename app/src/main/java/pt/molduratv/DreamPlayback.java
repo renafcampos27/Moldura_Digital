@@ -20,7 +20,7 @@ final class DreamPlayback {
     final FrameLayout root;
     private final PlayerView leftView,rightView;
     private final TextView message;
-    private List<PhotoSlides.Slide> slides=new ArrayList<>(),pending=new ArrayList<>();
+    private List<PhotoSlides.Slide> slides=new ArrayList<>(),pending=new ArrayList<>(),arranged;
     private ExoPlayer left,right;
     private int position,generation;
     private boolean closed,begun,changing,silent,positioned;
@@ -56,8 +56,29 @@ final class DreamPlayback {
         if(!positioned && slides.isEmpty() && !pending.isEmpty()) { positioned=true; if(session!=null) position=session.start(pending); }
         settle(position);
     }
+    /** The whole collection, after a complete look at the folders: what joined or was deleted gets its place in the next round. */
+    void arranged(List<PhotoSlides.Slide> whole) {
+        if(closed || whole.isEmpty()) return;
+        List<PhotoSlides.Slide> now=new ArrayList<>(slides); now.addAll(pending);
+        List<String> old=uris(now),next=uris(whole);
+        boolean same=settings.order==CollectionOrder.RANDOM?new HashSet<>(old).equals(new HashSet<>(next)):old.equals(next);
+        arranged=same?null:whole;
+    }
+    private static List<String> uris(List<PhotoSlides.Slide> slides) {
+        List<String> result=new ArrayList<>(); for(PhotoSlides.Slide slide:slides) { result.add(slide.first.uri); if(slide.paired()) result.add(slide.second.uri); } return result;
+    }
+    private List<PhotoSlides.Slide> nextRound(List<PhotoSlides.Slide> played) {
+        List<PhotoSlides.Slide> next=played;
+        if(arranged!=null) {
+            Set<String> present=new HashSet<>(uris(arranged));
+            next=settings.order==CollectionOrder.RANDOM?SessionRecovery.remove(played,0,entry->!present.contains(entry.uri),false).slides:SessionRecovery.remove(arranged,0,health::hopeless,false).slides;
+            arranged=null; if(next.isEmpty()) next=played;
+        }
+        return settings.order==CollectionOrder.RANDOM?CollectionOrder.round(next,new Random()):next;
+    }
     void removeVolume(String path) {
         if(closed || path==null) return;
+        arranged=null;
         SessionRecovery.Result result=SessionRecovery.removeVolume(slides,position,path,settings.loop);
         pending=SessionRecovery.removeVolume(pending,0,path,false).slides;
         if(result.slides.equals(slides)) return;
@@ -200,8 +221,7 @@ final class DreamPlayback {
     }
     private void settle(int next) {
         DreamProgression.Result result=DreamProgression.settle(slides,pending,next,settings.loop);
-        boolean round=result.index==0 && next>=result.slides.size() && settings.order==CollectionOrder.RANDOM;
-        slides=round?CollectionOrder.round(result.slides,new Random()):result.slides; pending=new ArrayList<>(); position=result.index<0?slides.size():result.index;
+        slides=result.index==0 && next>=result.slides.size()?nextRound(result.slides):result.slides; pending=new ArrayList<>(); position=result.index<0?slides.size():result.index;
         open();
     }
     private void layout() {
