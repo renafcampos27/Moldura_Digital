@@ -19,9 +19,9 @@ Medido na JVM do PC, com a atividade e o leitor reais (Robolectric, fora do proj
 
 ## Regras
 
-- **Procura nas pastas**: de 30 em 30 minutos, na app e no protetor. Os conteúdos novos entram no fim da volta em curso. Na ordem aleatória são baralhados na volta seguinte; nas outras ordens ficam no fim até a apresentação ser reiniciada.
+- **Procura nas pastas**: de 30 em 30 minutos, na app e no protetor. Os conteúdos novos entram no fim da volta em curso. Na ordem aleatória são baralhados na volta seguinte; nas outras ordens, desde a 1.7.0, passam para o seu lugar na volta seguinte. No protetor ficam no fim até ele reiniciar.
 - **Ficheiro inacessível**: sai da sessão e a app volta a procurar ao fim de 1 minuto. Se houver mais falhas, espera 2, 4, 8 minutos, até 30. À terceira falha do mesmo ficheiro, desiste dele até ligar ou desligar um disco ou reiniciar a apresentação.
-- **Ficheiro estragado, sem descodificador ou que não responde em 30 s**: não volta a ser tentado nessa sessão.
+- **Ficheiro estragado ou sem descodificador**: não volta a ser tentado nessa sessão. Um que não responda em 30 s conta como inacessível desde a 1.7.0.
 - **Tudo inacessível**: a app fica no ecrã inicial, com o ecrã ligado, e procura uma vez por minuto durante meia hora. Recomeça sozinha quando os conteúdos voltarem. Usar o comando cancela a espera.
 - **Continuar um vídeo**: só com «Continuar onde parou» ligado, fora da ordem aleatória e para um vídeo sozinho no ecrã. É preciso ter visto pelo menos 30 s e faltarem pelo menos 30 s. O instante é guardado ao sair da apresentação ou da app. Se a box for desligada da corrente, fica só o conteúdo, não o instante.
 - **Avançar com o botão premido**: passos de 10 s; ao fim de 2 s, 30 s; ao fim de 5 s, 60 s. No máximo 4 por segundo e nunca mais de 1/20 da duração, com mínimo de 10 s.
@@ -32,6 +32,6 @@ Medido na JVM do PC, com a atividade e o leitor reais (Robolectric, fora do proj
 ## Por validar na box
 
 1. Copiar uma fotografia para uma pasta de rede com a apresentação aberta e esperar 30 minutos.
-2. Desligar a rede ou o NAS e voltar a ligar: a apresentação recomeça? Alguns fornecedores ficam sem responder em vez de dar erro; esses ficheiros contam como «não responde» e só voltam ao reiniciar.
+2. Desligar a rede ou o NAS e voltar a ligar: a apresentação recomeça? Alguns fornecedores ficam sem responder em vez de dar erro; nesse caso cada ficheiro demora 30 s a ser dado como ausente.
 3. Deixar em pausa e ver se a box entra no protetor ou apaga o ecrã. Depende das definições do Android.
 4. Manter +10 s premido num vídeo grande: a imagem acompanha?

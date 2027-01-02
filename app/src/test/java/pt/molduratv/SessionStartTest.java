@@ -64,6 +64,6 @@ public class SessionStartTest {
             String older=new JSONObject(saved).put("schemaVersion",10).toString();
             assertThrows(Exception.class,()->SettingsBackup.decode(older));
         }
-        assertThrows(IllegalArgumentException.class,()->new SettingsBackup.Data(Collections.singletonList("file:///storage/emulated/0/Pictures"),60,6,false,false,true));
+        assertThrows(IllegalArgumentException.class,()->new SettingsBackup.Data(Collections.singletonList("file:///storage/emulated/0/Pictures"),60,CollectionOrder.LABELS.length,false,false,true));
     }
 }

@@ -35,6 +35,10 @@ final class SessionPreparer {
         private final List<PhotoSlides.Slide> held=new ArrayList<>();
         private String wanted; private int sent;
         private boolean done;
+        /** How many dates were read, of how many: this order can show nothing before it has them all. */
+        private volatile int dated,toDate;
+        int dated() { return dated; }
+        int toDate() { return toDate; }
         Session(Context context,List<MediaEntry> input,int order,int photoLayout,int layout,int motionMode,int liveMode,
                 PlaybackFilter filter,double screenRatio,PhotoMetadata metadata,BooleanSupplier cancelled) {
             this.context=context; this.input=input; this.order=order; this.motionMode=motionMode; this.liveMode=liveMode;
@@ -79,14 +83,15 @@ final class SessionPreparer {
             while(all.hasNext() && !cancelled.getAsBoolean()) {
                 List<MediaEntry> group=select(all.next()); if(!group.isEmpty()) selected.add(group);
             }
+            toDate=selected.size();
             for(List<MediaEntry> group:selected) {
                 if(cancelled.getAsBoolean()) return Collections.emptyIterator();
                 MediaEntry first=group.get(0); long date=CaptureDates.orderKey(metadata.readCapture(first),first.modified);
                 // Without any date it goes to the end in both directions.
-                dates.put(first.uri,date==Long.MAX_VALUE && order==CollectionOrder.CAPTURED_NEWEST?Long.MIN_VALUE:date);
+                dates.put(first.uri,date==Long.MAX_VALUE && order==CollectionOrder.CAPTURED_NEWEST?Long.MIN_VALUE:date); dated++;
             }
             Comparator<List<MediaEntry>> captured=Comparator.comparingLong(group->dates.get(group.get(0).uri));
-            selected.sort((order==CollectionOrder.CAPTURED_NEWEST?captured.reversed():captured).thenComparing(group->group.get(0).name,String.CASE_INSENSITIVE_ORDER));
+            selected.sort((order==CollectionOrder.CAPTURED_NEWEST?captured.reversed():captured).thenComparing(group->group.get(0).name,NameOrder.names()));
             return selected.iterator();
         }
         /** The parts of one original, or of a Live Photo, that the filters accept. */

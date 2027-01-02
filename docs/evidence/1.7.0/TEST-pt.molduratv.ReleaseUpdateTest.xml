@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.ReleaseUpdateTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-02T01:06:29.296Z" hostname="RENATO" time="0.059">
+  <properties/>
+  <testcase name="onlyAllowsHttpsRedirectsOnExplicitGithubHosts" classname="pt.molduratv.ReleaseUpdateTest" time="0.003"/>
+  <testcase name="findsNewStableReleaseAndIgnoresEqualOrOlderRelease" classname="pt.molduratv.ReleaseUpdateTest" time="0.013"/>
+  <testcase name="comparesVersionsNumericallyAndRejectsUnstableTags" classname="pt.molduratv.ReleaseUpdateTest" time="0.001"/>
+  <testcase name="rejectsDraftPrereleaseMissingAndAmbiguousApks" classname="pt.molduratv.ReleaseUpdateTest" time="0.024"/>
+  <testcase name="rejectsWrongRepositoryUntrustedHashAndInvalidSizes" classname="pt.molduratv.ReleaseUpdateTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

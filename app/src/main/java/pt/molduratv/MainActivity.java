@@ -67,6 +67,8 @@ public final class MainActivity extends ComponentActivity {
     private Toast skipped;
     /** Why the presentation stopped by itself: a check of the folders must not erase it before it is read. */
     private String notice;
+    /** The whole collection in its own order, when contents joined at the end of the current round: the next one uses it. */
+    private List<PhotoSlides.Slide> arranged;
     private AlertDialog infoDialog;
     private ExoPlayer infoSource;
     private PhotoSlides.Slide infoSlide;
@@ -94,7 +96,7 @@ public final class MainActivity extends ComponentActivity {
     private final Runnable reveal = this::revealPresentation;
     private final Runnable controlsTick = this::updateControls;
     private final Runnable hideControls = this::hidePresentationControls;
-    private final Runnable companionTimeout = () -> { PhotoSlides.Slide slide = currentSlide(); if (slide != null) unplayable(slide.second, null); dropCompanion("O segundo conteúdo demorou demasiado a abrir."); };
+    private final Runnable companionTimeout = () -> { PhotoSlides.Slide slide = currentSlide(); if (slide != null) unplayable(slide.second, true); dropCompanion("O segundo conteúdo demorou demasiado a abrir."); };
     private boolean scanning, scanAgain, presenting, stopped, resumePlaying;
     /** The collection is still being read while its first slides are shown; what depends on its end waits. */
     private boolean preparing, recoverWhenPrepared;
@@ -105,7 +107,7 @@ public final class MainActivity extends ComponentActivity {
     private final Runnable rescanStorage = () -> { if (!stopped) scan(presenting); };
     private int scanGeneration, savedIndex;
     private long savedPosition;
-    private final Runnable timeout = () -> { PhotoSlides.Slide slide = currentSlide(); if (slide != null) unplayable(slide.first, null); skipFailed("O conteúdo demorou demasiado a abrir."); };
+    private final Runnable timeout = () -> { PhotoSlides.Slide slide = currentSlide(); if (slide != null) unplayable(slide.first, true); skipFailed("O conteúdo demorou demasiado a abrir."); };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -290,7 +292,7 @@ public final class MainActivity extends ComponentActivity {
         if (entries.isEmpty()) { message("As pastas com conteúdos estão desligadas ou os conteúdos estão escondidos. Revê o menu Pastas."); return; }
         int order = settings.order;
         sessionPosition = new SessionPosition(this, settings.resume, order);
-        recoveredSlides.clear();
+        recoveredSlides.clear(); arranged = null;
         slides = new ArrayList<>(); playback = null;
         presenting = true; savedIndex = 0; savedPosition = 0; resumePlaying = true;
         savedCompanionPosition = 0; savedFirstFinished = false; savedSecondFinished = false;
@@ -308,8 +310,17 @@ public final class MainActivity extends ComponentActivity {
         SessionPreparer.Session session = new SessionPreparer.Session(this,entries,order,photoLayout,layoutMode,motionMode,liveMode,filter,screenRatio,photoMetadata,
             () -> generation!=presentationGeneration || volumes!=volumeGeneration || Thread.currentThread().isInterrupted());
         // Resuming needs the slide where the viewer stopped before the presentation can open.
-        session.until(sessionPosition.wanted(entries));
+        session.until(sessionPosition.wanted(entries)); showPreparation(session, generation);
         worker.execute(() -> prepareStep(session, generation, volumes));
+    }
+    /** Ordering by capture reads every date first; on a large new collection the wait must be seen to move. */
+    private void showPreparation(SessionPreparer.Session session, int generation) {
+        handler.postDelayed(() -> {
+            if (!presenting || playback != null || generation != presentationGeneration) return;
+            int all = session.toDate();
+            if (all > 0) status.setText(getString(R.string.reading_dates, session.dated(), all));
+            showPreparation(session, generation);
+        }, 500);
     }
     /** One step on the worker, which stays free between steps for dates and content details. */
     private void prepareStep(SessionPreparer.Session session,int generation,int volumes) {
@@ -428,7 +439,8 @@ public final class MainActivity extends ComponentActivity {
             handler.post(() -> {
                 if(!presenting || isDestroyed() || generation!=presentationGeneration || volumes!=volumeGeneration) return;
                 List<PhotoSlides.Slide> known=new ArrayList<>(slides); known.addAll(recoveredSlides);
-                recoveredSlides.addAll(SessionRecovery.remove(SessionRecovery.onlyNew(prepared,known),0,entry->health.hopeless(entry) || hidden(entry),false).slides);
+                recoveredSlides.addAll(SessionRecovery.remove(SessionRecovery.onlyNew(prepared,known),0,this::unwanted,false).slides);
+                if(order!=CollectionOrder.RANDOM && !recoveredSlides.isEmpty()) arranged=prepared;
                 if(player!=null && videoPair==null && !recoveredSlides.isEmpty()) player.setRepeatMode(Player.REPEAT_MODE_OFF);
             });
         });
@@ -504,10 +516,10 @@ public final class MainActivity extends ComponentActivity {
         if (!awaitingSource) return;
         awaitingSource = false; handler.removeCallbacks(refresh); keepAwake(false); status.setText(R.string.ready);
     }
-    /** error is null when the file was read but this box has no way to show it, or it never answered. */
-    private void unplayable(MediaEntry entry, PlaybackException error) {
+    /** away: unreachable or without an answer, as when a network folder fails, rather than a file this box cannot show. */
+    private void unplayable(MediaEntry entry, boolean away) {
         if (entry == null) return;
-        health.failed(entry.uri, error != null && MediaPlayers.away(error)); scheduleRefresh(health.early());
+        health.failed(entry.uri, away); scheduleRefresh(health.early());
     }
     private void scheduleRest() {
         handler.removeCallbacks(rest); resting = false;
@@ -615,7 +627,7 @@ public final class MainActivity extends ComponentActivity {
                 PhotoSlides.Slide slide=currentSlide();
                 if(player!=source || slide==null || slide.first.isPhoto()) return;
                 if(MediaPlayers.noPicture(tracks)) handler.post(()-> {
-                    if(player==source && slide==currentSlide()) { unplayable(slide.first,null); skipFailed(noDecoder(tracks)); }
+                    if(player==source && slide==currentSlide()) { unplayable(slide.first,false); skipFailed(noDecoder(tracks)); }
                 });
                 else reportSilentAudio(slide.first,tracks);
             }
@@ -650,7 +662,7 @@ public final class MainActivity extends ComponentActivity {
                     if (player == source && failedSlide==currentSlide()) {
                         PhotoSlides.Slide slide = currentSlide();
                         diagnostics.playback(slide == null ? "Conteúdo" : slide.first.name,error);
-                        if (slide != null) unplayable(slide.first,error);
+                        if (slide != null) unplayable(slide.first,MediaPlayers.away(error));
                         skipFailed("Não foi possível reproduzir este ficheiro.");
                     }
                 });
@@ -808,7 +820,7 @@ public final class MainActivity extends ComponentActivity {
             @Override public void onTracksChanged(Tracks tracks) {
                 if(source!=companion || slide!=currentSlide() || slide.second.isPhoto()) return;
                 if(MediaPlayers.noPicture(tracks)) handler.post(()-> {
-                    if(source==companion && slide==currentSlide()) { unplayable(slide.second,null); dropCompanion(noDecoder(tracks)); }
+                    if(source==companion && slide==currentSlide()) { unplayable(slide.second,false); dropCompanion(noDecoder(tracks)); }
                 });
                 else reportSilentAudio(slide.second,tracks);
             }
@@ -833,7 +845,7 @@ public final class MainActivity extends ComponentActivity {
             @Override public void onPlayerError(PlaybackException error) {
                 handler.post(() -> {
                     if (source == companion && slide == currentSlide()) {
-                        diagnostics.playback(slide.second.name,error); unplayable(slide.second,error);
+                        diagnostics.playback(slide.second.name,error); unplayable(slide.second,MediaPlayers.away(error));
                         dropCompanion("Não foi possível reproduzir o par neste equipamento.");
                     }
                 });
@@ -853,7 +865,7 @@ public final class MainActivity extends ComponentActivity {
     private void applyContinuity() {
         if(player==null || videoPair!=null && videoPair.phase()!=VideoPairPlayback.Phase.LEFT) return;
         boolean boundary=PlaybackContinuity.needsBoundaryPause(slides);
-        boolean same=settings.loop && !preparing && recoveredSlides.isEmpty() && (settings.order!=CollectionOrder.RANDOM || slides.size()==1);
+        boolean same=settings.loop && !preparing && recoveredSlides.isEmpty() && arranged==null && (settings.order!=CollectionOrder.RANDOM || slides.size()==1);
         player.setRepeatMode(!boundary && same?Player.REPEAT_MODE_ALL:Player.REPEAT_MODE_OFF);
         player.setPauseAtEndOfMediaItems(boundary);
     }
@@ -909,7 +921,7 @@ public final class MainActivity extends ComponentActivity {
         Runnable change = () -> {
             if (player != source || !presenting || stopped) { transitionBusy = false; return; }
             transitionBusy = false;
-            if (round != null) { slides = round; player.setMediaItems(mediaItems(round), 0, 0); }
+            if (round != null) { slides = round; arranged = null; player.setMediaItems(mediaItems(round), 0, 0); }
             else {
                 if (target == player.getCurrentMediaItemIndex()) updateCompanion(false);
                 player.seekTo(target, 0);
@@ -1036,7 +1048,8 @@ public final class MainActivity extends ComponentActivity {
                 sessionPosition.clear();
                 endPresentation(); message("A apresentação terminou. O último ficheiro não pôde ser reproduzido."); return false;
             }
-            if (settings.order == CollectionOrder.RANDOM) slides = CollectionOrder.round(slides, new Random());
+            List<PhotoSlides.Slide> round = following();
+            if (round != null) { slides = round; arranged = null; }
             savedIndex = 0;
         }
         createPlayer(); return true;
@@ -1058,7 +1071,7 @@ public final class MainActivity extends ComponentActivity {
     }
     private void storageChanged(boolean mounted,String path) {
         if (isDestroyed()) return;
-        volumeGeneration++; health.sourcesChanged();
+        volumeGeneration++; health.sourcesChanged(); arranged = null;
         if(presenting && player==null && playback==null) invalidatePreparation();
         pendingRescan=true;
         String name = path == null ? "Armazenamento" : new java.io.File(path).getName();
@@ -1094,6 +1107,13 @@ public final class MainActivity extends ComponentActivity {
         savedFirstFinished=same && leftEnded; savedSecondFinished=same && rightEnded;
         savedVideoPhase=same ? phase : VideoPairPlayback.Phase.LEFT; resumePlaying=playing;
         createPlayer(); return left;
+    }
+    private boolean unwanted(MediaEntry entry) { return health.hopeless(entry) || hidden(entry); }
+    /** The next round when it is not the same list again: shuffled, or with what joined in its own place. */
+    private List<PhotoSlides.Slide> following() {
+        if (settings.order == CollectionOrder.RANDOM) return slides.size() > 1 ? CollectionOrder.round(slides, new Random()) : null;
+        List<PhotoSlides.Slide> next = arranged == null ? Collections.emptyList() : SessionRecovery.remove(arranged, 0, this::unwanted, false).slides;
+        return next.isEmpty() ? null : next;
     }
     private boolean hidden(MediaEntry entry) { return settings.selection.hidden.contains(entry.uri); }
     private void chooseToHide(PhotoSlides.Slide slide) {
@@ -1242,7 +1262,7 @@ public final class MainActivity extends ComponentActivity {
         }
         if (index < player.getMediaItemCount()) transitionTo(index);
         else if (preparing) waitingForMore=true;
-        else if (settings.loop) transitionTo(0,settings.order==CollectionOrder.RANDOM && slides.size()>1?CollectionOrder.round(slides,new Random()):null);
+        else if (settings.loop) transitionTo(0,following());
         else { sessionPosition.clear(); endPresentation(); }
     }
     private void previous() {

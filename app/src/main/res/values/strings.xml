@@ -6,6 +6,7 @@
     <string name="item_position_preparing">%1$d · A preparar a coleção…</string>
     <string name="searching">A procurar fotografias e vídeos…</string>
     <string name="preparing_photos">A preparar fotografias e vídeos…</string>
+    <string name="reading_dates">A ler as datas de captura: %1$d de %2$d</string>
     <string name="resuming">A continuar onde paraste: conteúdo %1$d</string>
     <string name="verifying_index">Coleção guardada disponível. A verificar alterações nas pastas…</string>
     <string name="resuming_video">A continuar o vídeo aos %1$s</string>

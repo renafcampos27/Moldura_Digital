@@ -90,7 +90,7 @@ final class CollectionIndex extends SQLiteOpenHelper {
         try {
             for (Map.Entry<MediaEntry,PhotoMetadata.Info> value : values.entrySet()) {
                 MediaEntry entry = value.getKey(); PhotoMetadata.Info info = value.getValue();
-                if (entry.modified <= 0 || entry.size <= 0 || (info.ratio <= 0 && info.captured<=0)) continue;
+                if (entry.modified <= 0 || entry.size <= 0) continue;
                 ContentValues row = new ContentValues(); row.put("uri",entry.uri); row.put("modified",entry.modified);
                 row.put("bytes",entry.size); row.put("ratio",info.ratio); row.put("motion",info.motion ? 1 : 0);
                 row.put("captured",info.captured);

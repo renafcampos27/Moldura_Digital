@@ -83,19 +83,21 @@ final class PhotoMetadata {
             Info info=cache.get(key); if(info==null && index!=null) info=index.metadata(entry);
             if(info!=null) return info.captured;
         }
-        long captured=0;
+        long captured=0; boolean read=false;
         try(ParcelFileDescriptor file=resolver.openFileDescriptor(Uri.parse(entry.uri),"r")) {
             if(file!=null) {
                 if(entry.mime.startsWith("image/")) captured=exifCapture(new ExifInterface(file.getFileDescriptor()));
                 else try(MediaMetadataRetriever retriever=new MediaMetadataRetriever()) {
                     retriever.setDataSource(file.getFileDescriptor()); captured=CaptureDates.video(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE));
                 }
+                read=true;
             }
         } catch(java.io.IOException | RuntimeException ignored) { }
         if(cancelled.getAsBoolean() || Thread.currentThread().isInterrupted()) return 0;
         if(versioned) {
             captureCache.put(key,captured);
-            if(captured>0) { markDirty(entry,new Info(0,false,captured)); if(dirty.size()>=256) flush(); }
+            // A file without a date is remembered too, or every start would open it again.
+            if(read) { markDirty(entry,new Info(0,false,captured)); if(dirty.size()>=256) flush(); }
         }
         return captured;
     }

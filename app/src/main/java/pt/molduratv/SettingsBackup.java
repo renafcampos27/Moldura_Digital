@@ -76,7 +76,7 @@ public final class SettingsBackup {
             .put("presentationMode", data.layoutMode).put("motionPhotoMode",data.motionMode).put("playbackFilter",data.filter.json()).put("livePhotoMode",data.liveMode).put("photoQuality",data.qualityMode)
             .put("resumePosition",data.resume).put("screenInformation",data.screenInfo).put("photosPerScreen",data.photoLayout).put("backgroundMusic",data.music)
             .put("stopAfterHours",data.stopHours).put("selection",data.selection.json());
-        String encoded = new JSONObject().put("format", FORMAT).put("schemaVersion", 12)
+        String encoded = new JSONObject().put("format", FORMAT).put("schemaVersion", 13)
             .put("createdAt", Instant.now().toString()).put("folders", new JSONArray(data.roots))
             .put("options", options).toString(2) + "\n";
         if (encoded.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES)
@@ -109,7 +109,7 @@ public final class SettingsBackup {
         if (!(parsed instanceof JSONObject) || tokens.nextClean() != 0) throw new IllegalArgumentException("Backup inválido.");
         JSONObject document = (JSONObject) parsed;
         int schema = integer(document, "schemaVersion");
-        if (!FORMAT.equals(document.get("format")) || (schema < 1 || schema > 12))
+        if (!FORMAT.equals(document.get("format")) || (schema < 1 || schema > 13))
             throw new IllegalArgumentException("O ficheiro não é um backup compatível da MolduraTV.");
         JSONArray folders = document.getJSONArray("folders");
         if (folders.length() > MAX_FOLDERS) throw new IllegalArgumentException("O backup tem demasiadas pastas.");
@@ -121,7 +121,7 @@ public final class SettingsBackup {
         }
         JSONObject options = document.getJSONObject("options");
         int order = integer(options, "order");
-        if (schema < 11 && order > CollectionOrder.CAPTURED) throw new IllegalArgumentException("Ordem inválida.");
+        if (schema < 11 && order > CollectionOrder.CAPTURED || schema < 13 && order > CollectionOrder.CAPTURED_NEWEST) throw new IllegalArgumentException("Ordem inválida.");
         boolean smart = schema >= 3 ? bool(options, "smartPhotos") : true;
         int layout = schema >= 4 ? integer(options, "presentationMode") : smart ? PhotoSlides.AUTOMATIC : PhotoSlides.INDIVIDUAL;
         return new Data(roots, integer(options, "photoSeconds"), order,

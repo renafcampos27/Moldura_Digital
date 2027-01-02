@@ -171,16 +171,18 @@ final class DreamPlayback {
         long start=SystemClock.elapsedRealtime();
         if(first) leftBufferSince=start; else rightBufferSince=start;
         handler.postDelayed(()-> {
-            if(!closed && token==generation && (first?leftBufferSince:rightBufferSince)==start && source.getPlaybackState()==Player.STATE_BUFFERING && SystemClock.elapsedRealtime()-start>=30000) failed(first,null,"Tempo limite de leitura.");
+            if(!closed && token==generation && (first?leftBufferSince:rightBufferSince)==start && source.getPlaybackState()==Player.STATE_BUFFERING && SystemClock.elapsedRealtime()-start>=30000) failed(first,null,"Tempo limite de leitura.",true);
         },30000);
     }
-    private void failed(boolean first,PlaybackException error,String reason) {
+    private void failed(boolean first,PlaybackException error,String reason) { failed(first,error,reason,false); }
+    /** silence: the source never answered, as when a network folder is away. */
+    private void failed(boolean first,PlaybackException error,String reason,boolean silence) {
         if(position>=slides.size()) return;
         PhotoSlides.Slide slide=slides.get(position); MediaEntry entry=first?slide.first:slide.second;
         if(error!=null) diagnostics.playback(entry==null?"Protetor":entry.name,error);
         else diagnostics.record(entry==null?"Protetor":entry.name,"Protetor de ecrã",reason);
         if(slide.paired()) { singles(first); return; }
-        if(entry!=null) { health.failed(entry.uri,error!=null && MediaPlayers.away(error)); if(health.missed()) missed.run(); }
+        if(entry!=null) { health.failed(entry.uri,silence || error!=null && MediaPlayers.away(error)); if(health.missed()) missed.run(); }
         slides.remove(position); settle(position);
     }
     private void singles() { singles(null); }

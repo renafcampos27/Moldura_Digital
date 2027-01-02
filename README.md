@@ -59,7 +59,7 @@ Se uma das fotografias de um par falhar, a outra continua sozinha. Se falhar a r
 - Rede/NAS: **Pastas → Adicionar pasta de rede ou outra app**, quando existir um seletor/fornecedor compatível. Instalar um gestor de ficheiros não garante esse suporte. **Esta versão não tem cliente SMB/WebDAV próprio**, nem descoberta de NAS. Uma pasta de rede montada como diretório e acessível pelo Android também pode ser indicada por caminho.
 - Várias pastas são agregadas. Entradas com o mesmo URI são deduplicadas; fornecedores diferentes podem atribuir URIs diferentes ao mesmo ficheiro físico.
 - A coleção é verificada ao abrir/regressar à app e após eventos de montagem/remoção de volumes; também pode ser atualizada em **Pastas → Atualizar coleção**. Pastas sem acesso produzem um aviso e não impedem a leitura das restantes.
-- A ordem pode usar nome, modificação, aleatória ou **data de captura**; as datas podem começar pelas mais antigas ou pelas mais recentes. Captura usa metadados EXIF/vídeo e recorre à modificação quando não há data válida. A ordem aleatória é baralhada outra vez em cada repetição.
+- A ordem pode usar nome, pasta, modificação, aleatória ou **data de captura**; as datas podem começar pelas mais antigas ou pelas mais recentes. Captura usa metadados EXIF/vídeo e recorre à modificação quando não há data válida. A ordem aleatória é baralhada outra vez em cada repetição.
 - Ficheiros que falham são retirados da sessão. Após 30 segundos em buffering ativo, tenta-se o seguinte. Se todos falharem, a app regressa à coleção.
 - JPEG, HEIC/HEIF, PNG, WebP, BMP, AVIF e os contentores de vídeo comuns são candidatos à reprodução. A extensão reconhecida não garante descodificação.
 - 4K/1080p/720p/480p, codecs, áudio e HDR dependem do dispositivo, versão Android, ficheiro e ecrã. Não existe conversão/transcodificação nesta versão. HEIC e HDR precisam de validação real; AVIF exige suporte do sistema.
@@ -194,10 +194,14 @@ A apresentação começa sem esperar pela coleção toda, a ordem aleatória mud
 
 ## Escolher o que passa e quando parar — 1.5.0
 
-Ligar e desligar pastas sem as retirar da coleção, esconder um conteúdo a partir de **Informação** e terminar a apresentação após algumas horas sem usar o comando. [Regras e limites](docs/SELECTION.md). Backups atuais: esquema 12.
+Ligar e desligar pastas sem as retirar da coleção, esconder um conteúdo a partir de **Informação** e terminar a apresentação após algumas horas sem usar o comando. [Regras e limites](docs/SELECTION.md).
 
 Na 1.5.1, a barra de controlos tem uma linha inteira para o nome e o tempo, e esconder um conteúdo deixou de bloquear a app em coleções grandes.
 
 ## Dias seguidos ligada — 1.6.0
 
 As fotografias novas entram na apresentação sem a reiniciar, uma pasta que falhe por instantes volta sozinha e um vídeo longo continua onde ficou. Em pausa, o ecrã pode descansar. [Regras, medições e limites](docs/LONG-SESSIONS.md).
+
+## Ordem — 1.7.0
+
+A ordem por nome põe `foto 2` antes de `foto 10`, e a ordem nova **Pasta** mostra um álbum de cada vez. [Regras e limites](docs/ORDER.md). Backups atuais: esquema 13.

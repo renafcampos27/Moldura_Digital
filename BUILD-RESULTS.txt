@@ -1,25 +1,25 @@
-MolduraTV 1.6.0 — 31/12/2026 — versionCode 25
-Backups esquema 12, índice privado v3.
+MolduraTV 1.7.0 — 02/01/2027 — versionCode 26
+Backups esquema 13, índice privado v3.
 
 ALTERAÇÕES
-Fotografias novas entram na apresentação e no protetor sem os reiniciar.
-Conteúdos que falhem por instantes voltam sozinhos.
-Um vídeo longo continua no instante em que ficou.
-Pausa pela tecla do comando mostra a barra; em pausa o ecrã pode descansar.
-Botões e teclas de avanço continuam enquanto estiverem premidos.
-Detalhes e medições: docs/LONG-SESSIONS.md.
+Ordem por nome com os números e os acentos no lugar esperado.
+Ordem nova «Pasta»: um álbum de cada vez.
+Conteúdos novos passam para o seu lugar na volta seguinte.
+Fotografias sem data deixam de ser lidas em todos os arranques.
+A primeira leitura das datas mostra o progresso.
+Ficheiros que não responderam a tempo voltam a ser tentados.
+Detalhes e medições: docs/ORDER.md.
 
 VALIDAÇÃO
 AGP 9.5.3, Gradle 9.9.4.
-179 testes JVM em 31 suites: zero falhas, erros ou ignorados.
+183 testes JVM em 32 suites: zero falhas, erros ou ignorados.
 App e classes dos testes Android compiladas.
-Lint debug/release: 0 erros, 11 avisos (os mesmos da 1.5.1).
+Lint debug/release: 0 erros, 11 avisos (os mesmos da 1.6.0).
 R8 release aprovado.
 Simulação com a atividade e o leitor reais (Robolectric, fora do projeto):
-52 cenários aprovados, 15 deles novos. Um antigo falhou uma vez e passou
-nas 9 repetições; causa não apurada (docs/VALIDATION.md).
+59 cenários aprovados, 7 deles novos.
 
 LIMITES
 Testes Android não executados; nada foi verificado numa box ou TV.
 Nenhum APK gerado, copiado, assinado ou instalado pelo agente.
-Evidência: docs/evidence/1.6.0/.
+Evidência: docs/evidence/1.7.0/.

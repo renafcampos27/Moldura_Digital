@@ -1,6 +1,12 @@
-# Validação — 1.6.0
+# Validação — 1.7.0
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
+
+## Ordem — 1.7.0
+
+183 testes JVM em 32 suites, 4 deles novos. App e testes Android compilados; lint debug/release e R8 aprovados. 59 cenários simulados, 7 deles novos, corridos em grupos. Testes Android não executados e nada verificado numa box. Medições e lista por validar em [ORDER.md](ORDER.md).
+
+A leitura de EXIF não funciona no simulador: a medição das fotografias sem data usou um leitor EXIF simulado, com e sem a correção.
 
 ## Apresentações longas — 1.6.0
 
@@ -8,7 +14,7 @@ O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na e
 
 Os testes apanharam dois erros da própria alteração, corrigidos: guardar o instante de um vídeo de duração desconhecida e perder o aviso «A apresentação parou…» quando coincidia com uma procura.
 
-Um cenário antigo (botões −10 s/+10 s num vídeo de 2 s) falhou uma vez na última corrida conjunta e passou nas 9 repetições, com e sem carga. A causa não foi apurada.
+Um cenário antigo (botões −10 s/+10 s num vídeo de 2 s) falhou uma vez na última corrida conjunta e passou nas 9 repetições, com e sem carga. Apurado na 1.7.0: a falha repetiu-se em 3 de 12 corridas com um vídeo com som e em nenhuma de 12 com o mesmo ensaio sem som. Nessas falhas o vídeo já ia quase no fim à primeira leitura, mas a barra estava sempre certa. Aponta para o relógio de áudio do simulador, não para a app.
 
 ## Barra, letra grande e coleções grandes — 1.5.1
 

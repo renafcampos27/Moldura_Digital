@@ -19,7 +19,7 @@ final class CancellableFolders {
             if(Files.isSymbolicLink(file.toPath())) continue;
             if(file.isDirectory() || jsonFiles && file.isFile() && file.getName().toLowerCase(Locale.ROOT).endsWith(".json")) result.add(file);
         }
-        Comparator<File> order=Comparator.comparing((File f)->!f.isDirectory()).thenComparing(File::getName,String.CASE_INSENSITIVE_ORDER);
+        Comparator<File> order=Comparator.comparing((File f)->!f.isDirectory()).thenComparing(File::getName,NameOrder.names());
         result.sort((a,b)-> { check(cancelled); return order.compare(a,b); });
         check(cancelled); return result;
     }
