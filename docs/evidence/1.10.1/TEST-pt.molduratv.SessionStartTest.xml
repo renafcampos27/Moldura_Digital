@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.SessionStartTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2027-01-02T15:06:37.219Z" hostname="RENATO" time="0.282">
+  <properties/>
+  <testcase name="everyOrderIsShownOnceWithItsText" classname="pt.molduratv.SessionStartTest" time="0.005"/>
+  <testcase name="everyRoundIsShuffledAgainWithoutLosingOrRepeating" classname="pt.molduratv.SessionStartTest" time="0.001"/>
+  <testcase name="backupsKeepTheNewOrdersFromSchemaElevenOnly" classname="pt.molduratv.SessionStartTest" time="0.004"/>
+  <testcase name="newestFirstReversesDatesButNotNames" classname="pt.molduratv.SessionStartTest" time="0.002"/>
+  <testcase name="slidesComeOutInTheSameOrderAsTheWholeCollection" classname="pt.molduratv.SessionStartTest" time="0.192"/>
+  <testcase name="theFirstSlideReadsOnlyWhatItNeeds" classname="pt.molduratv.SessionStartTest" time="0.077"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.VideoPairPlaybackTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-02T15:06:38.328Z" hostname="RENATO" time="0.046">
+  <properties/>
+  <testcase name="longerMutedRightStillRestartsBeforeItsAudibleTurn" classname="pt.molduratv.VideoPairPlaybackTest" time="0.004"/>
+  <testcase name="mutedRightMayFinishManyTimesWithoutCompletingItsAudibleTurn" classname="pt.molduratv.VideoPairPlaybackTest" time="0.003"/>
+  <testcase name="restoredRightTurnDoesNotGiveLeftAnotherAudibleTurn" classname="pt.molduratv.VideoPairPlaybackTest" time="0.001"/>
+  <testcase name="completedPairIgnoresLateEvents" classname="pt.molduratv.VideoPairPlaybackTest" time="0.001"/>
+  <testcase name="rightGetsAFullTurnAndLeftPreviewCannotAdvanceThePair" classname="pt.molduratv.VideoPairPlaybackTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

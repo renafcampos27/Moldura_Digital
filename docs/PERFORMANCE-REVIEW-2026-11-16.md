@@ -18,6 +18,8 @@ No código atual:
 
 ## Limites dos buffers
 
+Atualização de 1.10.1: medido e corrigido em [SHARPNESS.md](SHARPNESS.md), secção Leitura antecipada.
+
 Foi inspecionado o código-fonte da dependência 1.11.1 efetivamente instalada. DefaultLoadControl distingue reprodução local: mínimo de um segundo, máximo de 50 segundos e alvo em bytes por pistas/localidade. Não se deve multiplicar cegamente o alvo de streaming por dois e apresentá-lo como RAM medida ou permanentemente alocada. Fornecedores content:// podem ter características diferentes de um ficheiro local; há ainda buffers dos codecs, superfícies e alocações fora do heap Java.
 
 ## Melhorias concretas a avaliar

@@ -163,6 +163,10 @@ Atualização para `versionName '1.0.0'` (`versionCode 18`), mantendo backups no
 
 `TvStyle` (cores, foco e texto), `MenuPanel` (todos os menus) e `PresentationBar` (controlos por baixo da imagem). `PhotoSlides` separa a regra das fotografias (`photoLayout`) da dos vídeos (`layoutMode`). Deixa de usar o `PlayerControlView` do Media3. Ver [INTERFACE.md](INTERFACE.md).
 
+## Leitura antecipada — 1.10.1
+
+`MediaPlayers.ReadAhead` completa as regras de carregamento do Media3. Ver [SHARPNESS.md](SHARPNESS.md).
+
 ## Nitidez e rede — 1.10.0
 
 `PhotoDecoder` decide a redução de cada fotografia com `ImageBudget.sample`. `PhotoMetadata.scanned` evita voltar a perguntar a data e o tamanho de ficheiros acabados de encontrar. Ver [SHARPNESS.md](SHARPNESS.md).

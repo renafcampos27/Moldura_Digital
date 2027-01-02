@@ -31,7 +31,18 @@ final class MediaPlayers {
             }
             @Override protected ImageDecoder.Factory getImageDecoderFactory(Context ctx) { return photographs; }
         };
-        renderers.setEnableDecoderFallback(true); return new ExoPlayer.Builder(context,renderers).setMediaSourceFactory(new Sources(context)).build();
+        renderers.setEnableDecoderFallback(true); return new ExoPlayer.Builder(context,renderers).setMediaSourceFactory(new Sources(context)).setLoadControl(new ReadAhead()).build();
+    }
+    /**
+     * For local files and folders of other apps, Media3 stops reading at its memory limit and only goes on when one
+     * second is left: enough for a disk, too late for a network folder or a slow pen. This keeps the reserve full,
+     * within the same limit, and begins the next content ten seconds before it is needed.
+     */
+    static final class ReadAhead extends DefaultLoadControl {
+        static final long AHEAD_US=10_000_000;
+        @Override public boolean shouldContinueLoading(LoadControl.Parameters now) {
+            return super.shouldContinueLoading(now) || now.bufferedDurationUs<AHEAD_US && getAllocator(now.playerId).getTotalBytesAllocated()<DEFAULT_VIDEO_BUFFER_SIZE_FOR_LOCAL_PLAYBACK;
+        }
     }
     /** Media3's readers, preceded by those for old digital cameras. */
     static ExtractorsFactory extractors(DefaultExtractorsFactory standard) {

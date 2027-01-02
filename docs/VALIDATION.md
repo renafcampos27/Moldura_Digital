@@ -1,6 +1,12 @@
-# Validação — 1.10.0
+# Validação — 1.10.1
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
+
+## Leitura antecipada — 1.10.1
+
+188 testes JVM em 33 suites. App e testes Android compilados; lint debug/release e R8 aprovados. 87 cenários simulados, 3 deles novos, corridos em grupos. Testes Android não executados e nada verificado numa box. Medições em [SHARPNESS.md](SHARPNESS.md).
+
+Verificado e sem problema: no protetor de ecrã, a fotografia anterior fica à vista até a seguinte estar pronta, mesmo numa rede que demore 1,5 s a abrir cada ficheiro; dois vídeos lado a lado ficam cada um limitado a cerca de 33 MB de reserva.
 
 ## Nitidez e rede — 1.10.0
 

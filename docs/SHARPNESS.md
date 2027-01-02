@@ -33,3 +33,22 @@ Os tempos servem para comparar, não para prever a box.
 1. As fotografias veem-se mais nítidas do que na versão anterior?
 2. Com pares e fotografias grandes, a apresentação continua fluida ao fim de uma hora?
 3. Uma coleção grande numa pasta de rede começa mais depressa?
+
+# Leitura antecipada — 1.10.1
+
+O leitor da app com um vídeo de 15 s a 43 Mb/s, numa rede simulada que fica parada 2 s sempre que se volta a ler depois de uma pausa:
+
+| Medição | 1.10.0 | 1.10.1 |
+|---|---|---|
+| Paragens do vídeo | 4, num total de 3,1 s | Nenhuma |
+| Reserva mais baixa durante o vídeo | 0 s | 3,5 s |
+| Reserva mais alta | 3,6 s | 3,7 s |
+| Fotografias de 1 minuto: a seguinte começa a ser lida | A menos de 1 s do fim | A 10 s do fim |
+
+O Media3 deixava de ler ao chegar ao limite de memória e só recomeçava com 1 segundo de reserva. Chega para um disco, mas não para uma pasta de rede. Agora a reserva mantém-se cheia, dentro do mesmo limite.
+
+Não resolve uma rede ou uma pen que seja sempre mais lenta do que o vídeo: aí a reserva acaba na mesma.
+
+## Por validar na box
+
+Um vídeo pesado numa pasta de rede ou numa pen passa sem paragens?
