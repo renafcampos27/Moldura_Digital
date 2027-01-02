@@ -114,9 +114,9 @@ final class DreamPlayback {
         pair=slide.paired() && !slide.first.isPhoto()?new VideoPairPlayback():null;
         int token=generation; boolean heard=PlaybackContinuity.needsAudioFocus(slide.first,quiet());
         if(sound!=null) { if(!heard) sound.give(); else if(!sound.take()) silent=true; heard=false; }
-        left=MediaPlayers.create(context,settings.photoLayout,settings.qualityMode); MediaPlayers.bind(leftView,left); left.setAudioAttributes(MediaPlayers.audio(),heard); left.setHandleAudioBecomingNoisy(true);
+        left=MediaPlayers.create(context,settings.photoLayout,settings.qualityMode,false); MediaPlayers.bind(leftView,left); left.setAudioAttributes(MediaPlayers.audio(),heard); left.setHandleAudioBecomingNoisy(true);
         rightView.setVisibility(slide.paired()?View.VISIBLE:View.GONE);
-        if(slide.paired()) { right=MediaPlayers.create(context,settings.photoLayout,settings.qualityMode); MediaPlayers.bind(rightView,right); right.setAudioAttributes(MediaPlayers.audio(),false); right.setVolume(0); }
+        if(slide.paired()) { right=MediaPlayers.create(context,settings.photoLayout,settings.qualityMode,false); MediaPlayers.bind(rightView,right); right.setAudioAttributes(MediaPlayers.audio(),false); right.setVolume(0); }
         listen(left,true,token); left.setMediaItem(MediaPlayers.item(slide.first,settings.seconds),Math.max(0,resume));
         if(right!=null) { listen(right,false,token); right.setMediaItem(MediaPlayers.item(slide.second,settings.seconds)); if(pair!=null) right.setRepeatMode(Player.REPEAT_MODE_ONE); right.prepare(); }
         left.prepare(); layout();

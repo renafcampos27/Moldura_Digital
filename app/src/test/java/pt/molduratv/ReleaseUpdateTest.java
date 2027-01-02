@@ -19,6 +19,7 @@ public class ReleaseUpdateTest {
     @Test public void comparesVersionsNumericallyAndRejectsUnstableTags() {
         assertTrue(ReleaseUpdate.compareVersions("v0.10.0", "0.9.9") > 0);
         assertEquals(0, ReleaseUpdate.compareVersions("v1.2.3", "1.2.3"));
+        assertTrue(ReleaseUpdate.compareVersions("1.10.0", "1.9.0") > 0);
         for (String invalid : Arrays.asList("1.2", "1.2.3-beta", "latest", "1.2.999999999999999", "01.2.3")) {
             try { ReleaseUpdate.normalize(invalid); fail(); } catch (IllegalArgumentException expected) { }
         }

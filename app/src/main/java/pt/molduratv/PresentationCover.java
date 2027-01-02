@@ -6,7 +6,7 @@ import android.view.*;
 import android.widget.*;
 import androidx.media3.ui.PlayerView;
 
-/** Temporary SDR frame, capped at 960x540 per pane; never allocates another decoder. */
+/** Temporary SDR picture: the photograph itself, or a video frame capped at 960x540 per pane; never allocates another decoder. */
 @androidx.media3.common.util.UnstableApi
 final class PresentationCover {
     final FrameLayout layer;
@@ -36,6 +36,8 @@ final class PresentationCover {
                         || android.os.Build.VERSION.SDK_INT >= 34 && original.hasGainmap()) {
                     complete(view, null, token, change); return;
                 }
+                // The photograph itself, as sharp as it was and without drawing it again.
+                complete(view, original, view.getResizeMode() == androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM, token, change); return;
             }
         }
         View surface = view.getVideoSurfaceView();
@@ -61,9 +63,13 @@ final class PresentationCover {
         }
     }
     private void complete(View view, Bitmap bitmap, int token, Runnable change) {
-        if (token != generation || !capturing) { if (bitmap != null) bitmap.recycle(); return; }
+        if ((token != generation || !capturing) && bitmap != null) { bitmap.recycle(); return; }
+        complete(view, bitmap, false, token, change);
+    }
+    private void complete(View view, Bitmap bitmap, boolean cover, int token, Runnable change) {
+        if (token != generation || !capturing) return;
         if (bitmap != null) {
-            ImageView image = new ImageView(layer.getContext()); image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            ImageView image = new ImageView(layer.getContext()); image.setScaleType(cover ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
             image.setImageBitmap(bitmap);
             FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(view.getWidth(), view.getHeight(), Gravity.TOP | Gravity.START);
             int start = layer.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL

@@ -39,9 +39,9 @@ public final class RawPreviewProvider extends ContentProvider {
         android.hardware.display.DisplayManager manager=(android.hardware.display.DisplayManager)context.getSystemService(Context.DISPLAY_SERVICE);
         android.view.Display display=manager==null?null:manager.getDisplay(android.view.Display.DEFAULT_DISPLAY);
         if(display!=null) { width=display.getMode().getPhysicalWidth(); height=display.getMode().getPhysicalHeight(); }
-        int edge=ImageBudget.maxEdge(width,height,Runtime.getRuntime().maxMemory(),true,android.os.Process.is64Bit(),quality);
+        long budget=ImageBudget.bytes(Runtime.getRuntime().maxMemory(),true,android.os.Process.is64Bit(),quality);
         String key;
-        try { byte[] hash=MessageDigest.getInstance("SHA-256").digest((source+"\n"+modified+"\n"+size+"\n"+quality+"\n"+edge).getBytes(StandardCharsets.UTF_8)); StringBuilder hex=new StringBuilder(); for(byte b:hash) hex.append(String.format(Locale.ROOT,"%02x",b&255)); key=hex.toString(); }
+        try { byte[] hash=MessageDigest.getInstance("SHA-256").digest((source+"\n"+modified+"\n"+size+"\n"+quality+"\n"+budget+"\n"+width+"x"+height).getBytes(StandardCharsets.UTF_8)); StringBuilder hex=new StringBuilder(); for(byte b:hash) hex.append(String.format(Locale.ROOT,"%02x",b&255)); key=hex.toString(); }
         catch(NoSuchAlgorithmException impossible) { throw new IOException(impossible); }
         File target=new File(directory,key+".jpg");
         if(modified>0 && size>0 && target.isFile() && target.length()>0) { target.setLastModified(System.currentTimeMillis()); return target; }
@@ -54,7 +54,7 @@ public final class RawPreviewProvider extends ContentProvider {
             BitmapFactory.Options options=new BitmapFactory.Options(); options.inJustDecodeBounds=true;
             BitmapFactory.decodeByteArray(jpeg,0,jpeg.length,options);
             if(options.outWidth<=0 || options.outHeight<=0) throw new IOException("Pré-visualização inválida.");
-            options.inSampleSize=1; while(Math.max(options.outWidth,options.outHeight)/options.inSampleSize>edge) options.inSampleSize*=2;
+            int degrees=exif.getRotationDegrees(); options.inSampleSize=ImageBudget.sample(options.outWidth,options.outHeight,degrees%180!=0,degrees!=0 || exif.isFlipped()?8:4,width,height,false,budget,quality);
             options.inJustDecodeBounds=false; options.inPreferredConfig=Bitmap.Config.ARGB_8888;
             Bitmap bitmap=BitmapFactory.decodeByteArray(jpeg,0,jpeg.length,options); if(bitmap==null) throw new IOException("Falhou a pré-visualização.");
             Bitmap rotated=null; File temp=File.createTempFile("raw-",".tmp",directory);

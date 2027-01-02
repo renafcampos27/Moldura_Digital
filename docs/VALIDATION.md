@@ -1,6 +1,12 @@
-# Validação — 1.9.0
+# Validação — 1.10.0
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
+
+## Nitidez e rede — 1.10.0
+
+188 testes JVM em 33 suites; os da conta de memória foram refeitos. App e testes Android compilados; lint debug/release e R8 aprovados. 84 cenários simulados, 8 deles novos, corridos em grupos. Testes Android não executados e nada verificado numa box. Medições e lista por validar em [SHARPNESS.md](SHARPNESS.md).
+
+Verificado e sem problema: guardar os metadados de 20 000 fotografias demora 1,2 s no total e 59 ms no pior caso, fora da linha principal.
 
 ## Pastas — 1.9.0
 

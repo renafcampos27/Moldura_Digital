@@ -1,6 +1,6 @@
 # MolduraTV
 
-App de álbum multimédia para Android TV, Google TV e boxes Android. Fotografias e vídeos na mesma apresentação, com navegação pelo comando. Nome provisório. Versão atual: **1.9.0** (`versionCode 28`).
+App de álbum multimédia para Android TV, Google TV e boxes Android. Fotografias e vídeos na mesma apresentação, com navegação pelo comando. Nome provisório. Versão atual: **1.10.0** (`versionCode 29`).
 
 ## Utilização
 
@@ -84,7 +84,7 @@ Inclui **Todos / Nenhum**, **Ver seleção atual** e reposição de todos os con
 
 ## Memória, índice, diagnóstico e Motion Photos — 0.9.0
 
-- Fotografias grandes são descodificadas com um limite adaptado à resolução, à memória disponível para a app e ao processo de 32/64 bits. Em boxes com pouca memória, a resolução apresentada pode ser reduzida para limitar o tamanho do bitmap. Os originais e os vídeos não são convertidos.
+- Fotografias grandes são descodificadas com um limite adaptado à resolução, à memória disponível para a app e ao processo de 32/64 bits. Desde a 1.10.0, a conta é feita foto a foto, e nas boxes comuns passam a ter a nitidez toda do ecrã. Em boxes com pouca memória, a resolução apresentada pode ser reduzida para limitar o tamanho do bitmap. Os originais e os vídeos não são convertidos.
 - Um índice privado guarda a última coleção e metadados com data/tamanho conhecidos. Permite começar a apresentação da coleção anterior enquanto a app verifica as pastas. A informação guardada é provisória: a verificação atualiza a coleção e os conteúdos indisponíveis continuam sujeitos ao tratamento de falhas.
 - **Backups e manutenção → Diagnóstico** apresenta as últimas falhas e eventos de armazenamento. Permite **Limpar histórico** e **Reconstruir índice**, sem apagar fotografias, vídeos ou pastas selecionadas.
 - A remoção de um volume local retira os seus elementos da sessão e tenta continuar nas outras origens. Ao voltar a ligar o disco, novos elementos encontrados podem entrar nas próximas apresentações, sem interromper a vez de reprodução com som do par atual. Depende dos eventos enviados pelo Android; fornecedores de documentos/rede podem exigir atualização manual.
@@ -205,6 +205,10 @@ As fotografias novas entram na apresentação sem a reiniciar, uma pasta que fal
 ## Ordem — 1.7.0
 
 A ordem por nome põe `foto 2` antes de `foto 10`, e a ordem nova **Pasta** mostra um álbum de cada vez. [Regras e limites](docs/ORDER.md). Backups atuais: esquema 13.
+
+## Nitidez e rede — 1.10.0
+
+As fotografias são lidas com a resolução que o ecrã mostra sempre que a memória o permite, e as pastas de rede deixam de ser consultadas ficheiro a ficheiro antes da apresentação. Ver [SHARPNESS.md](docs/SHARPNESS.md).
 
 ## Pastas — 1.9.0
 

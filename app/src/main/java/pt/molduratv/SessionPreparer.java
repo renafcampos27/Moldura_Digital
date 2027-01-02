@@ -10,9 +10,10 @@ final class SessionPreparer {
         final List<PhotoSlides.Slide> slides; final FilterPreview preview;
         Result(List<PhotoSlides.Slide> slides,FilterPreview preview) { this.slides=slides; this.preview=preview; }
     }
+    /** For entries just found in the folders. */
     static List<PhotoSlides.Slide> prepare(Context context,List<MediaEntry> input,int order,int photoLayout,int layout,int motionMode,int liveMode,
                                          PlaybackFilter filter,double screenRatio,PhotoMetadata metadata,BooleanSupplier cancelled) {
-        return analyze(context,input,order,photoLayout,layout,motionMode,liveMode,filter,screenRatio,metadata,cancelled,true).slides;
+        return new Session(context,input,order,photoLayout,layout,motionMode,liveMode,filter,screenRatio,metadata,cancelled).scanned(true).step(Long.MAX_VALUE);
     }
     static Result analyze(Context context,List<MediaEntry> input,int order,int photoLayout,int layout,int motionMode,int liveMode,
                           PlaybackFilter filter,double screenRatio,PhotoMetadata metadata,BooleanSupplier cancelled,boolean makeSlides) {
@@ -34,7 +35,7 @@ final class SessionPreparer {
         private Iterator<List<MediaEntry>> groups;
         private final List<PhotoSlides.Slide> held=new ArrayList<>();
         private String wanted; private int sent;
-        private boolean done;
+        private boolean done,scanned;
         /** How many dates were read, of how many: this order can show nothing before it has them all. */
         private volatile int dated,toDate;
         int dated() { return dated; }
@@ -57,17 +58,19 @@ final class SessionPreparer {
             List<PhotoSlides.Slide> result=new ArrayList<>(held); held.clear(); sent+=result.size(); return result;
         }
         Session until(String original) { wanted=original; return this; }
+        /** See PhotoMetadata.scanned. */
+        Session scanned(boolean now) { scanned=now; return this; }
         /** The next slides, at least one while there are any, for about this long. Empty when cancelled. */
         List<PhotoSlides.Slide> step(long millis) {
             List<PhotoSlides.Slide> result=new ArrayList<>(); long start=System.nanoTime();
-            metadata.cancelWhen(cancelled);
+            metadata.cancelWhen(cancelled); metadata.scanned(scanned);
             try {
                 do {
                     PhotoSlides.Slide slide=arranger.next();
                     if(slide==null) done=true; else result.add(slide);
                 } while(!done && !cancelled.getAsBoolean() && (System.nanoTime()-start)/1_000_000<millis);
                 return cancelled.getAsBoolean()?Collections.emptyList():result;
-            } finally { if(done || cancelled.getAsBoolean()) metadata.flush(); metadata.cancelWhen(()->false); }
+            } finally { if(done || cancelled.getAsBoolean()) metadata.flush(); metadata.cancelWhen(()->false); metadata.scanned(false); }
         }
         private List<PhotoSlides.Slide> count() {
             metadata.cancelWhen(cancelled);

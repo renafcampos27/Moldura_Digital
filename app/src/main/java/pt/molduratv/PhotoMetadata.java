@@ -29,6 +29,9 @@ final class PhotoMetadata {
     }
     private final CollectionIndex index;
     private java.util.function.BooleanSupplier cancelled=()->false;
+    private volatile boolean scanned;
+    /** The entries come from a look at the folders in this session: their date and size need not be asked again, file by file. */
+    void scanned(boolean now) { scanned=now; }
     void cancelWhen(java.util.function.BooleanSupplier check) { cancelled=check; }
     PhotoMetadata(ContentResolver resolver) { this(resolver,null); }
     PhotoMetadata(ContentResolver resolver, CollectionIndex index) { this.resolver = resolver; this.index = index; }
@@ -55,6 +58,8 @@ final class PhotoMetadata {
         return found;
     }
     private MediaEntry currentVersion(MediaEntry entry) {
+        // A network folder answers slowly; a local file, at once.
+        if(scanned && entry.modified>0 && entry.size>0 && !entry.uri.startsWith("file:")) return entry;
         long modified=0, bytes=-1;
         try {
             Uri uri=Uri.parse(entry.uri);

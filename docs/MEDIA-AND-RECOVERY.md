@@ -2,6 +2,8 @@
 
 ## Fotografias grandes
 
+Esta conta foi substituída na 1.10.0: ver [SHARPNESS.md](SHARPNESS.md).
+
 O leitor usa o descodificador de fotografias do Media3 com um limite de saída calculado a partir da dimensão do ecrã, do heap máximo da app, do uso de pares e de Process.is64Bit(). O lado máximo fica limitado a 2048 píxeis em processos de 32 bits e a 4096 em processos de 64 bits; o orçamento de memória pode impor um valor inferior. O cálculo reserva conservadoramente oito bytes por píxel e usa uma fração menor do heap nos pares.
 
 O valor enviado ao descodificador considera a amostragem por potências de dois. A imagem efetiva pode ficar abaixo da resolução do ecrã em boxes com pouco heap. O limite diz respeito ao bitmap descodificado, não à memória total da app, buffers de ficheiros, superfícies de vídeo ou RSS. As imagens retidas no leitor principal são libertadas ao sair. Não há conversão dos originais, transcodificação de vídeo ou medições de ganhos de memória/FPS no dispositivo.

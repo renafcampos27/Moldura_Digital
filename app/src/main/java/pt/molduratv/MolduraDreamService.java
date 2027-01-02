@@ -50,7 +50,7 @@ public final class MolduraDreamService extends DreamService {
         run(token,()-> {
             List<MediaEntry> known=saved?configuration.selection.visible(LocalFolders.reachable(CollectionIndex.get(this).load(configuration.roots),configuration.roots),configuration.roots):Collections.emptyList();
             if(known.isEmpty()) verify(configuration,ratio,reader,token);
-            else prepareStep(session(known,configuration,ratio,reader,token),token,()->verify(configuration,ratio,reader,token),new ArrayList<>(),()->{});
+            else prepareStep(session(known,false,configuration,ratio,reader,token),token,()->verify(configuration,ratio,reader,token),new ArrayList<>(),()->{});
         });
     }
     private void verify(SettingsBackup.Data configuration,double ratio,PhotoMetadata reader,int token) {
@@ -59,12 +59,12 @@ public final class MolduraDreamService extends DreamService {
         CollectionIndex.get(this).save(configuration.roots,CollectionOrder.arrange(result.entries,0,new Random()),result.absent);
         boolean again=result.unanswered(),complete=result.complete(); List<PhotoSlides.Slide> whole=new ArrayList<>();
         handler.post(()-> { if(running && token==generation) look(playback.health.unanswered(again)); });
-        prepareStep(session(configuration.selection.visible(result.entries,configuration.roots),configuration,ratio,reader,token),token,null,whole,
+        prepareStep(session(configuration.selection.visible(result.entries,configuration.roots),true,configuration,ratio,reader,token),token,null,whole,
             ()-> { if(complete) handler.post(()-> { if(running && token==generation) playback.arranged(whole); }); });
     }
-    private SessionPreparer.Session session(List<MediaEntry> entries,SettingsBackup.Data configuration,double ratio,PhotoMetadata reader,int token) {
+    private SessionPreparer.Session session(List<MediaEntry> entries,boolean scanned,SettingsBackup.Data configuration,double ratio,PhotoMetadata reader,int token) {
         return new SessionPreparer.Session(this,entries,configuration.order,configuration.photoLayout,configuration.layoutMode,configuration.motionMode,configuration.liveMode,configuration.filter,ratio,reader,
-            ()->token!=generation || Thread.currentThread().isInterrupted()).until(position.wanted(entries));
+            ()->token!=generation || Thread.currentThread().isInterrupted()).until(position.wanted(entries)).scanned(scanned);
     }
     /** Shows the first slides without waiting for the others; the worker stays free between steps for the dates. */
     private void prepareStep(SessionPreparer.Session session,int token,Runnable then,List<PhotoSlides.Slide> whole,Runnable finished) {

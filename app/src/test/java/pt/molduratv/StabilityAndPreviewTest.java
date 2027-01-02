@@ -18,13 +18,6 @@ public class StabilityAndPreviewTest {
         assertEquals(30000,deadline.remaining(26000,true,true,30000)); assertEquals(-1,deadline.remaining(27000,true,false,30000));
         assertEquals(30000,deadline.remaining(29000,true,true,30000)); assertEquals(-1,deadline.remaining(30000,false,true,30000));
     }
-    @Test public void qualityProfilesBoundNativeAndKeep32BitConservative() {
-        int auto=ImageBudget.maxEdge(3840,2160,1024L<<20,false,true,0);
-        assertEquals(2896,auto); assertTrue(ImageBudget.maxEdge(3840,2160,1024L<<20,false,true,2)>=3840);
-        assertTrue(ImageBudget.maxEdge(3840,2160,1024L<<20,false,false,2)<=2048);
-        assertTrue(ImageBudget.maxEdge(3840,2160,1024L<<20,true,true,1)<=1536);
-        assertTrue(ImageBudget.maxEdge(3840,2160,128L<<20,true,true,2)<3840);
-    }
     @Test public void previewCountsEachExclusionAndDoesNotCallUnsupportedCodecSuccess() {
         PlaybackFilter.Rule photos=new PlaybackFilter.Rule(true,Arrays.asList("vertical"),Arrays.asList("3:4"),Arrays.asList("jpeg"),true);
         PlaybackFilter.Rule videos=new PlaybackFilter.Rule(false,Arrays.asList(PlaybackFilter.ORIENTATIONS),Arrays.asList(PlaybackFilter.RATIOS),Arrays.asList(PlaybackFilter.VIDEO_FORMATS),false);

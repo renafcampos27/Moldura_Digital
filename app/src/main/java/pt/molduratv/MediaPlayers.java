@@ -18,9 +18,9 @@ import java.util.*;
 
 @androidx.media3.common.util.UnstableApi
 final class MediaPlayers {
-    static ExoPlayer create(Context context,int photoLayout,int quality) {
-        android.graphics.Point display=androidx.media3.common.util.Util.getCurrentDisplayModeSize(context);
-        int edge=ImageBudget.maxEdge(display.x,display.y,Runtime.getRuntime().maxMemory(),photoLayout!=PhotoSlides.PHOTO_ONE,android.os.Process.is64Bit(),quality);
+    static ExoPlayer create(Context context,int photoLayout,int quality,boolean crop) {
+        boolean paired=photoLayout!=PhotoSlides.PHOTO_ONE;
+        ImageDecoder.Factory photographs=new PhotoDecoder.Factory(context,paired,crop && !paired,quality,Runtime.getRuntime().maxMemory(),android.os.Process.is64Bit());
         DefaultRenderersFactory renderers=new DefaultRenderersFactory(context) {
             @Override protected void buildVideoRenderers(Context ctx,int mode,MediaCodecSelector selector,boolean fallback,android.os.Handler handler,VideoRendererEventListener listener,long joiningMs,ArrayList<Renderer> out) {
                 super.buildVideoRenderers(ctx,mode,selector,fallback,handler,listener,joiningMs,out); out.add(new OldVideoRenderer(joiningMs,handler,listener));
@@ -29,7 +29,7 @@ final class MediaPlayers {
                 // First, so that these sounds never depend on what the box offers.
                 out.add(new SoftAudioRenderer(handler,listener,sink)); super.buildAudioRenderers(ctx,mode,selector,fallback,sink,handler,listener,out);
             }
-            @Override protected ImageDecoder.Factory getImageDecoderFactory(Context ctx) { return new BitmapFactoryImageDecoder.Factory(ctx).setMaxOutputSize(edge); }
+            @Override protected ImageDecoder.Factory getImageDecoderFactory(Context ctx) { return photographs; }
         };
         renderers.setEnableDecoderFallback(true); return new ExoPlayer.Builder(context,renderers).setMediaSourceFactory(new Sources(context)).build();
     }

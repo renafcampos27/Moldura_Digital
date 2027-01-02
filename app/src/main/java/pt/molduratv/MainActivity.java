@@ -346,7 +346,7 @@ public final class MainActivity extends ComponentActivity {
         android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
         double screenRatio = (double) metrics.widthPixels / metrics.heightPixels;
         SessionPreparer.Session session = new SessionPreparer.Session(this,entries,order,photoLayout,layoutMode,motionMode,liveMode,filter,screenRatio,photoMetadata,
-            () -> generation!=presentationGeneration || volumes!=volumeGeneration || Thread.currentThread().isInterrupted());
+            () -> generation!=presentationGeneration || volumes!=volumeGeneration || Thread.currentThread().isInterrupted()).scanned(!cachedCollection);
         // Resuming needs the slide where the viewer stopped before the presentation can open.
         session.until(sessionPosition.wanted(entries)); showPreparation(session, generation);
         worker.execute(() -> prepareStep(session, generation, volumes));
@@ -654,7 +654,7 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private ExoPlayer newPlayer() {
-        return MediaPlayers.create(this,settings.photoLayout,settings.qualityMode);
+        return MediaPlayers.create(this,settings.photoLayout,settings.qualityMode,settings.crop);
     }
 
     private void createPlayer() {

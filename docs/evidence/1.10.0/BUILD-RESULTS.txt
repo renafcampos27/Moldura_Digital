@@ -1,0 +1,25 @@
+MolduraTV 1.10.0 — 02/01/2027 — versionCode 29
+Backups esquema 13, índice privado v3.
+
+ALTERAÇÕES
+As fotografias são lidas com a resolução que o ecrã mostra, dentro do mesmo
+limite de memória: numa box com 192 MB, 4000x3000 passa de 69% para 100%.
+Ao mudar com o comando, a fotografia que sai mantém a nitidez.
+As pastas de rede deixam de ser consultadas ficheiro a ficheiro antes da
+apresentação, quando acabaram de ser lidas.
+Detalhes e medições: docs/SHARPNESS.md.
+
+VALIDAÇÃO
+AGP 9.5.3, Gradle 9.9.4.
+188 testes JVM em 33 suites: zero falhas, erros ou ignorados.
+App e classes dos testes Android compiladas.
+Lint debug/release: 0 erros, 11 avisos (o mesmo número da 1.9.0).
+R8 release aprovado.
+Simulação com a atividade e o leitor reais (Robolectric, fora do projeto):
+84 cenários aprovados, 8 deles novos.
+
+LIMITES
+Testes Android não executados; nada foi verificado numa box ou TV.
+A pasta de rede foi simulada. As fotografias RAW não foram ensaiadas.
+Nenhum APK gerado, copiado, assinado ou instalado pelo agente.
+Evidência: docs/evidence/1.10.0/.
