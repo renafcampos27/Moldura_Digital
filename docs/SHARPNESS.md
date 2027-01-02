@@ -52,3 +52,22 @@ Não resolve uma rede ou uma pen que seja sempre mais lenta do que o vídeo: aí
 ## Por validar na box
 
 Um vídeo pesado numa pasta de rede ou numa pen passa sem paragens?
+
+# Primeira leitura — 1.10.2
+
+200 fotografias novas numa pasta de rede simulada, em que abrir cada ficheiro demora 40 ms:
+
+| Medição | 1.10.1 | 1.10.2 |
+|---|---|---|
+| Ordem de captura, até à primeira fotografia | 16,8 s | 5,2 s |
+| Ordem de captura com pares, até estar tudo lido | 28,6 s | 5,1 s |
+| Ordem de nome com pares, até estar tudo lido | 20,1 s | 8,8 s |
+| Vezes que cada fotografia é aberta, captura com pares | 3 | 1 |
+
+A data, as dimensões e a rotação vêm agora da mesma abertura. Por ordem de captura, a app pede quatro ficheiros de cada vez, só nas pastas de rede ou de outras apps: um disco lê melhor um ficheiro de cada vez.
+
+Só conta na primeira vez ou com fotografias novas. Depois, os dados já estão guardados.
+
+## Por validar na box
+
+Com a tua pasta de rede e a ordem por captura, a primeira apresentação começa mais depressa? O ganho depende de o servidor aceitar vários pedidos ao mesmo tempo.

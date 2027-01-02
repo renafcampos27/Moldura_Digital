@@ -1,23 +1,25 @@
-MolduraTV 1.10.1 — 02/01/2027 — versionCode 30
+MolduraTV 1.10.2 — 02/01/2027 — versionCode 31
 Backups esquema 13, índice privado v3.
 
 ALTERAÇÕES
-Os vídeos mantêm a reserva cheia, dentro do mesmo limite de memória: numa rede
-simulada com falhas de 2 s, passam de 4 paragens para nenhuma.
-O conteúdo seguinte começa a ser lido 10 segundos antes, em vez de menos de 1.
+Cada fotografia nova é aberta uma só vez para saber data, dimensões e rotação;
+antes eram até três.
+Por ordem de captura, as pastas de rede respondem a quatro ficheiros de cada
+vez: numa rede simulada, a primeira fotografia passa de 16,8 s para 5,2 s.
 Detalhes e medições: docs/SHARPNESS.md.
 
 VALIDAÇÃO
 AGP 9.5.3, Gradle 9.9.4.
 188 testes JVM em 33 suites: zero falhas, erros ou ignorados.
 App e classes dos testes Android compiladas.
-Lint debug/release: 0 erros, 11 avisos (o mesmo número da 1.10.0).
+Lint debug/release: 0 erros, 11 avisos (o mesmo número da 1.10.1).
 R8 release aprovado.
 Simulação com a atividade e o leitor reais (Robolectric, fora do projeto):
-87 cenários aprovados, 3 deles novos.
+91 cenários aprovados, 4 deles novos. Um falhou na corrida conjunta porque dois
+ensaios usavam a mesma pasta ao mesmo tempo; separados, passaram os dois.
 
 LIMITES
 Testes Android não executados; nada foi verificado numa box ou TV.
 A rede foi simulada.
 Nenhum APK gerado, copiado, assinado ou instalado pelo agente.
-Evidência: docs/evidence/1.10.1/.
+Evidência: docs/evidence/1.10.2/.

@@ -70,7 +70,7 @@ final class SessionPreparer {
                     if(slide==null) done=true; else result.add(slide);
                 } while(!done && !cancelled.getAsBoolean() && (System.nanoTime()-start)/1_000_000<millis);
                 return cancelled.getAsBoolean()?Collections.emptyList():result;
-            } finally { if(done || cancelled.getAsBoolean()) metadata.flush(); metadata.cancelWhen(()->false); metadata.scanned(false); }
+            } finally { if(done || cancelled.getAsBoolean()) metadata.flush(); metadata.forgetAhead(); metadata.cancelWhen(()->false); metadata.scanned(false); }
         }
         private List<PhotoSlides.Slide> count() {
             metadata.cancelWhen(cancelled);
@@ -87,8 +87,10 @@ final class SessionPreparer {
                 List<MediaEntry> group=select(all.next()); if(!group.isEmpty()) selected.add(group);
             }
             toDate=selected.size();
+            int asked=0;
             for(List<MediaEntry> group:selected) {
                 if(cancelled.getAsBoolean()) return Collections.emptyIterator();
+                while(asked<selected.size() && asked<dated+8) metadata.ahead(selected.get(asked++).get(0));
                 MediaEntry first=group.get(0); long date=CaptureDates.orderKey(metadata.readCapture(first),first.modified);
                 // Without any date it goes to the end in both directions.
                 dates.put(first.uri,date==Long.MAX_VALUE && order==CollectionOrder.CAPTURED_NEWEST?Long.MIN_VALUE:date); dated++;

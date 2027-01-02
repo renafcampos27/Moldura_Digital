@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.AlbumsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-02T15:44:18.682Z" hostname="RENATO" time="0.044">
+  <properties/>
+  <testcase name="foldersOfANetworkProvider" classname="pt.molduratv.AlbumsTest" time="0.022"/>
+  <testcase name="aSilentFolderIsAskedAgainLessAndLessOften" classname="pt.molduratv.AlbumsTest" time="0.002"/>
+  <testcase name="onlyWhatACompleteAnswerNoLongerHasWasDeleted" classname="pt.molduratv.AlbumsTest" time="0.003"/>
+  <testcase name="foldersOfADiskWithTheirSubfolders" classname="pt.molduratv.AlbumsTest" time="0.004"/>
+  <testcase name="providersThatHideTheirFoldersOfferNone" classname="pt.molduratv.AlbumsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

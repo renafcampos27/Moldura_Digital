@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pt.molduratv.ImageBudgetTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-02T15:44:19.067Z" hostname="RENATO" time="0.004">
+  <properties/>
+  <testcase name="neverBeyondTheMemoryShare" classname="pt.molduratv.ImageBudgetTest" time="0.002"/>
+  <testcase name="commonCamerasFillTheScreenOnACommonBox" classname="pt.molduratv.ImageBudgetTest" time="0.0"/>
+  <testcase name="qualityProfiles" classname="pt.molduratv.ImageBudgetTest" time="0.0"/>
+  <testcase name="noMoreThanTheScreenShows" classname="pt.molduratv.ImageBudgetTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

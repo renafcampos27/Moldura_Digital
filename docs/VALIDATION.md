@@ -1,6 +1,12 @@
-# Validação — 1.10.1
+# Validação — 1.10.2
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
+
+## Primeira leitura — 1.10.2
+
+188 testes JVM em 33 suites. App e testes Android compilados; lint debug/release e R8 aprovados. 91 cenários simulados, 4 deles novos, corridos em grupos. Testes Android não executados e nada verificado numa box. Medições em [SHARPNESS.md](SHARPNESS.md).
+
+Com as mesmas fotografias, o código anterior e o novo dão exatamente a mesma ordem, os mesmos pares e as mesmas proporções. O simulador não lê EXIF por descritor: os ensaios leem o EXIF verdadeiro dos ficheiros por outro caminho.
 
 ## Leitura antecipada — 1.10.1
 

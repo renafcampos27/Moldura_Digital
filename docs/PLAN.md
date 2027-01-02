@@ -163,6 +163,10 @@ Atualização para `versionName '1.0.0'` (`versionCode 18`), mantendo backups no
 
 `TvStyle` (cores, foco e texto), `MenuPanel` (todos os menus) e `PresentationBar` (controlos por baixo da imagem). `PhotoSlides` separa a regra das fotografias (`photoLayout`) da dos vídeos (`layoutMode`). Deixa de usar o `PlayerControlView` do Media3. Ver [INTERFACE.md](INTERFACE.md).
 
+## Primeira leitura — 1.10.2
+
+`PhotoMetadata.read` tira data, dimensões e rotação da mesma abertura; `ahead` pede várias datas à rede ao mesmo tempo. Ver [SHARPNESS.md](SHARPNESS.md).
+
 ## Leitura antecipada — 1.10.1
 
 `MediaPlayers.ReadAhead` completa as regras de carregamento do Media3. Ver [SHARPNESS.md](SHARPNESS.md).
