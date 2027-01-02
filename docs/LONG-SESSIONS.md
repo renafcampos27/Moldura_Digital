@@ -23,7 +23,7 @@ Medido na JVM do PC, com a atividade e o leitor reais (Robolectric, fora do proj
 - **Ficheiro inacessível**: sai da sessão e a app volta a procurar ao fim de 1 minuto. Se houver mais falhas, espera 2, 4, 8 minutos, até 30. À terceira falha do mesmo ficheiro, desiste dele até ligar ou desligar um disco ou reiniciar a apresentação.
 - **Ficheiro estragado ou sem descodificador**: não volta a ser tentado nessa sessão. Um que não responda em 30 s conta como inacessível desde a 1.7.0.
 - **Tudo inacessível**: a app fica no ecrã inicial, com o ecrã ligado, e procura uma vez por minuto durante meia hora. Recomeça sozinha quando os conteúdos voltarem. Usar o comando cancela a espera.
-- **Continuar um vídeo**: só com «Continuar onde parou» ligado, fora da ordem aleatória e para um vídeo sozinho no ecrã. É preciso ter visto pelo menos 30 s e faltarem pelo menos 30 s. O instante é guardado ao sair da apresentação ou da app. Se a box for desligada da corrente, fica só o conteúdo, não o instante.
+- **Continuar um vídeo**: só com «Continuar onde parou» ligado, fora da ordem aleatória e para um vídeo sozinho no ecrã. É preciso ter visto pelo menos 30 s e faltarem pelo menos 30 s. O instante é guardado ao sair da apresentação ou da app. Desde a 1.8.0 também é guardado de minuto a minuto, para o caso de a box ser desligada da corrente.
 - **Avançar com o botão premido**: passos de 10 s; ao fim de 2 s, 30 s; ao fim de 5 s, 60 s. No máximo 4 por segundo e nunca mais de 1/20 da duração, com mínimo de 10 s.
 - **Índice**: uma coleção igual já não é gravada outra vez (5000 ficheiros: 0 linhas em vez de cerca de 10 000), para a procura regular não gastar a memória da box.
 

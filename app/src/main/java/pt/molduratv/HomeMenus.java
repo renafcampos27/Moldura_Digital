@@ -83,9 +83,10 @@ final class HomeMenus {
 
     private static final int[] DURATIONS = {5, 10, 30, 60, 120, 300};
     private static final String[] DURATION_LABELS = {"5 segundos", "10 segundos", "30 segundos", "1 minuto", "2 minutos", "5 minutos"};
-    private static String[] shown(String[] values) { return Arrays.stream(CollectionOrder.SHOWN).mapToObj(order -> values[order]).toArray(String[]::new); }
-    private int shownOrder() { for (int i = 0; i < CollectionOrder.SHOWN.length; i++) if (CollectionOrder.SHOWN[i] == settings.order) return i; return 0; }
+    private static final String[] ORDERS = Arrays.stream(CollectionOrder.SHOWN).mapToObj(order -> CollectionOrder.LABELS[order]).toArray(String[]::new);
+    private int shownOrder() { for (int i = 0; i < CollectionOrder.SHOWN.length; i++) if (CollectionOrder.SHOWN[i] == CollectionOrder.criterion(settings.order)) return i; return 0; }
     private int duration() { for (int i = 0; i < DURATIONS.length; i++) if (DURATIONS[i] == settings.seconds) return i; return 3; }
+    String durationLabel() { return DURATION_LABELS[duration()]; }
 
     void options() {
         if (host.presenting()) return;
@@ -127,7 +128,10 @@ final class HomeMenus {
     }
     private void orderOptions(MenuPanel parent) {
         parent.child("Ordem e repetição", null)
-            .choice("Ordem da coleção", null, shown(CollectionOrder.LABELS), shown(CollectionOrder.NOTES), this::shownOrder, value -> { settings.order = CollectionOrder.SHOWN[value]; host.changed(); })
+            .choice("Ordem da coleção", null, ORDERS, CollectionOrder.NOTES, this::shownOrder,
+                value -> { settings.order = CollectionOrder.of(CollectionOrder.SHOWN[value], CollectionOrder.newest(settings.order)); host.changed(); })
+            .row("Começar por", () -> !CollectionOrder.dated(settings.order) ? "Só se aplica às ordens por data" : CollectionOrder.newest(settings.order) ? "Mais recentes" : "Mais antigas",
+                () -> { settings.order = CollectionOrder.of(CollectionOrder.criterion(settings.order), !CollectionOrder.newest(settings.order)); host.changed(); })
             .toggle("Repetir coleção", () -> settings.loop, "Sim", "Não", () -> { settings.loop = !settings.loop; host.changed(); })
             .choice("Parar sozinha", "Termina quando ninguém usa o comando durante este tempo. Depois a TV pode descansar, conforme as suas definições.",
                 SettingsBackup.STOP_HOURS.stream().map(SettingsBackup::stopLabel).toArray(String[]::new), null,

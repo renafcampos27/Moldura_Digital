@@ -1,6 +1,10 @@
-# Validação — 1.7.0
+# Validação — 1.8.0
 
 O estado final dos testes automáticos está em `BUILD-RESULTS.txt`, gerado na entrega. Esta lista é o protocolo de aceitação em equipamento real; itens sem evidência permanecem pendentes.
+
+## Menus e janelas — 1.8.0
+
+183 testes JVM em 32 suites. App e testes Android compilados; lint debug/release e R8 aprovados. 65 cenários simulados, 7 deles novos, corridos em grupos. Um cenário antigo foi atualizado para o novo menu da ordem; outro, que só recriava um erro corrigido na 1.4.0 para comparar, foi retirado. Testes Android não executados e nada verificado numa box. Medições e lista por validar em [CLARITY.md](CLARITY.md).
 
 ## Ordem — 1.7.0
 

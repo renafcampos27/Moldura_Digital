@@ -41,6 +41,7 @@ final class SessionPosition {
     void leave(PhotoSlides.Slide slide,long at,long duration) {
         if(!enabled || slide==null || !slide.first.uri.equals(preferences.getString("last",null))) return;
         long kept=single(slide)?worthKeeping(at,duration):0;
+        if(kept==preferences.getLong("at",0)) return;
         if(kept>0) preferences.edit().putLong("at",kept).apply(); else preferences.edit().remove("at").apply();
     }
     long moment(PhotoSlides.Slide slide) {

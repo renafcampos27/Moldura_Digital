@@ -163,6 +163,10 @@ Atualização para `versionName '1.0.0'` (`versionCode 18`), mantendo backups no
 
 `TvStyle` (cores, foco e texto), `MenuPanel` (todos os menus) e `PresentationBar` (controlos por baixo da imagem). `PhotoSlides` separa a regra das fotografias (`photoLayout`) da dos vídeos (`layoutMode`). Deixa de usar o `PlayerControlView` do Media3. Ver [INTERFACE.md](INTERFACE.md).
 
+## Menus e janelas — 1.8.0
+
+O tema `AppDialog` dá às janelas do Android as cores e o foco de `TvStyle`. `CollectionOrder` separa o critério do sentido, sem mudar os valores guardados. Ver [CLARITY.md](CLARITY.md).
+
 ## Ordem — 1.7.0
 
 `NameOrder` compara nomes e pastas; `CollectionOrder.FOLDER` é a ordem por pasta. `MainActivity.following()` decide a volta seguinte. Ver [ORDER.md](ORDER.md).

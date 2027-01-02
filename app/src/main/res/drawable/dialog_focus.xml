@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Focus of buttons and lists in Android dialogs: the same colours as TvStyle. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true"><shape><solid android:color="#254649"/><stroke android:width="2dp" android:color="#71E2C2"/><corners android:radius="8dp"/></shape></item>
+    <item android:state_selected="true"><shape><solid android:color="#254649"/><stroke android:width="2dp" android:color="#71E2C2"/><corners android:radius="8dp"/></shape></item>
+    <item android:state_pressed="true"><shape><solid android:color="#254649"/><corners android:radius="8dp"/></shape></item>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

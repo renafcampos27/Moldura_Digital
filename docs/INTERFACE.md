@@ -9,7 +9,7 @@ Ecrã inicial
 ├── Opções da apresentação
 │   ├── Fotografias: tempo, fotografias por ecrã, qualidade, Motion Photos, Live Photos
 │   ├── Vídeos: som, vídeos verticais, 4K/HDR/Dolby Vision
-│   ├── Ordem e repetição: ordem, repetir, parar sozinha, continuar onde parou
+│   ├── Ordem e repetição: ordem, começar por, repetir, parar sozinha, continuar onde parou
 │   ├── Filtros de reprodução: fotografias, vídeos, prévia, seleção atual, repor
 │   ├── Enquadramento (aqui desde a 1.4.0; antes em Vídeos)
 │   ├── Informação no ecrã

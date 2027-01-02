@@ -205,3 +205,7 @@ As fotografias novas entram na apresentação sem a reiniciar, uma pasta que fal
 ## Ordem — 1.7.0
 
 A ordem por nome põe `foto 2` antes de `foto 10`, e a ordem nova **Pasta** mostra um álbum de cada vez. [Regras e limites](docs/ORDER.md). Backups atuais: esquema 13.
+
+## Menus e janelas — 1.8.0
+
+O botão escolhido vê-se em todas as janelas, o menu da ordem cabe no ecrã e **Informação** mostra a pasta do ficheiro. [Medições e limites](docs/CLARITY.md).

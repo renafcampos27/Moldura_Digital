@@ -53,8 +53,13 @@ public class SessionStartTest {
         assertEquals("p0004.jpg",CollectionOrder.arrange(entries,CollectionOrder.MODIFIED,new Random(1)).get(0).name);
     }
     @Test public void everyOrderIsShownOnceWithItsText() {
-        assertEquals(CollectionOrder.LABELS.length,CollectionOrder.NOTES.length); assertEquals(CollectionOrder.LABELS.length,CollectionOrder.SHOWN.length);
-        int[] sorted=CollectionOrder.SHOWN.clone(); Arrays.sort(sorted); for(int i=0;i<sorted.length;i++) assertEquals(i,sorted[i]);
+        assertEquals(CollectionOrder.SHOWN.length,CollectionOrder.NOTES.length);
+        Set<Integer> reached=new TreeSet<>();
+        for(int criterion:CollectionOrder.SHOWN) for(boolean newest:new boolean[]{false,true}) {
+            int order=CollectionOrder.of(criterion,newest); reached.add(order); assertEquals(criterion,CollectionOrder.criterion(order));
+            assertEquals(newest && CollectionOrder.dated(criterion),CollectionOrder.newest(order));
+        }
+        assertEquals("every saved order can still be chosen",CollectionOrder.LABELS.length,reached.size());
         assertTrue(SessionPosition.applies(true,CollectionOrder.CAPTURED_NEWEST)); assertFalse(SessionPosition.applies(true,CollectionOrder.RANDOM));
     }
     @Test public void backupsKeepTheNewOrdersFromSchemaElevenOnly() throws Exception {

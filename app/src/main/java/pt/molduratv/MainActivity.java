@@ -69,6 +69,11 @@ public final class MainActivity extends ComponentActivity {
     private String notice;
     /** The whole collection in its own order, when contents joined at the end of the current round: the next one uses it. */
     private List<PhotoSlides.Slide> arranged;
+    /** The shuffled round before this one: Previous, at the start, goes back to what was just seen. */
+    private List<PhotoSlides.Slide> behind;
+    /** What the filters leave out of this session, so that each look at the folders does not prepare it all again. */
+    private final Set<String> leftOut = new HashSet<>();
+    private final Runnable remember = this::rememberMoment;
     private AlertDialog infoDialog;
     private ExoPlayer infoSource;
     private PhotoSlides.Slide infoSlide;
@@ -183,7 +188,9 @@ public final class MainActivity extends ComponentActivity {
         summary.setText(getString(R.string.collection_summary,
             getResources().getQuantityString(R.plurals.folders, folders, folders),
             getResources().getQuantityString(R.plurals.photos, photos, photos),
-            getResources().getQuantityString(R.plurals.videos, videos, videos), settings.seconds));
+            getResources().getQuantityString(R.plurals.videos, videos, videos), menus.durationLabel()));
+        // Before the first folder, a row of zeros only hides what to do next.
+        summary.setVisibility(folders == 0 ? View.GONE : View.VISIBLE);
         int off = settings.selection.paused.size();
         if (off > 0) summary.append(" · " + getResources().getQuantityString(R.plurals.folders_off, off, off));
         if (!settings.selection.hidden.isEmpty()) summary.append(" · " + menus.hiddenCount());
@@ -272,7 +279,7 @@ public final class MainActivity extends ComponentActivity {
                 for (int i=0; i<Math.min(20,found.warnings.size()); i++) diagnostics.record("Pastas selecionadas","Acesso à origem",found.warnings.get(i));
                 status.setText(!found.warnings.isEmpty() ? found.warnings.get(0)
                     : library.isEmpty() ? "Adiciona uma pasta com fotografias ou vídeos para começar."
-                    : "Coleção pronta. Os vídeos mantêm a sua duração e o respetivo som.");
+                    : getString(R.string.ready));
                 // Background checks must not move the remote's focus while another button is in use.
                 View focused = getCurrentFocus();
                 if (focused == null || focused == parkedFocus) { if (!library.isEmpty()) playButton.requestFocus(); else addButton.requestFocus(); }
@@ -292,7 +299,7 @@ public final class MainActivity extends ComponentActivity {
         if (entries.isEmpty()) { message("As pastas com conteúdos estão desligadas ou os conteúdos estão escondidos. Revê o menu Pastas."); return; }
         int order = settings.order;
         sessionPosition = new SessionPosition(this, settings.resume, order);
-        recoveredSlides.clear(); arranged = null;
+        recoveredSlides.clear(); arranged = behind = null; leftOut.clear();
         slides = new ArrayList<>(); playback = null;
         presenting = true; savedIndex = 0; savedPosition = 0; resumePlaying = true;
         savedCompanionPosition = 0; savedFirstFinished = false; savedSecondFinished = false;
@@ -428,7 +435,7 @@ public final class MainActivity extends ComponentActivity {
         for (PhotoSlides.Slide slide : recoveredSlides) { existing.add(slide.first.uri); if(slide.paired()) existing.add(slide.second.uri); }
         // Association needs the complete collection, including companions already in the session.
         List<MediaEntry> collection=new ArrayList<>(settings.selection.visible(library,settings.roots));
-        List<MediaEntry> added=new ArrayList<>(); for(MediaEntry entry:collection) if(!existing.contains(entry.uri) && !health.hopeless(entry)) added.add(entry);
+        List<MediaEntry> added=new ArrayList<>(); for(MediaEntry entry:collection) if(!existing.contains(entry.uri) && !health.hopeless(entry) && !leftOut.contains(version(entry))) added.add(entry);
         if(added.isEmpty()) return;
         int generation=presentationGeneration, volumes=volumeGeneration, order=settings.order, photoLayout=settings.photoLayout, layout=settings.layoutMode, motion=settings.motionMode;
         PlaybackFilter filter=settings.filter;
@@ -438,6 +445,8 @@ public final class MainActivity extends ComponentActivity {
             List<PhotoSlides.Slide> prepared=prepareSlides(collection,order,photoLayout,layout,motion,liveMode,ratio,generation,volumes,filter);
             handler.post(() -> {
                 if(!presenting || isDestroyed() || generation!=presentationGeneration || volumes!=volumeGeneration) return;
+                Set<String> chosen=new HashSet<>(); for(PhotoSlides.Slide slide:prepared) { chosen.add(slide.first.uri); if(slide.paired()) chosen.add(slide.second.uri); }
+                for(MediaEntry entry:added) if(!chosen.contains(entry.uri)) leftOut.add(version(entry));
                 List<PhotoSlides.Slide> known=new ArrayList<>(slides); known.addAll(recoveredSlides);
                 recoveredSlides.addAll(SessionRecovery.remove(SessionRecovery.onlyNew(prepared,known),0,this::unwanted,false).slides);
                 if(order!=CollectionOrder.RANDOM && !recoveredSlides.isEmpty()) arranged=prepared;
@@ -445,6 +454,8 @@ public final class MainActivity extends ComponentActivity {
             });
         });
     }
+
+    private static String version(MediaEntry entry) { return entry.uri+"\n"+entry.modified; }
 
     private void openPresentation() {
         playback = new FrameLayout(this) {
@@ -669,6 +680,7 @@ public final class MainActivity extends ComponentActivity {
             }
         });
         updateCompanion(true); player.prepare(); syncPlayback(); updateCaption();
+        handler.removeCallbacks(remember); handler.postDelayed(remember, 60_000);
     }
 
     private void setMainPlaying(boolean playing) {
@@ -910,7 +922,7 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private void transitionTo(int target) { transitionTo(target, null); }
-    /** round, when present, replaces the whole list and starts it from the beginning. */
+    /** round, when present, replaces the whole list; target is then its first slide, or the last when going back. */
     private void transitionTo(int target, List<PhotoSlides.Slide> round) {
         mainDeadline.reset(); waitingForMore = false;
         if (transitionBusy || player == null) return;
@@ -921,7 +933,10 @@ public final class MainActivity extends ComponentActivity {
         Runnable change = () -> {
             if (player != source || !presenting || stopped) { transitionBusy = false; return; }
             transitionBusy = false;
-            if (round != null) { slides = round; arranged = null; player.setMediaItems(mediaItems(round), 0, 0); }
+            if (round != null) {
+                behind = target == 0 && settings.order == CollectionOrder.RANDOM ? slides : null;
+                slides = round; arranged = null; player.setMediaItems(mediaItems(round), target, 0);
+            }
             else {
                 if (target == player.getCurrentMediaItemIndex()) updateCompanion(false);
                 player.seekTo(target, 0);
@@ -1049,7 +1064,7 @@ public final class MainActivity extends ComponentActivity {
                 endPresentation(); message("A apresentação terminou. O último ficheiro não pôde ser reproduzido."); return false;
             }
             List<PhotoSlides.Slide> round = following();
-            if (round != null) { slides = round; arranged = null; }
+            if (round != null) { slides = round; arranged = behind = null; }
             savedIndex = 0;
         }
         createPlayer(); return true;
@@ -1069,9 +1084,14 @@ public final class MainActivity extends ComponentActivity {
     private void leaveVideo() {
         if (player != null && sessionPosition != null) sessionPosition.leave(currentSlide(), player.getCurrentPosition(), player.getDuration());
     }
+    /** A box is often unplugged, without leaving the presentation: the place in a long video is kept every minute. */
+    private void rememberMoment() {
+        if (player == null || !presenting) return;
+        leaveVideo(); handler.postDelayed(remember, 60_000);
+    }
     private void storageChanged(boolean mounted,String path) {
         if (isDestroyed()) return;
-        volumeGeneration++; health.sourcesChanged(); arranged = null;
+        volumeGeneration++; health.sourcesChanged(); arranged = behind = null; leftOut.clear();
         if(presenting && player==null && playback==null) invalidatePreparation();
         pendingRescan=true;
         String name = path == null ? "Armazenamento" : new java.io.File(path).getName();
@@ -1152,7 +1172,7 @@ public final class MainActivity extends ComponentActivity {
     }
     private void releasePlayer() {
         mainDeadline.reset(); peerDeadline.reset(); finishInfo(false); waitingForMore = false;
-        handler.removeCallbacks(timeout);
+        handler.removeCallbacks(timeout); handler.removeCallbacks(remember);
         handler.removeCallbacks(hideControls); handler.removeCallbacks(controlsTick); handler.removeCallbacks(reveal); releaseCompanion();
         if (overlay != null) overlay.stop();
         transitionBusy = false;
@@ -1256,7 +1276,7 @@ public final class MainActivity extends ComponentActivity {
         int index = player.getCurrentMediaItemIndex() + 1;
         if (!recoveredSlides.isEmpty()) {
             transitionBusy=true; syncPlayback();
-            List<PhotoSlides.Slide> additions=new ArrayList<>(recoveredSlides); recoveredSlides.clear();
+            List<PhotoSlides.Slide> additions=new ArrayList<>(recoveredSlides); recoveredSlides.clear(); behind = null;
             slides.addAll(additions);
             player.addMediaItems(mediaItems(additions)); transitionBusy=false; updateCaption();
         }
@@ -1268,6 +1288,10 @@ public final class MainActivity extends ComponentActivity {
     private void previous() {
         finishInfo(true);
         int index = player.getCurrentMediaItemIndex() - 1;
+        if (index < 0 && behind != null) {
+            List<PhotoSlides.Slide> earlier = SessionRecovery.remove(behind, 0, this::unwanted, false).slides;
+            if (!earlier.isEmpty()) { transitionTo(earlier.size() - 1, earlier); return; }
+        }
         int target = index >= 0 ? index : settings.loop ? player.getMediaItemCount() - 1 : 0;
         transitionTo(target);
     }

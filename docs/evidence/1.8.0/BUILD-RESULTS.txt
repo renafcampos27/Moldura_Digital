@@ -1,0 +1,25 @@
+MolduraTV 1.8.0 — 02/01/2027 — versionCode 27
+Backups esquema 13, índice privado v3.
+
+ALTERAÇÕES
+O botão ou a linha com foco vê-se em todas as janelas.
+Menu da ordem com 5 critérios à vista e «Começar por» à parte.
+Anterior volta à fotografia acabada de ver depois de baralhar.
+O instante de um vídeo longo é guardado de minuto a minuto.
+A procura regular deixa de preparar a coleção inteira sem necessidade.
+Início sem linha de zeros; Informação mostra a pasta.
+Detalhes e medições: docs/CLARITY.md.
+
+VALIDAÇÃO
+AGP 9.5.3, Gradle 9.9.4.
+183 testes JVM em 32 suites: zero falhas, erros ou ignorados.
+App e classes dos testes Android compiladas.
+Lint debug/release: 0 erros, 11 avisos (os mesmos da 1.7.0).
+R8 release aprovado.
+Simulação com a atividade e o leitor reais (Robolectric, fora do projeto):
+65 cenários aprovados, 7 deles novos.
+
+LIMITES
+Testes Android não executados; nada foi verificado numa box ou TV.
+Nenhum APK gerado, copiado, assinado ou instalado pelo agente.
+Evidência: docs/evidence/1.8.0/.

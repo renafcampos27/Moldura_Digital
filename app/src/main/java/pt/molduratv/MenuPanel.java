@@ -17,6 +17,7 @@ final class MenuPanel {
     private final LinearLayout list;
     private final List<Runnable> values=new ArrayList<>();
     private View first;
+    private MenuPanel below;
     MenuPanel(Context context,String title,String hint) { this(context,null,title,hint); }
     private MenuPanel(Context context,MenuPanel parent,String title,String hint) {
         this.context=context; this.parent=parent;
@@ -33,7 +34,7 @@ final class MenuPanel {
         root.getViewTreeObserver().addOnWindowFocusChangeListener(focused->{ if(focused) refresh(); });
     }
     private int dp(int value) { return TvStyle.dp(context,value); }
-    MenuPanel child(String title,String hint) { return new MenuPanel(context,this,title,hint); }
+    MenuPanel child(String title,String hint) { below=new MenuPanel(context,this,title,hint); return below; }
     MenuPanel section(String title) {
         TextView label=TvStyle.text(context,title,14,TvStyle.ACCENT); label.setPadding(dp(4),dp(list.getChildCount()==0?4:16),0,dp(4));
         androidx.core.view.ViewCompat.setAccessibilityHeading(label,true); list.addView(label); return this;
@@ -88,6 +89,8 @@ final class MenuPanel {
         if(first!=null) { first.requestFocus(); first.post(()->{ if(!first.isFocused()) first.requestFocus(); }); }
         return this;
     }
-    void close() { if(dialog.isShowing()) dialog.dismiss(); if(parent!=null) parent.close(); }
+    /** Every open level, above and below this one. */
+    void close() { if(parent!=null) parent.close(); else dismiss(); }
+    private void dismiss() { if(below!=null) below.dismiss(); below=null; if(dialog.isShowing()) dialog.dismiss(); }
     View content() { return ((ViewGroup)dialog.findViewById(android.R.id.content)).getChildAt(0); }
 }

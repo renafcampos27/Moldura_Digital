@@ -35,6 +35,8 @@ public class NameOrderTest {
             last=entry;
         }
         assertEquals(Arrays.asList("content://nas/tree/r:F/document/r:F/Natal","file:///p/Ferias 2","file:///p/Ferias 2/Praia","file:///p/Ferias 10"),seen);
+        assertEquals("/storage/USB/Férias 2",NameOrder.place("file:///storage/USB/F%C3%A9rias%202/a.jpg")); assertEquals("/storage/USB",NameOrder.place("file:/storage/USB/a.jpg"));
+        assertEquals("F/Natal",NameOrder.place("content://nas/tree/r%3AF/document/r%3AF%2FNatal%2Fa.jpg")); assertNull(NameOrder.place("content://cloud/tree/91/document/92"));
         assertEquals("a broken address is kept as it is","file:///p/100%",NameOrder.folder("file:///p/100%/a.jpg"));
     }
     @Test public void theFolderOrderNeedsSchemaThirteen() throws Exception {
